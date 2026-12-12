@@ -93,7 +93,26 @@
     wave: 'M-19-24Q-7-14 3-23T19-29V-19Q8-17 1-11T-19-14Z',
     petal: 'M0-6C-18-11-20-25-11-25Q-4-25 0-18Q4-25 11-25C20-25 18-11 0-6Z',
   };
-  const leotardShape = 'M-17-41Q0-31 17-41L21-15L14 5Q0 15-14 5L-21-15Z';
+  const leotardShape =
+    'M-8-43Q0-35 8-43Q17-43 22-36L18-25Q14-20 15-14L20-3Q20 2 13 6L0 10L-13 6Q-20 2-20-3L-15-14Q-14-20-18-25L-22-36Q-17-43-8-43Z';
+  const gymnastPortraits = {
+    Rori: {
+      crop: 'M-20-66C-21-81-9-89 3-87C14-87 20-78 19-68L16-56Q11-47 2-44Q-8-44-14-52Q-20-59-20-66Z',
+      x: -24,
+      y: -87,
+      size: 45,
+      skin: '#eeb08d',
+      shade: '#c98868',
+    },
+    Aisy: {
+      crop: 'M-18-66Q-20-77-12-83Q-7-89 4-86Q18-83 19-71L18-62Q15-53 8-49Q2-46-5-50L-13-52Q-20-46-22-55Q-21-61-18-66Z',
+      x: -27,
+      y: -88,
+      size: 54,
+      skin: '#efb694',
+      shade: '#ce9174',
+    },
+  };
   const startingPoints = {
     floor: [286, 346],
     beam: [260, 167],
@@ -243,6 +262,12 @@
   const selectedLeotard = () => wardrobe[count(wardrobeKey())] || wardrobe[0];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let animationFrame = 0;
+  let cueFrame = 0;
+  const cueDuration = 1640;
+  const cueTargets = [0.52, 0.65, 0.58];
+  const targetRadius = 0.115;
+  const meetLocked = (g) => !!g.active || !!g.meet.cue;
+  const meetBestKey = (g) => 'gymMeetBest_' + g.station;
 
   function readyPosition(station) {
     const [x, y] = startingPoints[station];
@@ -262,6 +287,7 @@
       queue: [],
       auto: false,
       feedback: '',
+      meet: { cue: null, marks: [], score: 0, result: null },
     };
   }
 
@@ -273,29 +299,37 @@
   const moveName = (station, id) => station.moves.find(([move]) => move === id)[2];
   const number = (value) => Math.round(value * 10) / 10;
 
-  function limbPath(x, y, upper, lower, firstAngle, secondAngle) {
-    const point = (x, y, length, angle) => {
-      const radians = (angle * Math.PI) / 180;
-      return [x + Math.sin(radians) * length, y + Math.cos(radians) * length];
-    };
-    const [jointX, jointY] = point(x, y, upper, firstAngle);
-    const [endX, endY] = point(jointX, jointY, lower, secondAngle);
-    return `M${x} ${y}L${number(jointX)} ${number(jointY)}L${number(endX)} ${number(endY)}`;
+  function limbPath(x, y, upper, lower, firstAngle, secondAngle, widths) {
+    const radians = (angle) => (angle * Math.PI) / 180;
+    const first = radians(firstAngle);
+    const second = radians(secondAngle);
+    const joint = [x + Math.sin(first) * upper, y + Math.cos(first) * upper];
+    const end = [joint[0] + Math.sin(second) * lower, joint[1] + Math.cos(second) * lower];
+    const start = [x, y];
+    const offset = ([x, y], angle, width) =>
+      `${number(x + Math.cos(angle) * width)} ${number(y - Math.sin(angle) * width)}`;
+    const tip = `${number(end[0] + Math.sin(second) * (widths[2] + 2))} ${number(end[1] + Math.cos(second) * (widths[2] + 2))}`;
+    const middle = Math.atan2(Math.sin(first) + Math.sin(second), Math.cos(first) + Math.cos(second));
+    return `M${offset(start, first, widths[0])} Q${offset(joint, first, widths[1])} ${offset(joint, middle, widths[1])}
+      L${offset(end, second, widths[2])} Q${tip} ${offset(end, second, -widths[2])}
+      L${offset(joint, middle, -widths[1])} Q${offset(joint, first, -widths[1])} ${offset(start, first, -widths[0])}Z`;
   }
 
   function limbs(joints) {
+    const arm = [5.7, 4, 3.4];
+    const leg = [7.1, 5.3, 3.7];
     return [
-      limbPath(-18, -33, 18, 17, joints[0], joints[1]),
-      limbPath(18, -33, 18, 17, joints[2], joints[3]),
-      limbPath(-10, 3, 25, 27, joints[4], joints[5]),
-      limbPath(10, 3, 25, 27, joints[6], joints[7]),
+      limbPath(-18, -35, 18, 17, joints[0], joints[1], arm),
+      limbPath(18, -35, 18, 17, joints[2], joints[3], arm),
+      limbPath(-10, 3, 25, 26, joints[4], joints[5], leg),
+      limbPath(10, 3, 25, 26, joints[6], joints[7], leg),
     ];
   }
 
   function leotardArt(outfit, paint = outfit.base) {
     return `<path d="${leotardShape}" fill="${paint}" stroke="${outfit.shine}" stroke-width="2"/>
       <path d="${designs[outfit.design]}" fill="${outfit.accent}"/>
-      <path d="M-14-41Q0-33 14-41" fill="none" stroke="${outfit.shine}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M-8-43Q0-35 8-43" fill="none" stroke="${outfit.shine}" stroke-width="2.4" stroke-linecap="round"/>
       <circle cx="-10" cy="-20" r="1.25" fill="${outfit.shine}"/><circle cx="8" cy="-22" r="1.25" fill="${outfit.shine}"/>`;
   }
 
@@ -306,9 +340,10 @@
   function arena(g) {
     const outfit = selectedLeotard();
     const apparel = stations[g.station];
-    const portrait = ART[character()];
+    const gymnast = character();
+    const portrait = gymnastPortraits[gymnast];
     const apparatus = gymApparatus(g.station);
-    return `<div class="gym-arena" id="gym-arena" tabindex="-1">
+    return `<div class="gym-arena ${g.mode === 'meet' ? 'has-timing' : ''}" id="gym-arena" tabindex="-1">
       <div class="gym-arena-label"><span aria-hidden="true">${apparel.icon}</span> ${apparel.name}</div>
       ${g.active ? `<div class="gym-stage-move">▶ ${moveName(apparel, g.active)}</div>` : ''}
       <svg class="gym-stage" viewBox="0 0 900 480" role="img" aria-label="${character()} on ${apparel.name} wearing the ${outfit.name} leotard">
@@ -316,7 +351,8 @@
           <linearGradient id="gym-wall" x2="0" y2="1"><stop stop-color="#111d40"/><stop offset="1" stop-color="#25366a"/></linearGradient>
           <linearGradient id="gym-ground" x2="0" y2="1"><stop stop-color="#29355c"/><stop offset="1" stop-color="#111c39"/></linearGradient>
           <linearGradient id="gym-kit" x2="1" y2="1"><stop stop-color="${outfit.base}"/><stop offset=".56" stop-color="${outfit.base}"/><stop offset="1" stop-color="${outfit.accent}"/></linearGradient>
-          <clipPath id="gym-portrait"><circle cx="0" cy="-61" r="22"/></clipPath>
+          <linearGradient id="gym-skin" x2="1" y2="0"><stop stop-color="${portrait.skin}"/><stop offset=".75" stop-color="${portrait.skin}"/><stop offset="1" stop-color="${portrait.shade}"/></linearGradient>
+          <clipPath id="gym-portrait"><path d="${portrait.crop}"/></clipPath>
           <pattern id="gym-wall-panels" width="92" height="210" patternUnits="userSpaceOnUse"><path d="M92 0V210" stroke="#a4b1ee" stroke-opacity=".14" stroke-width="2"/></pattern>
         </defs>
         <path d="M0 0H900V292H0Z" fill="url(#gym-wall)"/>
@@ -329,17 +365,18 @@
         ${apparatus}
         <ellipse data-gym-shadow cx="${g.position.x}" cy="${g.position.y + 56}" rx="32" ry="8" fill="#101630" opacity=".35"/>
         <g data-gym-athlete transform="${athleteTransform(g.position)}">
-          <g stroke="#dfa380" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <g fill="url(#gym-skin)" stroke="${portrait.shade}" stroke-width=".7" stroke-linejoin="round">
             ${limbs(g.position.joints)
               .map((path) => `<path data-gym-limb d="${path}"/>`)
               .join('')}
           </g>
+          <path data-gym-neck d="M-7-58Q0-55 7-58L8-47Q9-43 15-40L0-33L-15-40Q-9-43-8-47Z" fill="url(#gym-skin)"/>
           ${leotardArt(outfit, 'url(#gym-kit)')}
-          <circle cy="-61" r="24" fill="#eadcfa"/>
-          <image href="${portrait}" x="-22" y="-83" width="44" height="44" clip-path="url(#gym-portrait)"/>
+          <image href="${ART[gymnast]}" x="${portrait.x}" y="${portrait.y}" width="${portrait.size}" height="${portrait.size}" clip-path="url(#gym-portrait)"/>
         </g>
       </svg>
       <div class="gym-stage-caption"><span>${character()}</span><span>${outfit.name}</span></div>
+      ${g.mode === 'meet' ? meetControls(g) : ''}
     </div>`;
   }
 
@@ -365,15 +402,100 @@
       : 'Pick a move. Tap more moves to link them together.';
   }
 
+  function medal(score) {
+    if (score >= 270) return { name: 'Gold medal', symbol: '🥇', tier: 'gold' };
+    if (score >= 195) return { name: 'Silver medal', symbol: '🥈', tier: 'silver' };
+    if (score >= 110) return { name: 'Bronze medal', symbol: '🥉', tier: 'bronze' };
+    return { name: 'Routine complete', symbol: '⭐', tier: 'finish' };
+  }
+
+  function meetControls(g) {
+    const { cue, marks, result, score } = g.meet;
+    const target = cue?.target ?? cueTargets[Math.min(marks.length, cueTargets.length - 1)];
+    const latest = marks.at(-1);
+    const prompt = cue
+      ? 'Wait…'
+      : g.active
+        ? latest.label + ' +' + latest.points
+        : result
+          ? result.name + ' · ' + score
+          : 'Ready for the meet';
+    return `<div class="gym-arena-controls">
+      <div class="gym-beat-readout">
+        <div class="gym-beat" style="--target:${target * 100}%; --zone:${targetRadius * 200}%" aria-hidden="true">
+          <span class="gym-beat-zone"><i>✦</i></span>
+          <span class="gym-beat-marker" data-gym-marker ${cue ? '' : 'hidden'}></span>
+        </div>
+        <p class="gym-beat-signal" data-gym-signal aria-hidden="true">${prompt}</p>
+      </div>
+      ${
+        cue
+          ? control('Do the move', 'g1beat', 'gym-primary gym-beat-tap')
+          : g.active
+            ? control('Performing…', 'g1beat', 'gym-primary gym-beat-tap', { disabled: true })
+            : control(result ? 'Try again' : 'Start challenge', 'g1meet', 'gym-primary gym-beat-tap')
+      }
+    </div>`;
+  }
+
+  function meetTraining(g, station) {
+    const meet = g.meet;
+    const best = count(meetBestKey(g));
+    const cue = meet.cue;
+    const activeIndex = meet.marks.length;
+    const activeMove = g.active || station.routine[activeIndex];
+    const latest = meet.marks.at(-1);
+    const running = !!cue || !!g.active;
+    return `<section class="gym-meet" aria-label="Timing challenge">
+      <div class="gym-scoreboard">
+        <div><span>Score</span><strong>${meet.score}<small> / 300</small></strong></div>
+        <div><span>Apparatus best</span><strong>${best} ${best >= 110 ? medal(best).symbol : ''}</strong></div>
+      </div>
+      <ol class="gym-timeline gym-meet-timeline" aria-label="Challenge moves">
+        ${station.routine
+          .map((id, index) => {
+            const mark = meet.marks[index];
+            return `<li ${index === activeIndex && !g.complete ? 'aria-current="step"' : ''} class="${mark ? 'done' : ''}">
+            <span aria-hidden="true">${mark ? '✓' : index + 1}</span><b>${moveName(station, id)}</b>
+            ${mark ? `<small>+${mark.points}</small>` : ''}
+          </li>`;
+          })
+          .join('')}
+      </ol>
+      ${
+        meet.result
+          ? `<div class="gym-meet-result" data-tier="${meet.result.tier}" role="status">
+        <span aria-hidden="true">${meet.result.symbol}</span>
+        <div><strong>${meet.result.name}</strong><p>${meet.score} points${meet.result.record ? ' · New personal best!' : ''}</p></div>
+      </div>`
+          : `<p class="gym-status gym-meet-status" role="status">
+        ${
+          cue
+            ? `Time your ${moveName(station, activeMove).toLowerCase()}. Tap when you see “Now!” or the marker enters the green zone.`
+            : g.active
+              ? `${latest.label} · +${latest.points} points`
+              : 'Time three skills to win a medal. Tap on “Now!” or aim for the star in the green zone.'
+        }
+      </p>`
+      }
+      ${running ? `<div class="gym-meet-actions">${control('End challenge', 'g1stopmeet', 'gym-mode')}</div>` : ''}
+    </section>`;
+  }
+
   function training(g, station) {
     const next = g.mode === 'guided' && !g.complete ? station.routine[g.step] : '';
     return `<section class="gym-panel gym-training" aria-labelledby="gym-training-title">
-      <div class="gym-panel-heading"><h2 id="gym-training-title">Training</h2>
+      <div class="gym-panel-heading"><h2 id="gym-training-title">${g.mode === 'meet' ? 'Gymnastics Meet' : 'Training'}</h2>
         <div class="gym-modes" role="group" aria-label="Training mode">
-          ${control('Guided', 'g1mode:guided', 'gym-mode', { selected: g.mode === 'guided', disabled: !!g.active })}
-          ${control('Free practice', 'g1mode:free', 'gym-mode', { selected: g.mode === 'free', disabled: !!g.active })}
+          ${control('Gym Meet', 'g1mode:meet', 'gym-mode gym-meet-mode', { selected: g.mode === 'meet', disabled: meetLocked(g) })}
+          ${control('Guided', 'g1mode:guided', 'gym-mode', { selected: g.mode === 'guided', disabled: meetLocked(g) })}
+          ${control('Free practice', 'g1mode:free', 'gym-mode', { selected: g.mode === 'free', disabled: meetLocked(g) })}
         </div>
       </div>
+      ${
+        g.mode === 'meet'
+          ? meetTraining(g, station)
+          : `
       ${
         g.mode === 'guided'
           ? `<ol class="gym-timeline" aria-label="Routine steps">${station.routine
@@ -409,14 +531,15 @@
                 })
               : control('Finish practice', 'g1finish', 'gym-primary', { disabled: !g.total || !!g.active })
         }
-      </div>
+      </div>`
+      }
     </section>`;
   }
 
   function locker(g) {
     return `<section class="gym-panel gym-locker" id="gym-locker" aria-labelledby="gym-locker-title" tabindex="-1">
       <div class="gym-panel-heading"><h2 id="gym-locker-title">Locker room</h2>${control('Back to apparatus', 'g1arena', 'gym-mode gym-jump-link')}</div>
-      ${characterSwitcher(character(), 'Gymnast', 'g1cast', !!g.active)}
+      ${characterSwitcher(character(), 'Gymnast', 'g1cast', meetLocked(g))}
       <div class="gym-outfits" role="group" aria-label="Leotards">
         ${wardrobe
           .map((outfit, index) =>
@@ -424,7 +547,7 @@
               `<svg viewBox="-27 -45 54 61" aria-hidden="true">${leotardArt(outfit)}</svg><span>${outfit.name}</span>`,
               'g1leotard:' + index,
               'gym-outfit',
-              { selected: outfit === selectedLeotard(), disabled: !!g.active },
+              { selected: outfit === selectedLeotard(), disabled: meetLocked(g) },
             ),
           )
           .join('')}
@@ -439,7 +562,10 @@
       <header class="gym-heading">
         ${go('‹ World', 'world')}
         <h1>Gymnastics Studio</h1>
-        ${control('Leotards', 'g1locker', 'gym-mode gym-jump-link')}
+        <div class="gym-heading-actions">
+          ${g.mode === 'meet' ? '' : control('🏆 Play Gym Meet', 'g1mode:meet', 'gym-primary', { disabled: meetLocked(g) })}
+          ${control('Leotards', 'g1locker', 'gym-mode gym-jump-link', { disabled: meetLocked(g) })}
+        </div>
       </header>
       <div class="gym-stations" role="group" aria-label="Apparatus">
         ${Object.entries(stations)
@@ -448,7 +574,7 @@
               `<span aria-hidden="true">${station.icon}</span>${station.name}`,
               'g1station:' + id,
               'gym-station',
-              { selected: id === g.station, disabled: !!g.active },
+              { selected: id === g.station, disabled: meetLocked(g) },
             ),
           )
           .join('')}
@@ -516,6 +642,63 @@
     };
   }
 
+  function startCue(g) {
+    const cue = { target: cueTargets[g.meet.marks.length], started: performance.now() };
+    g.meet.cue = cue;
+    redraw();
+    $('[data-act="g1beat"]')?.focus({ preventScroll: true });
+    const marker = $('[data-gym-marker]');
+    const signal = $('[data-gym-signal]');
+    const track = marker.parentElement;
+    function tick(now) {
+      if (page !== 'gym' || game !== g || g.meet.cue !== cue) return;
+      const progress = Math.min(1, Math.max(0, (now - cue.started) / cueDuration));
+      marker.style.left = progress * 100 + '%';
+      const isInZone = Math.abs(progress - cue.target) <= targetRadius;
+      track.classList.toggle('on-target', isInZone);
+      const prompt = isInZone ? 'Now!' : progress < cue.target ? 'Wait…' : 'Too late';
+      if (signal.textContent !== prompt) signal.textContent = prompt;
+      if (progress < 1) cueFrame = requestAnimationFrame(tick);
+    }
+    cueFrame = requestAnimationFrame(tick);
+    later(() => {
+      if (page === 'gym' && game === g && g.meet.cue === cue) scoreCue(g, true);
+    }, cueDuration + 170);
+  }
+
+  function scoreCue(g, expired = false) {
+    const cue = g.meet.cue;
+    if (!cue) return;
+    const progress = (performance.now() - cue.started) / cueDuration;
+    const error = Math.abs(progress - cue.target);
+    const mark =
+      expired || progress > 1
+        ? { points: 0, label: 'Missed the cue' }
+        : error <= 0.045
+          ? { points: 100, label: 'Perfect timing!' }
+          : error <= targetRadius
+            ? { points: 70, label: 'Great timing!' }
+            : { points: 35, label: progress < cue.target ? 'A little early' : 'A little late' };
+    cancelAnimationFrame(cueFrame);
+    g.meet.cue = null;
+    const id = stations[g.station].routine[g.meet.marks.length];
+    g.meet.marks.push(mark);
+    g.meet.score += mark.points;
+    playMove(g, id);
+  }
+
+  function finishMeet(g) {
+    const score = g.meet.score;
+    const key = meetBestKey(g);
+    const record = score > count(key);
+    if (record) state.counts[key] = score;
+    g.meet.result = { ...medal(score), record };
+    g.complete = true;
+    endV2('gym', 25 + Math.floor(score / 10), 30);
+    redraw();
+    $('[data-act="g1meet"]')?.focus({ preventScroll: true });
+  }
+
   function complete(g) {
     g.complete = true;
     g.auto = false;
@@ -557,6 +740,11 @@
       g.position = { ...endpoint, rotation: endpoint.rotation % 360 };
       g.active = null;
       g.total++;
+      if (g.mode === 'meet') {
+        if (g.meet.marks.length === stations[g.station].routine.length) finishMeet(g);
+        else startCue(g);
+        return;
+      }
       if (g.mode === 'guided') {
         const routine = stations[g.station].routine;
         g.step++;
@@ -594,14 +782,17 @@
     playMove(g, id);
   }
 
-  navigationHooks.unshift(() => cancelAnimationFrame(animationFrame));
+  navigationHooks.unshift(() => {
+    cancelAnimationFrame(animationFrame);
+    cancelAnimationFrame(cueFrame);
+  });
 
   registerActivityActions('g1', (action) => {
     if (page !== 'gym') return;
     const [command, value] = action.split(':');
     const g = currentSession();
     if (command === 'g1move') {
-      requestMove(g, value);
+      if (g.mode !== 'meet') requestMove(g, value);
       return;
     }
     if (command === 'g1locker' || command === 'g1arena') {
@@ -611,14 +802,32 @@
       target.focus({ preventScroll: true });
       return;
     }
-    if (g.active) return;
+    if (g.mode === 'meet') {
+      if (command === 'g1beat') {
+        scoreCue(g);
+        return;
+      }
+      if (command === 'g1stopmeet') {
+        cancelAnimationFrame(cueFrame);
+        cancelAnimationFrame(animationFrame);
+        game = session(g.station, 'meet');
+        redraw();
+        return;
+      }
+    }
+    if (meetLocked(g)) return;
     switch (command) {
+      case 'g1meet':
+        if (g.mode !== 'meet') return;
+        game = session(g.station, 'meet');
+        startCue(game);
+        return;
       case 'g1station':
         if (!Object.hasOwn(stations, value) || value === g.station) return;
         game = session(value, g.mode);
         break;
       case 'g1mode':
-        if (!['guided', 'free'].includes(value) || value === g.mode) return;
+        if (!['guided', 'free', 'meet'].includes(value) || value === g.mode) return;
         game = session(g.station, value);
         break;
       case 'g1cast':
@@ -646,5 +855,6 @@
         return;
     }
     redraw();
+    if (command === 'g1mode' && value === 'meet') $('[data-act="g1meet"]')?.focus();
   });
 })();
