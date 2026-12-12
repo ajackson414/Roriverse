@@ -1,0 +1,281 @@
+:root {
+  --ink: #292043;
+  --muted: #605574;
+  --purple: #6536ae;
+  --shadow: 0 10px 26px #40256814;
+  --paper: #fffdfd;
+}
+body {
+  background: #f7f3fd;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #6633be;
+  outline-offset: 3px;
+}
+.hud,
+.nav {
+  backdrop-filter: blur(18px);
+  background: #fffcffef;
+}
+.nav button.on {
+  background: #eee5fc;
+  color: #4e248e;
+}
+.page-head .kicker {
+  display: none;
+}
+.panel,
+.v2-panel,
+.rv6,
+.a9box,
+.f7studio {
+  box-shadow: var(--shadow);
+}
+.world-welcome {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  overflow: hidden;
+  min-height: 260px;
+  border-radius: 28px;
+  color: white;
+  background: linear-gradient(140deg, #3f2274, #7046b8);
+  box-shadow: var(--shadow);
+}
+.world-intro {
+  padding: clamp(18px, 5vw, 52px);
+  align-self: center;
+}
+.world-intro h1 {
+  font-size: clamp(2.15rem, 7vw, 4.6rem);
+  letter-spacing: -0.055em;
+}
+.world-intro p {
+  color: #fff;
+  margin: 0.55rem 0 1rem;
+}
+.world-intro .btn {
+  min-height: 44px;
+}
+.world-photo {
+  position: relative;
+  min-height: 100%;
+}
+.world-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.world-aisy {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  min-height: 44px;
+  background: #fffcff;
+  color: var(--ink);
+  padding: 6px 12px 6px 6px;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+.world-aisy img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.world-links {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+.world-links button {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+}
+.world-group {
+  margin-block: 24px;
+}
+.world-group h2 {
+  margin-bottom: 10px;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  letter-spacing: -0.025em;
+}
+.world-destinations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.world-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 82px;
+  padding: 12px;
+  text-align: left;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #e9dff2;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.world-card strong,
+.world-card small {
+  display: block;
+}
+.world-card strong {
+  font-size: 1rem;
+}
+.world-card small {
+  margin-top: 3px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.world-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  font-size: 1.4rem;
+  border-radius: 13px;
+  background: var(--destination-color, #eee5fc);
+}
+.world-card[data-tone='green'] {
+  --destination-color: #dff5ec;
+}
+.world-card[data-tone='blue'] {
+  --destination-color: #e0f1ff;
+}
+.world-card[data-tone='pink'] {
+  --destination-color: #fce4f1;
+}
+.world-card[data-tone='peach'] {
+  --destination-color: #ffecdf;
+}
+.world-card[data-tone='gold'] {
+  --destination-color: #fff2cd;
+}
+@media (hover: hover) {
+  .world-card:hover {
+    border-color: #b594d9;
+    background: #faf5ff;
+  }
+}
+@media (max-width: 620px) {
+  .world-welcome {
+    min-height: 200px;
+  }
+  .world-links {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .world-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 132px;
+  }
+  .world-icon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+}
+@media (max-width: 360px) {
+  .world-welcome {
+    grid-template-columns: 1fr;
+  }
+  .world-photo {
+    height: 150px;
+  }
+}
+
+:is(.page-head, .i8head, .f7header, .a9head, .rv6-header, .c51top, .rv4-roomhead) {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+:is(.page-head, .i8head, .f7header, .a9head, .rv6-header, .c51top, .rv4-roomhead) h1 {
+  font-size: clamp(1.25rem, 4.8vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+:is(.page-head, .i8head, .f7header, .a9head, .rv6-header, .c51top, .rv4-roomhead) > :is(.btn, .i8btn) {
+  min-height: 44px;
+}
+:is(.i8, .rv6, .f7studio, .rv4-studio, .c51, .a9box) {
+  border-color: #e9dff2;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+.world-links b {
+  margin-right: 5px;
+}
+.world-links button {
+  border-radius: 14px;
+  border: 1px solid #e9dff2;
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(0.73rem, 2.4vw, 0.94rem);
+}
+
+@media (min-width: 900px) {
+  .world-destinations {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .world-destinations:has(.world-card:nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.a9-game-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.a9-game-link {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  text-align: left;
+  color: var(--ink);
+  background: #f8f2fd;
+  border: 1px solid #e9dff2;
+  border-radius: 12px;
+  font-weight: 750;
+}
+@media (max-width: 450px) {
+  .a9-game-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.character-switch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  background: #f7effe;
+  border: 1px solid #e9dff2;
+  border-radius: 14px;
+}
+.character-switch button {
+  min-height: 44px;
+  margin-left: auto;
+}
+.character-switch img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}

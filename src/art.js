@@ -1,0 +1,17 @@
+const ART = Object.freeze({
+  screen: './assets/art/screen.webp',
+  family: './assets/art/family.webp',
+  logo: './assets/art/logo.webp',
+  Jackson: './assets/art/jackson.webp',
+  Mom: './assets/art/mom.webp',
+  Dad: './assets/art/dad.webp',
+  Shaelyn: './assets/art/shaelyn.webp',
+  Noni: './assets/art/noni.webp',
+  Ivy: './assets/art/ivy.webp',
+  Rori: './assets/art/rori.webp',
+  Ryah: './assets/art/ryah.webp',
+  Thor: './assets/art/thor.webp',
+  Lily: './assets/art/lily.webp',
+  icon: './assets/art/icon.png',
+  Aisy: './aisy.webp',
+});

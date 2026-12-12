@@ -1,0 +1,442 @@
+.i8 {
+  display: grid;
+  gap: 9px;
+  background: #fffaf4;
+  border: 2px solid white;
+  border-radius: 23px;
+  padding: clamp(9px, 2vw, 18px);
+  box-shadow: 0 8px 20px #5d3d7025;
+  color: #594268;
+}
+.i8 h1 {
+  font-size: clamp(1.28rem, 4vw, 2.1rem);
+  line-height: 1.12;
+}
+.i8 h2 {
+  font-size: 1.08rem;
+}
+.i8head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.i8head > .btn {
+  min-height: 44px;
+  padding: 8px 10px;
+}
+.i8head p {
+  font-size: 0.76rem;
+  color: #856c8d;
+}
+.i8row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.i8row > * {
+  flex: 1;
+}
+.i8row.spread > * {
+  flex: 0 1 auto;
+}
+.i8btn {
+  min-height: 44px;
+  border: 2px solid #e6d6ed;
+  background: #f8ecfb;
+  border-radius: 13px;
+  padding: 8px 6px;
+  font-size: 0.79rem;
+  font-weight: 850;
+  line-height: 1.2;
+}
+.i8btn.on {
+  background: #fff1c7;
+  border-color: #dfb456;
+  color: #77552c;
+}
+.i8btn:disabled {
+  opacity: 0.5;
+}
+.i8note {
+  padding: 10px 12px;
+  border: 1px solid #ead4a6;
+  border-radius: 14px;
+  background: #fff0d2;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.i8note strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.i8scene,
+.i8map {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 3px solid white;
+  border-radius: 19px;
+  box-shadow: 0 5px 10px #62457225;
+  background: #bce5e2;
+  height: clamp(300px, 49dvh, 500px);
+}
+.i8scene > svg,
+.i8map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.i8map {
+  background: #7ecedb;
+  height: clamp(310px, 53dvh, 510px);
+}
+.i8pin {
+  position: absolute;
+  z-index: 3;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%) !important;
+  border: 2px solid #fff9df;
+  background: #fff4d2;
+  box-shadow: 0 3px 0 #9a775a66;
+  border-radius: 13px;
+  padding: 4px;
+  min-width: 47px;
+  max-width: 104px;
+  min-height: 47px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-weight: 900;
+  font-size: 0.63rem;
+  line-height: 1.1;
+}
+.i8pin b {
+  font-size: 1.42rem;
+  line-height: 1;
+}
+.i8pin.castle {
+  background: #e9d5fa;
+  border-color: #ffe29b;
+}
+.i8pin.done {
+  background: #e1f4da;
+  border-color: #84b88b;
+}
+.i8list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.i8room {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  background: #faf0ff;
+  border: 2px solid #e8d8ef;
+  border-radius: 14px;
+  padding: 9px 7px;
+  min-height: 62px;
+  font-size: 0.8rem;
+  font-weight: 850;
+  line-height: 1.2;
+}
+.i8room b {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+.i8room small {
+  display: block;
+  color: #87718f;
+  font-size: 0.67rem;
+  margin-top: 3px;
+}
+.i8room.done {
+  background: #e3f3df;
+  border-color: #a4cfa4;
+}
+.i8room:disabled {
+  opacity: 0.5;
+}
+.i8cast {
+  position: absolute;
+  width: 18%;
+  height: 35%;
+  bottom: 3%;
+  left: 2%;
+  z-index: 2;
+  pointer-events: none;
+}
+.i8cast.friend {
+  left: 19%;
+}
+.i8cast span {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.63rem;
+  font-weight: 850;
+  border-radius: 6px;
+  background: #fffdf0;
+  padding: 2px 4px;
+  white-space: nowrap;
+}
+.i8object {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 3;
+  transform: translate(-50%, -50%) !important;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: clamp(65px, 23%, 155px);
+  min-height: 75px;
+  background: transparent;
+  padding: 3px 2px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+.i8object svg {
+  width: clamp(49px, 12vw, 88px);
+  height: clamp(52px, 12vw, 88px);
+  filter: drop-shadow(0 4px 3px #433a4d44);
+  overflow: visible;
+  pointer-events: none;
+}
+.i8object span {
+  max-width: 115px;
+  border-radius: 7px;
+  background: #fffdf1dc;
+  font-weight: 850;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  padding: 3px 5px;
+  white-space: normal;
+}
+.i8object.read span:before {
+  content: '✓ ';
+  color: #388251;
+}
+.i8object:hover,
+.i8object:focus-visible {
+  border-color: #fff1a8;
+  background: #fff5bc55;
+}
+.i8answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.i8answers button {
+  min-height: 48px;
+  background: #fff;
+  border: 2px solid #dfcceb;
+  border-radius: 13px;
+  padding: 7px;
+  font-weight: 850;
+  font-size: 0.85rem;
+}
+.i8answers button:disabled {
+  opacity: 0.6;
+}
+.i8puzzle {
+  display: grid;
+  gap: 7px;
+  background: #f5eafa;
+  border: 1px solid #e2d0ed;
+  border-radius: 16px;
+  padding: 11px;
+}
+.i8puzzle h2 {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.i8slots {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.i8slots span {
+  display: grid;
+  place-items: center;
+  border: 1px solid #dec07d;
+  border-radius: 10px;
+  background: #fff8e4;
+  font-weight: 850;
+  font-size: 0.75rem;
+  min-height: 37px;
+  min-width: 46px;
+  padding: 5px;
+}
+.i8slots span.empty {
+  border: 2px dashed #cebade;
+  background: transparent;
+  color: #a28ab1;
+}
+.i8seal {
+  background: #e3f4df;
+  border: 1px solid #b9d8b2;
+  border-radius: 14px;
+  padding: 11px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.i8hint {
+  background: #fff9e4;
+  border-radius: 10px;
+  padding: 8px;
+  font-size: 0.79rem;
+  line-height: 1.4;
+  font-weight: 750;
+}
+.i8journal {
+  padding: 12px;
+  background: #f9ecd2;
+  border: 1px solid #ddc497;
+  border-radius: 16px;
+  display: grid;
+  gap: 7px;
+}
+.i8journal details {
+  border: 1px solid #e7d4ae;
+  border-radius: 10px;
+  padding: 8px;
+  background: #fff8e9;
+}
+.i8journal summary {
+  font-weight: 850;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.i8journal p {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+.i8journal .seal {
+  font-weight: 850;
+  color: #47734a;
+}
+.i8book {
+  display: grid;
+  gap: 7px;
+}
+.i8artifacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.i8artifacts span {
+  padding: 7px;
+  background: #eee6ef;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 0.72rem;
+}
+.i8artifacts span.done {
+  background: #e5f3db;
+  color: #527949;
+}
+.i8friends {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.i8friends button {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 5px;
+  background: #f5eafa;
+  border: 2px solid #e7d7ef;
+  border-radius: 12px;
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+.i8friends button.on {
+  background: #fff1c8;
+  border-color: #dfb452;
+}
+.i8friends img {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+.i8inspect {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 9px 0;
+}
+.i8inspect svg {
+  width: 80px;
+  height: 80px;
+  flex: none;
+}
+.i8inspect p {
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.i8maplabel {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: #fff4de;
+  font-size: 0.71rem;
+  font-weight: 850;
+}
+.i8fresh {
+  color: #487959;
+  font-weight: 850;
+  font-size: 0.75rem;
+}
+.i8foot {
+  font-size: 0.75rem;
+  color: #8c718f;
+}
+@media (max-width: 420px) {
+  .i8pin {
+    min-width: 40px;
+    max-width: 71px;
+    font-size: 0.53rem;
+    padding: 3px;
+  }
+  .i8pin b {
+    font-size: 1.15rem;
+  }
+  .i8object span {
+    font-size: 0.66rem;
+  }
+  .i8scene {
+    height: 310px;
+  }
+}
+@media (min-width: 760px) {
+  .i8list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .i8scene,
+  .i8map {
+    height: clamp(360px, 57dvh, 540px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .i8scene * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,351 @@
+.f7studio .f7browse {
+  display: none;
+}
+@media (max-width: 759px) {
+  .f7studio .f7browse {
+    display: block;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 22px;
+    background: #fffaf8;
+    color: #573b68;
+    border: 2px solid #dfd1e8;
+    font-weight: 800;
+  }
+  .f7drawer {
+    scroll-margin-top: 76px;
+  }
+}
+.f7studio {
+  display: grid;
+  gap: 10px;
+  background: #fffaf8;
+  border: 2px solid white;
+  border-radius: 25px;
+  padding: clamp(8px, 2vw, 18px);
+  box-shadow: 0 8px 25px #683c8a1e;
+  color: #573b68;
+}
+.f7header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.f7header h1 {
+  font-size: clamp(1.25rem, 4.5vw, 2rem);
+  line-height: 1.1;
+}
+.f7header .btn {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.f7free {
+  font-size: 0.7rem;
+  font-weight: 900;
+  border-radius: 99px;
+  padding: 6px 9px;
+  background: #e1f6e9;
+  color: #397657;
+}
+.f7main {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.f7preview {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+.f7stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 3px solid white;
+  border-radius: 22px;
+  box-shadow: 0 6px 14px #5a3d6c22;
+  display: grid;
+  place-items: center;
+  height: clamp(335px, 54dvh, 530px);
+  background: #f8e0e7;
+  touch-action: pan-y;
+}
+.f7stage .f7room {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.f7model {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: 100%;
+  max-height: 100%;
+  max-width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  filter: drop-shadow(0 4px 5px #573a6330);
+}
+.f7stage.f7show .f7model {
+  animation: f7runway 2.4s ease-in-out both;
+}
+.f7stage.f7show .f7spot {
+  opacity: 1;
+}
+.f7spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: conic-gradient(from 164deg at 50% 0%, #fff8 0deg, #fff0 18deg, #fff0 342deg, #fff8 360deg);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.f7stage.f7drop {
+  outline: 3px solid #edb851;
+}
+.f7stage.f7drop .f7model {
+  filter: drop-shadow(0 0 9px #ffde7a);
+}
+@keyframes f7runway {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(-12%) rotate(-3deg);
+  }
+  55% {
+    transform: translateX(12%) rotate(3deg);
+  }
+  82% {
+    transform: translateX(0) scale(1.04);
+  }
+}
+.f7controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.f7controls > .btn {
+  flex: 1;
+  min-height: 44px;
+  white-space: normal;
+  font-size: 0.79rem;
+  padding: 8px;
+}
+.f7tip {
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: #fff1d7;
+  border: 1px solid #ead5a4;
+  font-size: 0.81rem;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.f7drawer {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.f7tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.f7tabs button {
+  min-height: 48px;
+  border: 2px solid #e5d3ed;
+  background: #f9effd;
+  border-radius: 13px;
+  padding: 5px 2px;
+  font-size: 0.67rem;
+  font-weight: 850;
+  line-height: 1.1;
+}
+.f7tabs button b {
+  font-size: 1.28rem;
+  display: block;
+  margin-bottom: 3px;
+  line-height: 1;
+}
+.f7tabs button.on {
+  background: #fff0c6;
+  border-color: #e6b94f;
+  color: #775125;
+}
+.f7tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.f7tile {
+  position: relative;
+  min-width: 0;
+  background: #fff;
+  border: 2px solid #e9dce9;
+  border-radius: 15px;
+  padding: 5px 4px 7px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  font-size: 0.74rem;
+  font-weight: 850;
+  line-height: 1.15;
+  min-height: 102px;
+  touch-action: pan-y;
+}
+.f7tile svg {
+  display: block;
+  width: 100%;
+  height: 73px;
+  overflow: visible;
+  pointer-events: none;
+}
+.f7tile .f7tile-name {
+  min-height: 1.8em;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.f7tile small {
+  font-size: 0.65rem;
+  color: #5e9470;
+}
+.f7tile.on {
+  background: #fff5d9;
+  border-color: #e8b951;
+}
+.f7tile.on:after {
+  content: '✓';
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  background: #5f9f74;
+  color: white;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+.f7tile.dragging {
+  opacity: 0.5;
+  touch-action: none;
+}
+.f7ghost {
+  position: fixed;
+  width: 88px;
+  height: 94px;
+  z-index: 250;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: #fffaf2e8;
+  border: 2px solid white;
+  border-radius: 15px;
+  box-shadow: 0 6px 14px #653b7955;
+  display: grid;
+  place-items: center;
+}
+.f7ghost svg {
+  height: 78px;
+  width: 78px;
+}
+.f7slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.f7slots button {
+  min-height: 32px;
+  border: 1px solid #dfd1e8;
+  padding: 5px 7px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  background: #f6eefb;
+  font-weight: 800;
+}
+.f7slots button.on {
+  background: #fff1d2;
+  border-color: #e6bd65;
+}
+.f7save {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.f7save button {
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1px solid #e5d5ec;
+  background: #f9f0fb;
+  font-weight: 800;
+  font-size: 0.73rem;
+}
+.f7save button.filled {
+  background: #e9f5e7;
+  border-color: #b4d5b2;
+}
+.f7look {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.f7look strong {
+  font-size: 0.92rem;
+}
+.f7empty {
+  display: grid;
+  place-items: center;
+  height: 73px;
+  font-size: 1.7rem;
+  color: #9e85ac;
+}
+@media (min-width: 760px) {
+  .f7main {
+    grid-template-columns: minmax(290px, 1fr) minmax(300px, 1fr);
+    align-items: start;
+  }
+  .f7preview {
+    position: sticky;
+    top: 69px;
+  }
+  .f7stage {
+    height: clamp(380px, 62dvh, 580px);
+  }
+  .f7tray {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .f7tile svg {
+    height: 87px;
+  }
+}
+@media (max-width: 380px) {
+  .f7tabs button {
+    font-size: 0.61rem;
+  }
+  .f7tile {
+    font-size: 0.68rem;
+    min-height: 96px;
+  }
+  .f7tile svg {
+    height: 64px;
+  }
+  .f7stage {
+    height: clamp(310px, 52dvh, 420px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .f7stage.f7show .f7model {
+    animation: none;
+  }
+}
