@@ -5,7 +5,7 @@ const prevHandle4 = handle,
   prevFashion4 = fashion,
   prevBakery4 = bakery;
 let focus4 = false,
-  category4 = 'furniture',
+  category4 = 'room',
   selected4 = '',
   gesture4 = null,
   clickBlock4 = 0,
@@ -14,13 +14,9 @@ let focus4 = false,
   seq4 = 0,
   islandErase4 = false,
   islandHistory4 = [];
-const roomTitle4 = {
-  bedroom: ['🛏️', 'Bedroom'],
-  living: ['🛋️', 'Living room'],
-  kitchen: ['🍳', 'Kitchen'],
-  garden: ['🌳', 'Garden'],
-};
+const roomTitle4 = playhouseRooms;
 const cat4 = {
+  room: ['🏠', 'This room', null],
   furniture: [
     '🛋️',
     'Furniture',
@@ -38,10 +34,33 @@ const cat4 = {
       'shelf3',
       'plant',
       'flowers',
+      'nightstand',
+      'wardrobe',
+      'coffeeTable',
+      'armchair',
+      'sinkVanity',
+      'craftTable',
+      'picnicBench',
     ],
   ],
-  people: ['👧', 'People', people3],
-  kitchen: ['🍳', 'Kitchen', ['fridge3', 'stove3', 'counter3', 'table3', 'chair3', 'cake3', 'juice3']],
+  people: ['👧', 'People', null],
+  kitchen: [
+    '🍳',
+    'Kitchen',
+    [
+      'fridge3',
+      'stove3',
+      'counter3',
+      'table3',
+      'chair3',
+      'cake3',
+      'juice3',
+      'mixer',
+      'teaSet',
+      'fruitBowl',
+      'breadBox',
+    ],
+  ],
   toys: [
     '🧸',
     'Toys',
@@ -59,12 +78,69 @@ const cat4 = {
       'balloons',
       'computer',
       'art',
+      'rubberDuck',
+      'trainSet',
+      'rockingHorse',
+      'buildingBlocks',
+      'toyChest',
+      'drumKit',
+      'keyboard',
+    ],
+  ],
+  decor: [
+    '🌼',
+    'Decor',
+    [
+      'moonLamp',
+      'pillows',
+      'bathMat',
+      'towels',
+      'mirror',
+      'birdhouse',
+      'planter',
+      'stageMat',
+      'art',
+      'plant',
+      'flowers',
     ],
   ],
   all: ['📦', 'All', null],
 };
 const food4 = ['cake3', 'juice3'],
-  seats4 = ['bed', 'sofa', 'chair3', 'beanbag3', 'dogbed3', 'swing3', 'slide3'];
+  seats4 = [
+    'bed',
+    'sofa',
+    'chair3',
+    'beanbag3',
+    'dogbed3',
+    'swing3',
+    'slide3',
+    'armchair',
+    'picnicBench',
+    'tub',
+    'rockingHorse',
+    'playhouseTent',
+  ];
+const activityPieces4 = ['swing3', 'slide3', 'tub', 'rockingHorse'];
+const napPieces4 = ['bed', 'dogbed3', 'playhouseTent'];
+const interactivePieces4 = [
+  'lamp',
+  'tv',
+  'fridge3',
+  'giftbox',
+  'moonLamp',
+  'fireplace',
+  'wardrobe',
+  'toyChest',
+];
+const instruments4 = {
+  piano: 523,
+  keyboard: 659,
+  drumKit: 160,
+  guitarStand: 392,
+  microphone: 587,
+  recordPlayer: 440,
+};
 function ident4(r) {
   let s;
   do {
@@ -118,7 +194,7 @@ function lookup4(key, r = room4()) {
   return null;
 }
 function keyName4(key, r = room4()) {
-  if (key?.startsWith('p_')) return key.slice(2);
+  if (key?.startsWith('p_')) return playhouseName(key.slice(2));
   let o = lookup4(key, r);
   return catalog[o?.id]?.[1] || 'Item';
 }
@@ -143,7 +219,7 @@ function place4(kind, id, x = 50, y = 80, record = true) {
     if (!state.inventory.includes(id)) state.inventory.push(id);
     selected4 = 'f_' + o.uid;
     Object.assign(o, clampPos4(selected4, x, y, r));
-  } else if (kind === 'p' && people3.includes(id)) {
+  } else if (kind === 'p' && (people3.includes(id) || Object.hasOwn(studio3().dolls, id))) {
     if (record) snapshot4();
     r.people[id] = { ...(r.people[id] || {}), x: clamp3(x, 7, 93), y: clamp3(y, 18, 96), pose: '' };
     selected4 = 'p_' + id;
@@ -165,7 +241,7 @@ function switchRoom4(k) {
   if (!roomTitle4[k]) return;
   studio3().room = k;
   selected4 = '';
-  category4 = k === 'kitchen' ? 'kitchen' : k === 'garden' ? 'toys' : 'furniture';
+  category4 = 'room';
   room4();
   persist4();
   refreshRoom4();
@@ -232,13 +308,13 @@ function objects4() {
     r.items
       .map((o) => {
         let k = 'f_' + o.uid;
-        return `<button class="rv4-object ${selected4 === k ? 'selected4' : ''} ${o.id === 'lamp' && o.on ? 'glow4' : ''}" data-object4="${k}" data-act="v4select:${k}" aria-label="${safeText(catalog[o.id][1])}, drag to move" style="left:${o.x}%;top:${o.y}%;width:${size3(o.id)}%;z-index:${layer4(k, o)}">${furniture4(o)}</button>`;
+        return `<button class="rv4-object ${selected4 === k ? 'selected4' : ''} ${['lamp', 'moonLamp', 'fireplace'].includes(o.id) && o.on ? 'glow4' : ''}" data-object4="${k}" data-act="v4select:${k}" aria-label="${safeText(catalog[o.id][1])}, drag to move" style="left:${o.x}%;top:${o.y}%;width:${size3(o.id)}%;z-index:${layer4(k, o)}">${furniture4(o)}</button>`;
       })
       .join('') +
     Object.entries(r.people)
       .map(([n, o]) => {
         let k = 'p_' + n;
-        return `<button class="rv4-object person4 ${['Lily', 'Thor'].includes(n) ? 'dog4' : ''} ${o.pose === 'sit' ? 'sit4' : o.pose === 'sleep' ? 'sleep4' : ''} ${selected4 === k ? 'selected4' : ''}" data-object4="${k}" data-act="v4select:${k}" aria-label="${n}, drag to move" style="left:${o.x}%;top:${o.y}%;width:${['Lily', 'Thor'].includes(n) ? 14 : 16}%;z-index:${layer4(k, o)}">${characterArt3(n)}</button>`;
+        return `<button class="rv4-object person4 ${['Lily', 'Thor'].includes(n) ? 'dog4' : ''} ${o.pose === 'sit' ? 'sit4' : o.pose === 'sleep' ? 'sleep4' : ''} ${selected4 === k ? 'selected4' : ''}" data-object4="${k}" data-act="v4select:${k}" aria-label="${safeText(playhouseName(n))}, drag to move" style="left:${o.x}%;top:${o.y}%;width:${['Lily', 'Thor'].includes(n) ? 14 : 16}%;z-index:${layer4(k, o)}">${playhouseDollArt(n, o.pose)}</button>`;
       })
       .join('')
   );
@@ -263,6 +339,8 @@ function sceneRefresh4() {
   if (b) b.disabled = !selected4;
   let u = $('#rv4undo');
   if (u) u.disabled = !history4.length;
+  const edit = $('#playhouse-edit');
+  if (edit) updatePlayhouseEdit(edit);
 }
 function refreshRoom4() {
   let tray = $('#rv4tray'),
@@ -314,7 +392,7 @@ function interactDrop4(key, x, y) {
   Object.assign(o, clampPos4(key, x, y, r));
   if (key.startsWith('p_')) {
     o.pose = '';
-    let n = key.slice(2),
+    let n = playhouseName(key.slice(2)),
       t = closest4(
         r,
         o.x,
@@ -325,11 +403,7 @@ function interactDrop4(key, x, y) {
     if (t) {
       o.x = t.x;
       o.y = clamp3(t.y + 2, 18, 96);
-      o.pose = ['bed', 'dogbed3'].includes(t.id)
-        ? 'sleep'
-        : ['swing3', 'slide3'].includes(t.id)
-          ? 'play'
-          : 'sit';
+      o.pose = napPieces4.includes(t.id) ? 'sleep' : activityPieces4.includes(t.id) ? 'play' : 'sit';
       return (
         n +
         (o.pose === 'sleep' ? ' is taking a nap!' : o.pose === 'sit' ? ' is sitting down!' : ' is playing!')
@@ -338,7 +412,7 @@ function interactDrop4(key, x, y) {
   } else if (food4.includes(o.id)) {
     let t = closest4(r, o.x, o.y, Object.entries(r.people), 'person');
     if (t) {
-      let n = t[0];
+      let n = playhouseName(t[0]);
       r.items = r.items.filter((it) => it.uid !== o.uid);
       selected4 = 'p_' + n;
       return n + (o.id === 'cake3' ? ' says yum! 🧁' : ' enjoyed the juice! 🧃');
@@ -393,7 +467,14 @@ function tapItem4(key) {
     sound(600);
     return;
   }
-  if (['lamp', 'tv', 'fridge3', 'giftbox'].includes(o.id)) {
+  if (instruments4[o.id]) {
+    sound(instruments4[o.id]);
+    sceneRefresh4();
+    tip4(t + ' is playing!');
+    effect4(o.x, o.y, '♫');
+    return;
+  }
+  if (interactivePieces4.includes(o.id)) {
     snapshot4();
     o.on = !o.on;
     persist4();
@@ -421,42 +502,60 @@ function tapItem4(key) {
   effect4(o.x, o.y, o.id === 'piano' ? '🎵' : '✨');
   sound(o.id === 'piano' ? 440 : 650);
 }
+function updatePlayhouseEdit(button) {
+  const id = selected4.startsWith('p_') ? selected4.slice(2) : '';
+  button.hidden = !Object.hasOwn(studio3().dolls, id);
+  button.dataset.act = 'h5edit:' + id;
+}
+
 function tray4() {
-  let r = room4(),
-    c = cat4[category4] || cat4.furniture,
-    ids = c[2] || Object.keys(catalog).filter((id) => catalog[id][3] === 'room');
+  const room = room4();
+  const isPeople = category4 === 'people';
+  const ids = isPeople
+    ? [...people3, ...Object.keys(studio3().dolls)]
+    : category4 === 'room'
+      ? playhouseRooms[studio3().room][2]
+      : cat4[category4]?.[2] || Object.keys(catalog).filter((id) => catalog[id][3] === 'room');
   return ids
     .map((id) => {
-      let p = category4 === 'people',
-        kind = p ? 'p' : 'f',
-        label = p ? id : catalog[id][1],
-        countHere = p ? Number(!!r.people[id]) : r.items.filter((o) => o.id === id).length;
-      return `<button data-tray4="${kind}:${id}" data-act="v4add:${kind}:${id}" aria-label="${safeText(label)}, free, tap or drag into room">${p ? `<img src="${ART[id]}" alt="" draggable="false">` : furnitureSVG3(id)}${safeText(label)}<small>${p && countHere ? 'Here' : countHere ? countHere + ' here · free' : 'Free'}</small></button>`;
+      const kind = isPeople ? 'p' : 'f';
+      const label = isPeople ? playhouseName(id) : catalog[id][1];
+      const countHere = isPeople
+        ? Number(!!room.people[id])
+        : room.items.filter((item) => item.id === id).length;
+      const portrait = studio3().dolls[id]
+        ? playhouseDollArt(id, '', studio3().dolls[id])
+        : `<img src="${ART[id]}" alt="" draggable="false">`;
+      return `<button data-tray4="${kind}:${id}" data-act="v4add:${kind}:${id}" aria-label="${safeText(label)}, tap or drag into room">
+      ${isPeople ? portrait : furnitureSVG3(id)}${safeText(label)}
+      <small>${isPeople ? (countHere ? 'Here' : 'Invite') : countHere ? countHere + ' here' : 'Add'}</small>
+    </button>`;
     })
     .join('');
 }
 house = function () {
   let st = studio3();
   room4();
-  return `<section class="rv4-studio"><div class="rv4-roomhead"><button class="btn secondary" data-act="go:world" aria-label="Back to world">‹ World</button><div><h1>Rori’s Playhouse</h1><span class="headfree">Everything is free ♥</span></div>${btn(focus4 ? 'Exit large view' : '⛶ Large view', 'v4focus', 'secondary')}</div><div class="rv4-rooms">${Object.entries(
+  const editId = selected4.startsWith('p_') ? selected4.slice(2) : '';
+  return `<section class="rv4-studio playhouse-expanded"><div class="rv4-roomhead"><button class="btn secondary" data-act="go:world" aria-label="Back to world">‹ World</button><div><h1>Rori’s Playhouse</h1></div>${btn(focus4 ? 'Exit large view' : '⛶ Large view', 'v4focus', 'secondary')}</div><div class="rv4-rooms">${Object.entries(
     roomTitle4,
   )
     .map(
       ([k, [e, n]]) =>
-        `<button class="${st.room === k ? 'on' : ''}" data-roomdrop4="${k}" data-act="v4room:${k}" aria-label="${n}, drag objects here to move them"><b>${e}</b>${n}</button>`,
+        `<button class="${st.room === k ? 'on' : ''}" data-roomdrop4="${k}" data-act="v4room:${k}" aria-pressed="${st.room === k}" aria-label="${n}, drag objects here to move them"><b>${e}</b>${n}</button>`,
     )
     .join(
       '',
-    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button data-act="v4wall">🎨 Room color</button><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button></div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div></div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Things to play with</strong><small>Free · drag or tap</small></div><div class="rv4-categories">${Object.entries(
+    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button data-act="v4wall">🎨 Room color</button><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button></div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div></div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
     cat4,
   )
     .map(
       ([k, [e, n]]) =>
-        `<button class="${category4 === k ? 'on' : ''}" data-act="v4cat:${k}"><b>${e}</b>${n}</button>`,
+        `<button class="${category4 === k ? 'on' : ''}" data-act="v4cat:${k}" aria-pressed="${category4 === k}"><b>${e}</b>${n}</button>`,
     )
     .join(
       '',
-    )}</div><div id="rv4tray" class="rv4-tray" aria-label="Free furniture and characters">${tray4()}</div><p class="small" style="font-size:.73rem;margin-top:3px">Drag items into the room. Add as many copies as you need, or tap to add.</p></div></div></section>`;
+    )}</div><div id="rv4tray" class="rv4-tray" aria-label="Free furniture and characters">${tray4()}</div><p class="small" style="font-size:.73rem;margin-top:3px">Tap to add, or drag into the room.</p></div></div></section>`;
 };
 function within4(rect, x, y) {
   return !!rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
@@ -486,7 +585,7 @@ function ghost4(d, e) {
     d.kind === 'stamp'
       ? decorKinds3.find((x) => x[0] === d.item)?.[1] || '⭐'
       : d.kind === 'p'
-        ? characterArt3(d.item)
+        ? playhouseDollArt(d.item)
         : furnitureSVG3(d.item);
   document.body.append(g);
   d.ghost = g;
@@ -775,7 +874,7 @@ navigationHooks.unshift((p) => {
     selected4 = '';
   }
   if (p === 'house' && page !== 'house') {
-    category4 = studio3().room === 'kitchen' ? 'kitchen' : studio3().room === 'garden' ? 'toys' : 'furniture';
+    category4 = 'room';
   }
 });
 handle = function (a, el) {

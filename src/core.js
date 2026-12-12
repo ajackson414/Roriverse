@@ -1033,7 +1033,9 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.key !== 'Tab') return;
   const controls = [
-    ...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled])'),
+    ...modal.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])',
+    ),
   ];
   const first = controls[0];
   const last = controls.at(-1);

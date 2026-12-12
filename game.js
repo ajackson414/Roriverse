@@ -21,6 +21,182 @@ const ART = Object.freeze({
   Aisy: './aisy.webp',
 });
 
+// src/playhouse-data.js
+// Loaded before save normalization so new rooms and custom dolls survive older backups.
+const playhouseRooms = {
+  bedroom: [
+    '🛏️',
+    'Bedroom',
+    ['bed', 'nightstand', 'wardrobe', 'vanity', 'moonLamp', 'pillows', 'rug', 'teddy', 'books', 'lamp'],
+  ],
+  living: [
+    '🛋️',
+    'Living room',
+    ['sofa', 'coffeeTable', 'armchair', 'fireplace', 'recordPlayer', 'tv', 'aquarium', 'rug', 'plant', 'art'],
+  ],
+  kitchen: [
+    '🍳',
+    'Kitchen',
+    [
+      'fridge3',
+      'stove3',
+      'counter3',
+      'table3',
+      'chair3',
+      'mixer',
+      'teaSet',
+      'fruitBowl',
+      'breadBox',
+      'cake3',
+      'juice3',
+    ],
+  ],
+  garden: [
+    '🌳',
+    'Garden',
+    [
+      'swing3',
+      'slide3',
+      'dogbed3',
+      'ball3',
+      'picnicBench',
+      'birdhouse',
+      'planter',
+      'wateringCan',
+      'sandbox',
+      'flowers',
+    ],
+  ],
+  bathroom: [
+    '🛁',
+    'Bathroom',
+    ['tub', 'sinkVanity', 'shower', 'bathMat', 'towels', 'rubberDuck', 'laundryBasket', 'mirror'],
+  ],
+  artroom: [
+    '🎨',
+    'Art studio',
+    ['easel', 'paintCart', 'craftTable', 'clayWheel', 'paperRack', 'art', 'shelf3', 'beanbag3'],
+  ],
+  playroom: [
+    '🧸',
+    'Playroom',
+    [
+      'playhouseTent',
+      'trainSet',
+      'rockingHorse',
+      'buildingBlocks',
+      'toyChest',
+      'beanbag3',
+      'teddy',
+      'balloons',
+    ],
+  ],
+  musicroom: [
+    '🎵',
+    'Music room',
+    ['drumKit', 'guitarStand', 'keyboard', 'microphone', 'speaker', 'stageMat', 'recordPlayer', 'piano'],
+  ],
+};
+
+const playhousePieces = {
+  nightstand: ['🗄️', 'Nightstand', 18, '#e3b69c', 'cabinet'],
+  wardrobe: ['🚪', 'Wardrobe', 27, '#caabdf', 'cabinet'],
+  moonLamp: ['🌙', 'Moon lamp', 13, '#ffdd92', 'prop'],
+  pillows: ['🛏️', 'Throw pillows', 17, '#f5b4cc', 'soft'],
+  coffeeTable: ['☕', 'Coffee table', 25, '#d4b398', 'table'],
+  armchair: ['🪑', 'Reading chair', 22, '#91c7ce', 'seat'],
+  fireplace: ['🔥', 'Fireplace', 29, '#edaa9d', 'cabinet'],
+  recordPlayer: ['💿', 'Record player', 18, '#b7a2e5', 'prop'],
+  mixer: ['🥣', 'Stand mixer', 15, '#f7adba', 'prop'],
+  teaSet: ['🫖', 'Tea set', 15, '#f4d5a8', 'prop'],
+  fruitBowl: ['🍎', 'Fruit bowl', 14, '#bfe1a5', 'prop'],
+  breadBox: ['🍞', 'Bread box', 16, '#e6c6a0', 'cabinet'],
+  picnicBench: ['🧺', 'Picnic bench', 28, '#d0aa76', 'seat'],
+  birdhouse: ['🐦', 'Birdhouse', 16, '#f5c38b', 'prop'],
+  planter: ['🌷', 'Flower planter', 22, '#accfa5', 'soft'],
+  wateringCan: ['💧', 'Watering can', 14, '#9bcde2', 'prop'],
+  sandbox: ['🏖️', 'Sandbox', 28, '#f5d193', 'soft'],
+  tub: ['🫧', 'Bubble bath', 33, '#b3e1eb', 'seat'],
+  sinkVanity: ['🚰', 'Sink and cabinet', 24, '#add9d1', 'cabinet'],
+  shower: ['🚿', 'Shower', 25, '#b6dcf0', 'cabinet'],
+  bathMat: ['🫧', 'Bath mat', 25, '#a7dbd7', 'soft'],
+  towels: ['🧺', 'Folded towels', 16, '#f0c7d9', 'soft'],
+  rubberDuck: ['🐤', 'Rubber duck', 11, '#ffe69f', 'prop'],
+  laundryBasket: ['🧺', 'Laundry basket', 17, '#d7b998', 'prop'],
+  mirror: ['🪞', 'Wall mirror', 17, '#d1c3ef', 'prop'],
+  easel: ['🖼️', 'Painting easel', 22, '#ecc3a4', 'prop'],
+  paintCart: ['🎨', 'Paint cart', 21, '#f3bad1', 'table'],
+  craftTable: ['✂️', 'Craft table', 29, '#b7d4eb', 'table'],
+  clayWheel: ['🏺', 'Pottery wheel', 21, '#e5b299', 'table'],
+  paperRack: ['📄', 'Paper rack', 20, '#b8a7e3', 'cabinet'],
+  playhouseTent: ['⛺', 'Star tent', 31, '#b6a9ed', 'soft'],
+  trainSet: ['🚂', 'Toy train track', 29, '#9dcfc2', 'soft'],
+  rockingHorse: ['🐴', 'Rocking horse', 21, '#e1b28a', 'seat'],
+  buildingBlocks: ['🧱', 'Building blocks', 16, '#edacba', 'prop'],
+  toyChest: ['🧸', 'Toy chest', 22, '#a9cceb', 'cabinet'],
+  drumKit: ['🥁', 'Drum kit', 28, '#ef9eab', 'table'],
+  guitarStand: ['🎸', 'Guitar stand', 18, '#f6cb96', 'prop'],
+  keyboard: ['🎹', 'Stage keyboard', 26, '#a7b5df', 'table'],
+  microphone: ['🎤', 'Microphone stand', 15, '#b9aded', 'prop'],
+  speaker: ['🔊', 'Speaker', 16, '#9ba9ce', 'cabinet'],
+  stageMat: ['⭐', 'Star stage rug', 34, '#bcb1ed', 'soft'],
+};
+
+const dollFields = {
+  skin: ['Skin tone', ['Porcelain', 'Peach', 'Warm tan', 'Golden brown', 'Deep brown', 'Rich ebony']],
+  face: ['Face shape', ['Round', 'Oval', 'Heart', 'Soft square']],
+  hair: ['Hairstyle', ['Wavy', 'Bob', 'Puffs', 'Braids', 'Short', 'Bun', 'Shaved']],
+  hairColor: [
+    'Hair color',
+    ['Espresso', 'Chestnut', 'Golden', 'Copper', 'Black', 'Pink', 'Lavender', 'Silver'],
+  ],
+  eyes: ['Eye shape', ['Round', 'Almond', 'Wide']],
+  eyeColor: ['Eye color', ['Brown', 'Hazel', 'Blue', 'Green', 'Gray', 'Violet']],
+  expression: ['Expression', ['Smile', 'Grin', 'Calm', 'Surprised']],
+  freckles: ['Freckles', ['None', 'Freckles']],
+  accessory: ['Accessory', ['None', 'Glasses', 'Bow', 'Headband', 'Star earrings']],
+  build: ['Build', ['Slim', 'Average', 'Broad']],
+  height: ['Height', ['Short', 'Medium', 'Tall']],
+  outfit: ['Outfit', ['Tee & trousers', 'Overalls', 'Dress', 'Hoodie', 'Tracksuit']],
+  top: ['Top color', ['Lilac', 'Rose', 'Mint', 'Blue', 'Gold', 'Red', 'Teal', 'Navy']],
+  bottom: ['Bottom color', ['Denim', 'Plum', 'Sage', 'Charcoal', 'Lavender', 'Cream']],
+  shoes: ['Shoes', ['Trainers', 'Boots', 'Flats', 'Bare feet']],
+  shoeColor: ['Shoe color', ['Cream', 'Ink', 'Rose', 'Blue', 'Gold', 'Mint']],
+};
+
+const dollDefaults = { build: 1, height: 1 };
+const customDollLimit = 24;
+
+function cleanPlayhouseDoll(raw) {
+  const name =
+    typeof raw?.name === 'string'
+      ? raw.name
+          .replace(/[\u0000-\u001f\u007f]/g, '')
+          .trim()
+          .slice(0, 24)
+      : '';
+  const doll = { name: name || 'New friend' };
+  for (const [key, [, options]] of Object.entries(dollFields)) {
+    const value = raw?.[key];
+    doll[key] =
+      Number.isInteger(value) && value >= 0 && value < options.length ? value : (dollDefaults[key] ?? 0);
+  }
+  return doll;
+}
+
+function cleanPlayhouseDolls(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw)
+      .filter(
+        ([id, doll]) =>
+          /^doll_[a-z0-9_]{1,40}$/.test(id) && doll && typeof doll === 'object' && !Array.isArray(doll),
+      )
+      .slice(0, customDollLimit)
+      .map(([id, doll]) => [id, cleanPlayhouseDoll(doll)]),
+  );
+}
+
 // src/save.js
 const KEY = 'roriverse-v1';
 const fresh = () => ({
@@ -1168,7 +1344,9 @@ document.addEventListener('keydown', (event) => {
   }
   if (event.key !== 'Tab') return;
   const controls = [
-    ...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), textarea:not([disabled])'),
+    ...modal.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])',
+    ),
   ];
   const first = controls[0];
   const last = controls.at(-1);
@@ -2489,7 +2667,7 @@ function cleanStudio3(raw) {
     '#4d365d',
   ];
   const types = ['cupcake', 'cookie', 'cake'],
-    rooms = ['bedroom', 'living', 'kitchen', 'garden'],
+    rooms = Object.keys(playhouseRooms),
     cast = ['Rori', 'Ryah', 'Ivy', 'Mom', 'Dad', 'Jackson', 'Shaelyn', 'Noni', 'Lily', 'Thor', 'Aisy'];
   const things = [
     'bed',
@@ -2523,6 +2701,7 @@ function cleanStudio3(raw) {
     'beanbag3',
     'cake3',
     'juice3',
+    ...Object.keys(playhousePieces),
   ];
   const x = safeObj(raw);
   const color = (v, d) => (colors.includes(v) ? v : d);
@@ -2560,6 +2739,7 @@ function cleanStudio3(raw) {
     room: rooms.includes(x.room) ? x.room : 'bedroom',
     type: types.includes(x.type) ? x.type : 'cupcake',
     rooms: {},
+    dolls: cleanPlayhouseDolls(x.dolls),
     drafts: {},
     gallery: [],
   };
@@ -2589,7 +2769,7 @@ function cleanStudio3(raw) {
           }),
         people: {},
       };
-      for (let n of cast) {
+      for (const n of [...cast, ...Object.keys(out.dolls)]) {
         let p = safeObj(safeObj(r.people)[n]);
         if (Number.isFinite(p.x) && Number.isFinite(p.y))
           out.rooms[k].people[n] = {
@@ -2642,12 +2822,9 @@ const cNames3 = [
   'Orange',
   'Plum',
 ];
-const roomNames3 = {
-  bedroom: '🛏️ Bedroom',
-  living: '🛋️ Living room',
-  kitchen: '🍳 Kitchen',
-  garden: '🌳 Garden',
-};
+const roomNames3 = Object.fromEntries(
+  Object.entries(playhouseRooms).map(([key, [icon, title]]) => [key, icon + ' ' + title]),
+);
 const people3 = ['Rori', 'Ryah', 'Ivy', 'Mom', 'Dad', 'Jackson', 'Shaelyn', 'Noni', 'Lily', 'Thor'];
 const shirts3 = ['#e786ba', '#b194dd', '#ffc0d6', '#ca85b9', '#80b9d4', '#617da9', '#efb5c2', '#dfc393'];
 Object.assign(catalog, {
@@ -2665,6 +2842,7 @@ Object.assign(catalog, {
   cake3: ['🧁', 'Cupcake', 15, 'room'],
   juice3: ['🧃', 'Juice', 15, 'room'],
 });
+for (const [id, [icon, title]] of Object.entries(playhousePieces)) catalog[id] = [icon, title, 0, 'room'];
 let studioRef3 = null,
   roomSel3 = '',
   roomMode3 = 'decorate',
@@ -2722,6 +2900,32 @@ const initial3 = {
     ['dogbed3', 17, 89],
     ['ball3', 70, 89],
     ['flowers', 51, 47],
+  ],
+  bathroom: [
+    ['tub', 22, 72],
+    ['sinkVanity', 60, 61],
+    ['mirror', 60, 39],
+    ['towels', 82, 75],
+    ['rubberDuck', 18, 65],
+  ],
+  artroom: [
+    ['easel', 25, 67],
+    ['craftTable', 59, 86],
+    ['paintCart', 77, 71],
+    ['paperRack', 13, 52],
+  ],
+  playroom: [
+    ['playhouseTent', 23, 66],
+    ['trainSet', 58, 89],
+    ['toyChest', 81, 66],
+    ['buildingBlocks', 36, 91],
+  ],
+  musicroom: [
+    ['drumKit', 34, 66],
+    ['keyboard', 66, 68],
+    ['microphone', 52, 84],
+    ['speaker', 84, 78],
+    ['stageMat', 49, 92],
   ],
 };
 function room3() {
@@ -2804,6 +3008,7 @@ function removeFurniture3() {
   syncRoom3();
 }
 function furnitureSVG3(id) {
+  if (Object.hasOwn(playhousePieces, id)) return playhousePieceArt(id);
   let sh = '';
   const outline = '#8c648e',
     wood = '#d6a27c',
@@ -2981,12 +3186,16 @@ function roomBackdrop3(k, theme) {
       ['#cce9d6', '#ebc9a7'],
       ['#ded1f4', '#f2c4d8'],
     ],
-    p = palettes[theme] || palettes[0],
+    p =
+      palettes[
+        ((theme || 0) + ({ bathroom: 1, artroom: 2, playroom: 3, musicroom: 1 }[k] || 0)) % palettes.length
+      ],
     g = k === 'garden';
-  return `<svg class="room-bg" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rv3wall" x2="0" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="#fff6ee"/></linearGradient><linearGradient id="rv3floor" x2="0" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="#f5dec7"/></linearGradient></defs>${g ? `<rect width="800" height="300" fill="#b9e8fa"/><circle cx="670" cy="82" r="43" fill="#ffefab"/><g fill="#fff9"><ellipse cx="110" cy="65" rx="65" ry="23"/><ellipse cx="155" cy="52" rx="40" ry="29"/><ellipse cx="450" cy="85" rx="62" ry="20"/></g><path d="M0 265Q130 140 270 252T520 230T800 248V500H0Z" fill="#a0d7a5"/><path d="M0 332Q220 260 420 332T800 308V500H0Z" fill="#bde5ab"/><path d="M320 500Q400 370 420 325Q495 375 560 500Z" fill="#f6dfb5"/><g fill="#86c896"><circle cx="46" cy="215" r="65"/><circle cx="755" cy="206" r="70"/></g><path d="M45 230v99M755 225v100" stroke="#c39a79" stroke-width="15" stroke-linecap="round"/>` : `<rect width="800" height="320" fill="url(#rv3wall)"/><path d="M0 320H800V500H0Z" fill="url(#rv3floor)"/><path d="M0 318H800" stroke="#fff9" stroke-width="9"/><g stroke="#bb977f" stroke-width="2" opacity=".24"><path d="M0 370H800M0 432H800M120 320L0 500M250 320L190 500M400 320V500M550 320L610 500M680 320L800 500"/></g><rect x="286" y="32" width="228" height="156" rx="20" fill="#fff8ea" stroke="#c8a5d7" stroke-width="6"/><rect x="299" y="46" width="202" height="130" rx="13" fill="#b5def5"/><path d="M299 131Q355 76 402 135T501 118V176H299Z" fill="#a1d1a2"/><circle cx="465" cy="74" r="19" fill="#fff1ac"/><path d="M400 46V176M299 111H501" stroke="#fff8ea" stroke-width="7"/><path d="M279 30Q247 112 277 191L316 191Q290 106 319 30M481 30Q510 106 484 191L523 191Q553 112 521 30" fill="#efb6d8" stroke="#d3a2d0" stroke-width="3"/><rect x="710" y="132" width="60" height="180" rx="13" fill="#f0d9bc" stroke="#d0b493" stroke-width="3"/><circle cx="721" cy="230" r="5" fill="#bd987c"/>`}</svg>`;
+  return `<svg class="room-bg" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rv3wall" x2="0" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="#fff6ee"/></linearGradient><linearGradient id="rv3floor" x2="0" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="#f5dec7"/></linearGradient></defs>${g ? `<rect width="800" height="300" fill="#b9e8fa"/><circle cx="670" cy="82" r="43" fill="#ffefab"/><g fill="#fff9"><ellipse cx="110" cy="65" rx="65" ry="23"/><ellipse cx="155" cy="52" rx="40" ry="29"/><ellipse cx="450" cy="85" rx="62" ry="20"/></g><path d="M0 265Q130 140 270 252T520 230T800 248V500H0Z" fill="#a0d7a5"/><path d="M0 332Q220 260 420 332T800 308V500H0Z" fill="#bde5ab"/><path d="M320 500Q400 370 420 325Q495 375 560 500Z" fill="#f6dfb5"/><g fill="#86c896"><circle cx="46" cy="215" r="65"/><circle cx="755" cy="206" r="70"/></g><path d="M45 230v99M755 225v100" stroke="#c39a79" stroke-width="15" stroke-linecap="round"/>` : `<rect width="800" height="320" fill="url(#rv3wall)"/><path d="M0 320H800V500H0Z" fill="url(#rv3floor)"/><path d="M0 318H800" stroke="#fff9" stroke-width="9"/><g stroke="#bb977f" stroke-width="2" opacity=".24"><path d="M0 370H800M0 432H800M120 320L0 500M250 320L190 500M400 320V500M550 320L610 500M680 320L800 500"/></g>${playhouseWallArt(k)}<rect x="286" y="32" width="228" height="156" rx="20" fill="#fff8ea" stroke="#c8a5d7" stroke-width="6"/><rect x="299" y="46" width="202" height="130" rx="13" fill="#b5def5"/><path d="M299 131Q355 76 402 135T501 118V176H299Z" fill="#a1d1a2"/><circle cx="465" cy="74" r="19" fill="#fff1ac"/><path d="M400 46V176M299 111H501" stroke="#fff8ea" stroke-width="7"/><path d="M279 30Q247 112 277 191L316 191Q290 106 319 30M481 30Q510 106 484 191L523 191Q553 112 521 30" fill="#efb6d8" stroke="#d3a2d0" stroke-width="3"/><rect x="710" y="132" width="60" height="180" rx="13" fill="#f0d9bc" stroke="#d0b493" stroke-width="3"/><circle cx="721" cy="230" r="5" fill="#bd987c"/>`}</svg>`;
 }
 const size3 = (id) =>
-  ({
+  playhousePieces[id]?.[2] ||
+  {
     bed: 33,
     sofa: 32,
     beanbag3: 19,
@@ -3018,7 +3227,8 @@ const size3 = (id) =>
     art: 16,
     cake3: 10,
     juice3: 9,
-  })[id] || 19;
+  }[id] ||
+  19;
 const characterArt3 = (n) =>
   `<img src="${ART[n] || ART.Rori}" alt="" draggable="false"><svg class="body3" viewBox="0 0 100 82" aria-hidden="true"><path d="M30 8Q50 1 70 8L87 30 76 40 68 28V60H32V28L24 40 13 30Z" fill="${shirts3[people3.indexOf(n)] || '#bea3e4'}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M34 58H66L70 73H55L50 65 45 73H30Z" fill="#7f6c9c"/><rect x="25" y="71" width="23" height="9" rx="4" fill="#fff4e6"/><rect x="52" y="71" width="23" height="9" rx="4" fill="#fff4e6"/><path d="M50 19l4 7 8 1-6 5 2 7-8-4-8 4 2-7-6-5 8-1z" fill="#fff9"/></svg><span class="name3">${n}</span>`;
 function renderObjects3() {
@@ -3772,7 +3982,7 @@ const prevHandle4 = handle,
   prevFashion4 = fashion,
   prevBakery4 = bakery;
 let focus4 = false,
-  category4 = 'furniture',
+  category4 = 'room',
   selected4 = '',
   gesture4 = null,
   clickBlock4 = 0,
@@ -3781,13 +3991,9 @@ let focus4 = false,
   seq4 = 0,
   islandErase4 = false,
   islandHistory4 = [];
-const roomTitle4 = {
-  bedroom: ['🛏️', 'Bedroom'],
-  living: ['🛋️', 'Living room'],
-  kitchen: ['🍳', 'Kitchen'],
-  garden: ['🌳', 'Garden'],
-};
+const roomTitle4 = playhouseRooms;
 const cat4 = {
+  room: ['🏠', 'This room', null],
   furniture: [
     '🛋️',
     'Furniture',
@@ -3805,10 +4011,33 @@ const cat4 = {
       'shelf3',
       'plant',
       'flowers',
+      'nightstand',
+      'wardrobe',
+      'coffeeTable',
+      'armchair',
+      'sinkVanity',
+      'craftTable',
+      'picnicBench',
     ],
   ],
-  people: ['👧', 'People', people3],
-  kitchen: ['🍳', 'Kitchen', ['fridge3', 'stove3', 'counter3', 'table3', 'chair3', 'cake3', 'juice3']],
+  people: ['👧', 'People', null],
+  kitchen: [
+    '🍳',
+    'Kitchen',
+    [
+      'fridge3',
+      'stove3',
+      'counter3',
+      'table3',
+      'chair3',
+      'cake3',
+      'juice3',
+      'mixer',
+      'teaSet',
+      'fruitBowl',
+      'breadBox',
+    ],
+  ],
   toys: [
     '🧸',
     'Toys',
@@ -3826,12 +4055,69 @@ const cat4 = {
       'balloons',
       'computer',
       'art',
+      'rubberDuck',
+      'trainSet',
+      'rockingHorse',
+      'buildingBlocks',
+      'toyChest',
+      'drumKit',
+      'keyboard',
+    ],
+  ],
+  decor: [
+    '🌼',
+    'Decor',
+    [
+      'moonLamp',
+      'pillows',
+      'bathMat',
+      'towels',
+      'mirror',
+      'birdhouse',
+      'planter',
+      'stageMat',
+      'art',
+      'plant',
+      'flowers',
     ],
   ],
   all: ['📦', 'All', null],
 };
 const food4 = ['cake3', 'juice3'],
-  seats4 = ['bed', 'sofa', 'chair3', 'beanbag3', 'dogbed3', 'swing3', 'slide3'];
+  seats4 = [
+    'bed',
+    'sofa',
+    'chair3',
+    'beanbag3',
+    'dogbed3',
+    'swing3',
+    'slide3',
+    'armchair',
+    'picnicBench',
+    'tub',
+    'rockingHorse',
+    'playhouseTent',
+  ];
+const activityPieces4 = ['swing3', 'slide3', 'tub', 'rockingHorse'];
+const napPieces4 = ['bed', 'dogbed3', 'playhouseTent'];
+const interactivePieces4 = [
+  'lamp',
+  'tv',
+  'fridge3',
+  'giftbox',
+  'moonLamp',
+  'fireplace',
+  'wardrobe',
+  'toyChest',
+];
+const instruments4 = {
+  piano: 523,
+  keyboard: 659,
+  drumKit: 160,
+  guitarStand: 392,
+  microphone: 587,
+  recordPlayer: 440,
+};
 function ident4(r) {
   let s;
   do {
@@ -3885,7 +4171,7 @@ function lookup4(key, r = room4()) {
   return null;
 }
 function keyName4(key, r = room4()) {
-  if (key?.startsWith('p_')) return key.slice(2);
+  if (key?.startsWith('p_')) return playhouseName(key.slice(2));
   let o = lookup4(key, r);
   return catalog[o?.id]?.[1] || 'Item';
 }
@@ -3910,7 +4196,7 @@ function place4(kind, id, x = 50, y = 80, record = true) {
     if (!state.inventory.includes(id)) state.inventory.push(id);
     selected4 = 'f_' + o.uid;
     Object.assign(o, clampPos4(selected4, x, y, r));
-  } else if (kind === 'p' && people3.includes(id)) {
+  } else if (kind === 'p' && (people3.includes(id) || Object.hasOwn(studio3().dolls, id))) {
     if (record) snapshot4();
     r.people[id] = { ...(r.people[id] || {}), x: clamp3(x, 7, 93), y: clamp3(y, 18, 96), pose: '' };
     selected4 = 'p_' + id;
@@ -3932,7 +4218,7 @@ function switchRoom4(k) {
   if (!roomTitle4[k]) return;
   studio3().room = k;
   selected4 = '';
-  category4 = k === 'kitchen' ? 'kitchen' : k === 'garden' ? 'toys' : 'furniture';
+  category4 = 'room';
   room4();
   persist4();
   refreshRoom4();
@@ -3999,13 +4285,13 @@ function objects4() {
     r.items
       .map((o) => {
         let k = 'f_' + o.uid;
-        return `<button class="rv4-object ${selected4 === k ? 'selected4' : ''} ${o.id === 'lamp' && o.on ? 'glow4' : ''}" data-object4="${k}" data-act="v4select:${k}" aria-label="${safeText(catalog[o.id][1])}, drag to move" style="left:${o.x}%;top:${o.y}%;width:${size3(o.id)}%;z-index:${layer4(k, o)}">${furniture4(o)}</button>`;
+        return `<button class="rv4-object ${selected4 === k ? 'selected4' : ''} ${['lamp', 'moonLamp', 'fireplace'].includes(o.id) && o.on ? 'glow4' : ''}" data-object4="${k}" data-act="v4select:${k}" aria-label="${safeText(catalog[o.id][1])}, drag to move" style="left:${o.x}%;top:${o.y}%;width:${size3(o.id)}%;z-index:${layer4(k, o)}">${furniture4(o)}</button>`;
       })
       .join('') +
     Object.entries(r.people)
       .map(([n, o]) => {
         let k = 'p_' + n;
-        return `<button class="rv4-object person4 ${['Lily', 'Thor'].includes(n) ? 'dog4' : ''} ${o.pose === 'sit' ? 'sit4' : o.pose === 'sleep' ? 'sleep4' : ''} ${selected4 === k ? 'selected4' : ''}" data-object4="${k}" data-act="v4select:${k}" aria-label="${n}, drag to move" style="left:${o.x}%;top:${o.y}%;width:${['Lily', 'Thor'].includes(n) ? 14 : 16}%;z-index:${layer4(k, o)}">${characterArt3(n)}</button>`;
+        return `<button class="rv4-object person4 ${['Lily', 'Thor'].includes(n) ? 'dog4' : ''} ${o.pose === 'sit' ? 'sit4' : o.pose === 'sleep' ? 'sleep4' : ''} ${selected4 === k ? 'selected4' : ''}" data-object4="${k}" data-act="v4select:${k}" aria-label="${safeText(playhouseName(n))}, drag to move" style="left:${o.x}%;top:${o.y}%;width:${['Lily', 'Thor'].includes(n) ? 14 : 16}%;z-index:${layer4(k, o)}">${playhouseDollArt(n, o.pose)}</button>`;
       })
       .join('')
   );
@@ -4030,6 +4316,8 @@ function sceneRefresh4() {
   if (b) b.disabled = !selected4;
   let u = $('#rv4undo');
   if (u) u.disabled = !history4.length;
+  const edit = $('#playhouse-edit');
+  if (edit) updatePlayhouseEdit(edit);
 }
 function refreshRoom4() {
   let tray = $('#rv4tray'),
@@ -4081,7 +4369,7 @@ function interactDrop4(key, x, y) {
   Object.assign(o, clampPos4(key, x, y, r));
   if (key.startsWith('p_')) {
     o.pose = '';
-    let n = key.slice(2),
+    let n = playhouseName(key.slice(2)),
       t = closest4(
         r,
         o.x,
@@ -4092,11 +4380,7 @@ function interactDrop4(key, x, y) {
     if (t) {
       o.x = t.x;
       o.y = clamp3(t.y + 2, 18, 96);
-      o.pose = ['bed', 'dogbed3'].includes(t.id)
-        ? 'sleep'
-        : ['swing3', 'slide3'].includes(t.id)
-          ? 'play'
-          : 'sit';
+      o.pose = napPieces4.includes(t.id) ? 'sleep' : activityPieces4.includes(t.id) ? 'play' : 'sit';
       return (
         n +
         (o.pose === 'sleep' ? ' is taking a nap!' : o.pose === 'sit' ? ' is sitting down!' : ' is playing!')
@@ -4105,7 +4389,7 @@ function interactDrop4(key, x, y) {
   } else if (food4.includes(o.id)) {
     let t = closest4(r, o.x, o.y, Object.entries(r.people), 'person');
     if (t) {
-      let n = t[0];
+      let n = playhouseName(t[0]);
       r.items = r.items.filter((it) => it.uid !== o.uid);
       selected4 = 'p_' + n;
       return n + (o.id === 'cake3' ? ' says yum! 🧁' : ' enjoyed the juice! 🧃');
@@ -4160,7 +4444,14 @@ function tapItem4(key) {
     sound(600);
     return;
   }
-  if (['lamp', 'tv', 'fridge3', 'giftbox'].includes(o.id)) {
+  if (instruments4[o.id]) {
+    sound(instruments4[o.id]);
+    sceneRefresh4();
+    tip4(t + ' is playing!');
+    effect4(o.x, o.y, '♫');
+    return;
+  }
+  if (interactivePieces4.includes(o.id)) {
     snapshot4();
     o.on = !o.on;
     persist4();
@@ -4188,42 +4479,60 @@ function tapItem4(key) {
   effect4(o.x, o.y, o.id === 'piano' ? '🎵' : '✨');
   sound(o.id === 'piano' ? 440 : 650);
 }
+function updatePlayhouseEdit(button) {
+  const id = selected4.startsWith('p_') ? selected4.slice(2) : '';
+  button.hidden = !Object.hasOwn(studio3().dolls, id);
+  button.dataset.act = 'h5edit:' + id;
+}
+
 function tray4() {
-  let r = room4(),
-    c = cat4[category4] || cat4.furniture,
-    ids = c[2] || Object.keys(catalog).filter((id) => catalog[id][3] === 'room');
+  const room = room4();
+  const isPeople = category4 === 'people';
+  const ids = isPeople
+    ? [...people3, ...Object.keys(studio3().dolls)]
+    : category4 === 'room'
+      ? playhouseRooms[studio3().room][2]
+      : cat4[category4]?.[2] || Object.keys(catalog).filter((id) => catalog[id][3] === 'room');
   return ids
     .map((id) => {
-      let p = category4 === 'people',
-        kind = p ? 'p' : 'f',
-        label = p ? id : catalog[id][1],
-        countHere = p ? Number(!!r.people[id]) : r.items.filter((o) => o.id === id).length;
-      return `<button data-tray4="${kind}:${id}" data-act="v4add:${kind}:${id}" aria-label="${safeText(label)}, free, tap or drag into room">${p ? `<img src="${ART[id]}" alt="" draggable="false">` : furnitureSVG3(id)}${safeText(label)}<small>${p && countHere ? 'Here' : countHere ? countHere + ' here · free' : 'Free'}</small></button>`;
+      const kind = isPeople ? 'p' : 'f';
+      const label = isPeople ? playhouseName(id) : catalog[id][1];
+      const countHere = isPeople
+        ? Number(!!room.people[id])
+        : room.items.filter((item) => item.id === id).length;
+      const portrait = studio3().dolls[id]
+        ? playhouseDollArt(id, '', studio3().dolls[id])
+        : `<img src="${ART[id]}" alt="" draggable="false">`;
+      return `<button data-tray4="${kind}:${id}" data-act="v4add:${kind}:${id}" aria-label="${safeText(label)}, tap or drag into room">
+      ${isPeople ? portrait : furnitureSVG3(id)}${safeText(label)}
+      <small>${isPeople ? (countHere ? 'Here' : 'Invite') : countHere ? countHere + ' here' : 'Add'}</small>
+    </button>`;
     })
     .join('');
 }
 house = function () {
   let st = studio3();
   room4();
-  return `<section class="rv4-studio"><div class="rv4-roomhead"><button class="btn secondary" data-act="go:world" aria-label="Back to world">‹ World</button><div><h1>Rori’s Playhouse</h1><span class="headfree">Everything is free ♥</span></div>${btn(focus4 ? 'Exit large view' : '⛶ Large view', 'v4focus', 'secondary')}</div><div class="rv4-rooms">${Object.entries(
+  const editId = selected4.startsWith('p_') ? selected4.slice(2) : '';
+  return `<section class="rv4-studio playhouse-expanded"><div class="rv4-roomhead"><button class="btn secondary" data-act="go:world" aria-label="Back to world">‹ World</button><div><h1>Rori’s Playhouse</h1></div>${btn(focus4 ? 'Exit large view' : '⛶ Large view', 'v4focus', 'secondary')}</div><div class="rv4-rooms">${Object.entries(
     roomTitle4,
   )
     .map(
       ([k, [e, n]]) =>
-        `<button class="${st.room === k ? 'on' : ''}" data-roomdrop4="${k}" data-act="v4room:${k}" aria-label="${n}, drag objects here to move them"><b>${e}</b>${n}</button>`,
+        `<button class="${st.room === k ? 'on' : ''}" data-roomdrop4="${k}" data-act="v4room:${k}" aria-pressed="${st.room === k}" aria-label="${n}, drag objects here to move them"><b>${e}</b>${n}</button>`,
     )
     .join(
       '',
-    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button data-act="v4wall">🎨 Room color</button><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button></div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div></div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Things to play with</strong><small>Free · drag or tap</small></div><div class="rv4-categories">${Object.entries(
+    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button data-act="v4wall">🎨 Room color</button><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button></div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div></div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
     cat4,
   )
     .map(
       ([k, [e, n]]) =>
-        `<button class="${category4 === k ? 'on' : ''}" data-act="v4cat:${k}"><b>${e}</b>${n}</button>`,
+        `<button class="${category4 === k ? 'on' : ''}" data-act="v4cat:${k}" aria-pressed="${category4 === k}"><b>${e}</b>${n}</button>`,
     )
     .join(
       '',
-    )}</div><div id="rv4tray" class="rv4-tray" aria-label="Free furniture and characters">${tray4()}</div><p class="small" style="font-size:.73rem;margin-top:3px">Drag items into the room. Add as many copies as you need, or tap to add.</p></div></div></section>`;
+    )}</div><div id="rv4tray" class="rv4-tray" aria-label="Free furniture and characters">${tray4()}</div><p class="small" style="font-size:.73rem;margin-top:3px">Tap to add, or drag into the room.</p></div></div></section>`;
 };
 function within4(rect, x, y) {
   return !!rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
@@ -4253,7 +4562,7 @@ function ghost4(d, e) {
     d.kind === 'stamp'
       ? decorKinds3.find((x) => x[0] === d.item)?.[1] || '⭐'
       : d.kind === 'p'
-        ? characterArt3(d.item)
+        ? playhouseDollArt(d.item)
         : furnitureSVG3(d.item);
   document.body.append(g);
   d.ghost = g;
@@ -4542,7 +4851,7 @@ navigationHooks.unshift((p) => {
     selected4 = '';
   }
   if (p === 'house' && page !== 'house') {
-    category4 = studio3().room === 'kitchen' ? 'kitchen' : studio3().room === 'garden' ? 'toys' : 'furniture';
+    category4 = 'room';
   }
 });
 handle = function (a, el) {
@@ -4638,6 +4947,307 @@ handle = function (a, el) {
   }
   return prevHandle4(a, el);
 };
+
+// src/playhouse-people.js
+const dollSkin = ['#f8d8c4', '#eeb18e', '#ca8b67', '#aa6d46', '#7d4935', '#523327'];
+const dollHair = ['#4b302f', '#865437', '#e4b466', '#b6583b', '#252436', '#d9619d', '#9d79cb', '#b9aebd'];
+const dollEyes = ['#704733', '#8f7342', '#3277ab', '#438465', '#656d7b', '#8158af'];
+const dollTops = ['#ae8bde', '#e784b5', '#79cbb2', '#6aaddd', '#e7b552', '#cf5a61', '#388f91', '#46537c'];
+const dollBottoms = ['#6e8bb5', '#7b547c', '#779879', '#4b5265', '#9d87b4', '#e9dac1'];
+const dollShoes = ['#fff1d9', '#363a51', '#eb94b5', '#6b98d2', '#e3b057', '#a7d9c7'];
+// Match the bodies to the existing portraits while using the original portrait files.
+const familyComplexions = {
+  Rori: 1,
+  Aisy: 0,
+  Ryah: 2,
+  Ivy: 1,
+  Mom: 1,
+  Dad: 2,
+  Jackson: 2,
+  Shaelyn: 1,
+  Noni: 1,
+};
+
+function playhouseName(id) {
+  return studio3().dolls[id]?.name || id;
+}
+
+function playhousePieceArt(id) {
+  const [icon, , , tint, shape] = playhousePieces[id];
+  const outline = '#786280';
+  const rect = (x, y, width, height, radius, color) =>
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${radius}" fill="${color}" stroke="${outline}" stroke-width="2"/>`;
+  const line = (path, color = outline, width = 4) =>
+    `<path d="${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const circle = (x, y, size, color) => `<circle cx="${x}" cy="${y}" r="${size}" fill="${color}"/>`;
+  const choices = {
+    tub: () =>
+      line('M95 45V29q0-11 10-11h5', '#758aa3') +
+      rect(13, 42, 95, 35, 15, tint) +
+      rect(10, 38, 101, 14, 7, '#eafcff') +
+      [30, 43, 56, 71, 84].map((x, index) => circle(x, index % 2 ? 30 : 37, 9, '#fafdff')).join(''),
+    sinkVanity: () =>
+      rect(21, 38, 78, 43, 7, tint) +
+      line('M60 56v21M48 65h4m16 0h4', '#719991', 2) +
+      rect(15, 33, 90, 17, 8, '#effbfa') +
+      line('M60 35V24q0-6 8-6h4', '#8497af', 3),
+    shower: () =>
+      rect(31, 11, 62, 70, 7, tint) +
+      rect(38, 17, 49, 57, 4, '#e5f5fa') +
+      line('M44 34V24h15m-4 16v6m8-6v6m8-6v6M79 48v14', '#83abc6', 3),
+    easel: () =>
+      line('M38 80L60 10l23 70M37 62h47', '#ac795f', 5) +
+      rect(27, 19, 67, 46, 5, '#fff5e9') +
+      circle(73, 33, 7, '#f2c471') +
+      `<path d="M34 57L50 42l12 12 10-7 14 10Z" fill="#a9cbb3"/>`,
+    paintCart: () =>
+      line('M21 27v46h76V28M22 57h74', '#9e7694', 4) +
+      rect(19, 38, 82, 10, 3, tint) +
+      rect(22, 57, 76, 11, 3, tint) +
+      ['#da7caa', '#e6b566', '#7bc3bb', '#91a2da']
+        .map((color, i) => rect(27 + i * 17, 23, 13, 15, 4, color))
+        .join('') +
+      circle(25, 76, 4, outline) +
+      circle(94, 76, 4, outline),
+    craftTable: () =>
+      line('M23 53v26m74-26v26M28 67h64', '#8a719c', 5) +
+      rect(13, 43, 94, 11, 5, tint) +
+      rect(33, 31, 27, 11, 2, '#fff8e9') +
+      line('M38 36h16m19 1 12-10m-5 10 3-9', '#e59ab1', 3),
+    paperRack: () =>
+      rect(25, 16, 70, 62, 6, tint) +
+      rect(35, 20, 22, 37, 4, '#ee9ebf') +
+      rect(51, 26, 22, 35, 4, '#a0d4dd') +
+      rect(65, 19, 20, 39, 3, '#f5d292') +
+      rect(25, 58, 70, 20, 4, tint),
+    playhouseTent: () =>
+      line('M25 76L60 12l35 64', '#87688f', 4) +
+      `<path d="M17 77L60 13l43 64z" fill="${tint}" stroke="${outline}" stroke-width="2"/><path d="M40 77l20-37 20 37z" fill="#7a64b5"/>` +
+      circle(43, 50, 4, '#ffe5a0') +
+      circle(77, 52, 4, '#ffe5a0') +
+      circle(62, 28, 3, '#fff4ce'),
+    trainSet: () =>
+      `<ellipse cx="60" cy="61" rx="50" ry="19" fill="none" stroke="#967357" stroke-width="7"/><ellipse cx="60" cy="61" rx="50" ry="19" fill="none" stroke="#f2cf9e" stroke-width="2" stroke-dasharray="4 6"/>` +
+      rect(27, 38, 34, 17, 4, '#7fbec7') +
+      rect(33, 28, 16, 19, 4, '#e5a6bf') +
+      line('M58 42V35', outline, 4) +
+      circle(36, 55, 6, outline) +
+      circle(53, 55, 6, outline),
+    drumKit: () =>
+      line('M25 30v43m70-43v43', '#8b83a8', 3) +
+      rect(8, 24, 32, 8, 4, '#f0d18e') +
+      rect(80, 24, 32, 8, 4, '#f0d18e') +
+      rect(32, 34, 26, 18, 5, tint) +
+      rect(63, 35, 22, 17, 5, tint) +
+      circle(60, 62, 23, outline) +
+      circle(60, 62, 20, '#fcedf3') +
+      circle(60, 62, 8, tint),
+    keyboard: () =>
+      line('M31 53L85 78M89 53L34 78', '#81728e', 4) +
+      rect(15, 32, 90, 23, 5, tint) +
+      rect(23, 36, 74, 14, 3, '#fff7ef') +
+      line('M32 39v8m10-8v8m10-8v8m10-8v8m10-8v8m10-8v8m10-8v8', outline, 2),
+    picnicBench: () =>
+      line('M28 45L16 77m76-32 12 32M18 64h84', '#967858', 5) +
+      rect(18, 29, 84, 13, 5, tint) +
+      rect(11, 53, 98, 11, 4, '#e6ba93'),
+  };
+  if (Object.hasOwn(choices, id)) {
+    return `<svg viewBox="0 0 120 90" aria-hidden="true">${choices[id]()}</svg>`;
+  }
+  const base = {
+    cabinet: `<path d="M21 25h78v54H21z" fill="${tint}" stroke="#77617f" stroke-width="2.5"/><path d="M60 27v49M23 70h74" stroke="#fff7f1" stroke-width="2" opacity=".8"/>`,
+    seat: `<path d="M21 39V30q0-10 10-10h58q10 0 10 10v9M23 69l-3 11m77-11 3 11" fill="none" stroke="#77617f" stroke-width="5" stroke-linecap="round"/><rect x="13" y="36" width="94" height="35" rx="13" fill="${tint}" stroke="#77617f" stroke-width="2"/>`,
+    table: `<path d="M22 58v22m76-22v22M28 69h64" stroke="#896d81" stroke-width="5" stroke-linecap="round"/><rect x="15" y="47" width="90" height="13" rx="6" fill="${tint}" stroke="#77617f" stroke-width="2"/>`,
+    soft: `<ellipse cx="60" cy="64" rx="47" ry="15" fill="${tint}" stroke="#77617f" stroke-width="2"/><ellipse cx="60" cy="62" rx="40" ry="10" fill="none" stroke="#fff" opacity=".72"/>`,
+    prop: `<ellipse cx="60" cy="71" rx="31" ry="6" fill="${tint}" opacity=".8"/>`,
+  }[shape];
+  const y = { cabinet: 57, seat: 58, table: 48, soft: 59, prop: 65 }[shape];
+  return `<svg viewBox="0 0 120 90" aria-hidden="true">${base}<text x="60" y="${y}" font-size="${shape === 'prop' ? 42 : 30}" text-anchor="middle">${icon}</text></svg>`;
+}
+
+function playhouseWallArt(room) {
+  switch (room) {
+    case 'bathroom':
+      return '<path d="M0 216H800M0 262H800M0 305H800M42 216v102m62-102v102m62-102v102m62-102v102m62-102v102m62-102v102m62-102v102m62-102v102m62-102v102m62-102v102m62-102v102m62-102v102" stroke="#fff7fa" stroke-width="4" opacity=".55"/>';
+    case 'artroom':
+      return '<path d="M35 59Q170 103 251 63" stroke="#9475b1" fill="none" stroke-width="3"/><g stroke="#fff4ee" stroke-width="3"><path d="M48 64l39 10-27 30z" fill="#f9a6c4"/><path d="M107 76l42 3-19 36z" fill="#a2d5d2"/><path d="M176 79l42-10-8 39z" fill="#edc778"/></g>';
+    case 'playroom':
+      return '<g fill="#fff6d5" stroke="#e3b27f" stroke-width="2"><path d="M68 79l7 15 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2z"/><path d="M618 53l7 15 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2z"/></g>';
+    case 'musicroom':
+      return '<g fill="#a28fc4" opacity=".35"><rect x="48" y="58" width="188" height="142" rx="16"/><rect x="555" y="58" width="111" height="142" rx="16"/></g><path d="M72 85v91m26-91v91m26-91v91m26-91v91m26-91v91m26-91v91m371-91v91m26-91v91m26-91v91m26-91v91" stroke="#fff6fe" stroke-width="5" opacity=".7"/>';
+    default:
+      return '';
+  }
+}
+
+function illustratedDollFace(doll, skin) {
+  const hair = dollHair[doll.hairColor];
+  const iris = dollEyes[doll.eyeColor];
+  const backHair = [
+    'M25 37Q20 3 50 4Q81 4 76 37L82 58Q72 66 62 55H37Q24 65 19 58Z',
+    'M24 36Q23 3 50 4Q78 4 77 32L78 52H22Z',
+    'M25 42Q20 6 50 5Q79 6 76 42Z M30 22a15 15 0 1 0-30 0a15 15 0 1 0 30 0 M100 22a15 15 0 1 0-30 0a15 15 0 1 0 30 0',
+    'M24 42Q18 6 50 4Q81 6 76 42Z M26 31Q17 50 24 62L17 74Q30 80 33 64L34 38Z M74 31Q83 50 76 62L83 74Q70 80 67 64L66 38Z',
+    'M25 32Q22 5 50 5Q76 5 76 33Z',
+    'M25 36Q20 7 50 7Q79 7 76 36Z M63 12a13 13 0 1 0-26 0a13 13 0 1 0 26 0',
+    '',
+  ][doll.hair];
+  const frontHair = [
+    'M25 34Q19 14 35 8Q58-3 74 15Q79 24 75 35Q66 29 63 20Q44 35 25 34Z',
+    'M24 35Q22 9 44 5Q73 1 77 30Q69 28 64 18Q44 30 24 35Z',
+    'M25 34Q21 11 41 7Q68 2 75 24L75 34Q62 28 54 18Q42 28 25 34Z',
+    'M25 33Q19 13 40 7Q69 1 77 30Q60 27 53 17Q35 29 25 33Z',
+    'M25 31Q22 12 35 7Q54-2 70 11Q77 18 76 32Q63 25 62 19Q47 21 40 29L44 20Z',
+    'M25 33Q21 11 44 7Q69 4 76 29Q58 25 51 17Q40 26 25 33Z',
+    '',
+  ][doll.hair];
+  const face = [
+    'M27 28Q27 13 50 13Q73 13 73 28V42Q71 63 50 64Q29 63 27 42Z',
+    'M28 28Q28 12 50 12Q72 12 72 28V41Q68 67 50 67Q32 67 28 41Z',
+    'M25 28Q25 12 50 13Q75 12 75 28L72 42Q68 59 50 66Q32 59 28 42Z',
+    'M27 26Q28 13 50 13Q72 13 73 26V45Q71 62 59 64H41Q29 62 27 45Z',
+  ][doll.face];
+  const mouth = [
+    '<path d="M44 53Q50 59 56 53" fill="none" stroke="#783a51" stroke-width="2" stroke-linecap="round"/>',
+    '<path d="M42 52H58Q56 61 50 61Q44 61 42 52Z" fill="#7d3551"/><path d="M44 53H56L55 55H45Z" fill="#fff4ec"/>',
+    '<path d="M46 55H54" stroke="#783a51" stroke-width="2" stroke-linecap="round"/>',
+    '<ellipse cx="50" cy="55" rx="4" ry="5" fill="#783a51"/>',
+  ][doll.expression];
+  const accessory = [
+    '',
+    '<g fill="none" stroke="#604d80" stroke-width="2"><rect x="28" y="32" width="19" height="14" rx="5"/><rect x="53" y="32" width="19" height="14" rx="5"/><path d="M47 38h6"/></g>',
+    '<path d="M57 18Q44 6 42 15Q40 24 57 20Q68 29 72 20Q76 10 57 18Z" fill="#ec90b6" stroke="#a45b8a" stroke-width="2"/>',
+    '<path d="M26 24Q50 4 74 24" fill="none" stroke="#f1a2ce" stroke-width="5" stroke-linecap="round"/>',
+    '<g fill="#ffd47c"><text x="24" y="57" text-anchor="middle" font-size="13">★</text><text x="76" y="57" text-anchor="middle" font-size="13">★</text></g>',
+  ][doll.accessory];
+  const eyeY = [4.4, 3.1, 5.1][doll.eyes];
+  return `<path d="${backHair}" fill="${hair}"/><circle cx="26" cy="42" r="5" fill="${skin}"/><circle cx="74" cy="42" r="5" fill="${skin}"/>
+    <path d="${face}" fill="${skin}"/><path d="${frontHair}" fill="${hair}"/>
+    ${[39, 61].map((x) => `<ellipse cx="${x}" cy="39" rx="5.4" ry="${eyeY}" fill="#fff6ef"/><circle cx="${x}" cy="39" r="2.7" fill="${iris}"/><circle cx="${x + 0.8}" cy="38" r=".85" fill="#fff"/>`).join('')}
+    <path d="M49 48Q50 49 52 48" fill="none" stroke="#803f4a" stroke-opacity=".45" stroke-linecap="round"/>
+    ${mouth}
+    ${doll.freckles ? '<path d="M34 47h1m3 1h1m3-1h1m15 0h1m3 1h1m3-1h1" stroke="#743f35" stroke-width="1.5" stroke-linecap="round" opacity=".65"/>' : ''}
+    ${accessory}`;
+}
+
+function playhouseDollArt(id, pose = '', design = null) {
+  const doll = design || studio3().dolls[id];
+  const name = doll?.name || id;
+  if (['Lily', 'Thor'].includes(id) && !doll) return characterArt3(id);
+  const skin = dollSkin[doll?.skin ?? familyComplexions[id] ?? 1];
+  const top = doll ? dollTops[doll.top] : shirts3[people3.indexOf(id)] || '#bea3e4';
+  const bottom = dollBottoms[doll?.bottom ?? 0];
+  const shoes = dollShoes[doll?.shoeColor ?? 0];
+  const outfit = doll?.outfit ?? 0;
+  const height = [0.88, 1, 1.07][doll?.height ?? 1];
+  const width = [0.88, 1, 1.16][doll?.build ?? 1];
+  const seated = pose === 'sit' || pose === 'play';
+  const leftLeg = seated ? 'M44 106L25 123L26 140' : 'M44 106L41 127L39 149';
+  const rightLeg = seated ? 'M56 106L75 123L74 140' : 'M56 106L59 127L61 149';
+  const footwear = seated ? 'M20 140h10m40 0h10' : 'M33 149h10m14 0h10';
+  const outfitDetails = [
+    '<path d="M50 78l2 5 6 1-4 4 1 6-5-3-5 3 1-6-4-4 6-1z" fill="#fffbec"/>',
+    '<path d="M39 71v17h22V71M38 88H62V108H38Z" fill="none" stroke="#f9f4ff" stroke-width="5"/>',
+    `<path d="M35 97H65L79 123Q50 132 21 123Z" fill="${bottom}" stroke="#fff4f8" stroke-width="2"/>`,
+    '<path d="M41 70Q50 86 59 70M48 81l-2 12m7-12 2 12M42 99h16" fill="none" stroke="#f9f4ff" stroke-width="2.5"/>',
+    '<path d="M44 71L39 106M56 71L61 106" fill="none" stroke="#f9f4ff" stroke-width="3"/>',
+  ][outfit];
+  return `<svg class="playhouse-doll" viewBox="0 0 100 159" aria-hidden="true">
+    <g class="doll-sway">
+      <g transform="translate(50 153) scale(${width} ${height}) translate(-50 -153)">
+        <g transform="${pose === 'sleep' ? 'translate(-23 34) rotate(-28 50 150)' : seated ? 'translate(0 9)' : ''}">
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path class="doll-leg-left" d="${leftLeg}" stroke="${outfit === 2 ? skin : bottom}" stroke-width="10"/>
+            <path class="doll-leg-right" d="${rightLeg}" stroke="${outfit === 2 ? skin : bottom}" stroke-width="10"/>
+            <path d="${footwear}" stroke="${doll?.shoes === 3 ? skin : shoes}" stroke-width="${[9, 13, 6, 6][doll?.shoes ?? 0]}"/>
+            <path class="doll-arm-left" d="M35 73L25 88L22 100" stroke="${skin}" stroke-width="9"/>
+            <path class="doll-arm-right" d="M65 73L75 88L78 100" stroke="${skin}" stroke-width="9"/>
+          </g>
+          <path d="M43 57H57V72Q50 78 43 72Z" fill="${skin}"/>
+          <path d="M39 66Q50 73 61 66L71 75L64 83L65 104Q50 111 35 104L36 83L29 75Z" fill="${top}" stroke="#fff6f3" stroke-opacity=".55" stroke-width="1.5"/>
+          ${outfitDetails}
+          ${doll ? illustratedDollFace(doll, skin) : `<ellipse cx="50" cy="38" rx="28" ry="30" fill="${skin}"/><image class="doll-portrait" href="${ART[id] || ART.Rori}" x="23" y="8" width="54" height="59" preserveAspectRatio="xMidYMid slice"/>`}
+        </g>
+      </g>
+    </g>
+  </svg>${design ? '' : `<span class="name3">${safeText(name)}</span>`}`;
+}
+
+function dollEditor(id) {
+  const dolls = studio3().dolls;
+  const existing = id ? dolls[id] : null;
+  if (id && !existing) return;
+  if (!id && Object.keys(dolls).length >= customDollLimit) {
+    toast('Your playhouse already has 24 custom people.');
+    return;
+  }
+  const draft = cleanPlayhouseDoll(existing || {});
+  openModal(
+    existing ? 'Edit person' : 'Make a person',
+    `
+    <form id="playhouse-doll-form" data-doll-id="${id || ''}" class="doll-editor">
+      <div class="doll-editor-preview" id="doll-preview" role="img" aria-label="Character preview">${playhouseDollArt('', '', draft)}</div>
+      <div class="doll-inputs">
+        <label class="doll-name">Name <input name="name" value="${existing ? safeText(draft.name) : ''}" placeholder="Name your person" maxlength="24" required autocomplete="off"></label>
+        ${Object.entries(dollFields)
+          .map(
+            ([key, [label, choices]]) =>
+              `<label>${label}<select name="${key}">${choices.map((option, index) => `<option value="${index}" ${draft[key] === index ? 'selected' : ''}>${option}</option>`).join('')}</select></label>`,
+          )
+          .join('')}
+      </div>
+      <div class="doll-editor-actions">${btn('Cancel', 'closemodal', 'secondary')}<button class="btn" type="submit">${existing ? 'Save changes' : 'Save & add to room'}</button></div>
+    </form>`,
+  );
+}
+
+function readDollForm(form) {
+  const fields = new FormData(form);
+  const raw = { name: fields.get('name') };
+  for (const key of Object.keys(dollFields)) raw[key] = Number(fields.get(key));
+  return cleanPlayhouseDoll(raw);
+}
+
+document.addEventListener('input', (event) => {
+  const form = event.target.form;
+  if (form?.id !== 'playhouse-doll-form') return;
+  $('#doll-preview').innerHTML = playhouseDollArt('', '', readDollForm(form));
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target;
+  if (form.id !== 'playhouse-doll-form' || page !== 'house') return;
+  event.preventDefault();
+  if (!form.elements.name.value.trim()) {
+    form.elements.name.focus();
+    return;
+  }
+  const dolls = studio3().dolls;
+  let id = form.dataset.dollId;
+  const existing = id && Object.hasOwn(dolls, id);
+  if (!existing) {
+    if (Object.keys(dolls).length >= customDollLimit) return;
+    do {
+      id = 'doll_' + uid().replace(/[^a-z0-9]/g, '_');
+    } while (Object.hasOwn(dolls, id));
+  }
+  dolls[id] = readDollForm(form);
+  if (!existing) place4('p', id, 54, 84);
+  save();
+  closeModal();
+  category4 = 'people';
+  refreshRoom4();
+  tip4(existing ? 'Saved your changes.' : dolls[id].name + ' joined the room!');
+  $('.playhouse-create')?.focus({ preventScroll: true });
+});
+
+registerActivityActions('h5', (action) => {
+  if (page !== 'house') return;
+  const [command, id] = action.split(':');
+  if (command === 'h5create') dollEditor();
+  if (command === 'h5edit') dollEditor(id);
+});
 
 // src/bakery.js
 function book51() {

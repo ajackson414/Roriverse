@@ -5,12 +5,14 @@ const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root));
 const sourceFiles = [
   'art',
+  'playhouse-data',
   'save',
   'core',
   'classic-arcade',
   'activities',
   'creative-studios',
   'free-play',
+  'playhouse-people',
   'bakery',
   'expedition-cases',
   'expedition-island',

@@ -18,7 +18,7 @@ function cleanStudio3(raw) {
     '#4d365d',
   ];
   const types = ['cupcake', 'cookie', 'cake'],
-    rooms = ['bedroom', 'living', 'kitchen', 'garden'],
+    rooms = Object.keys(playhouseRooms),
     cast = ['Rori', 'Ryah', 'Ivy', 'Mom', 'Dad', 'Jackson', 'Shaelyn', 'Noni', 'Lily', 'Thor', 'Aisy'];
   const things = [
     'bed',
@@ -52,6 +52,7 @@ function cleanStudio3(raw) {
     'beanbag3',
     'cake3',
     'juice3',
+    ...Object.keys(playhousePieces),
   ];
   const x = safeObj(raw);
   const color = (v, d) => (colors.includes(v) ? v : d);
@@ -89,6 +90,7 @@ function cleanStudio3(raw) {
     room: rooms.includes(x.room) ? x.room : 'bedroom',
     type: types.includes(x.type) ? x.type : 'cupcake',
     rooms: {},
+    dolls: cleanPlayhouseDolls(x.dolls),
     drafts: {},
     gallery: [],
   };
@@ -118,7 +120,7 @@ function cleanStudio3(raw) {
           }),
         people: {},
       };
-      for (let n of cast) {
+      for (const n of [...cast, ...Object.keys(out.dolls)]) {
         let p = safeObj(safeObj(r.people)[n]);
         if (Number.isFinite(p.x) && Number.isFinite(p.y))
           out.rooms[k].people[n] = {
@@ -171,12 +173,9 @@ const cNames3 = [
   'Orange',
   'Plum',
 ];
-const roomNames3 = {
-  bedroom: '🛏️ Bedroom',
-  living: '🛋️ Living room',
-  kitchen: '🍳 Kitchen',
-  garden: '🌳 Garden',
-};
+const roomNames3 = Object.fromEntries(
+  Object.entries(playhouseRooms).map(([key, [icon, title]]) => [key, icon + ' ' + title]),
+);
 const people3 = ['Rori', 'Ryah', 'Ivy', 'Mom', 'Dad', 'Jackson', 'Shaelyn', 'Noni', 'Lily', 'Thor'];
 const shirts3 = ['#e786ba', '#b194dd', '#ffc0d6', '#ca85b9', '#80b9d4', '#617da9', '#efb5c2', '#dfc393'];
 Object.assign(catalog, {
@@ -194,6 +193,7 @@ Object.assign(catalog, {
   cake3: ['🧁', 'Cupcake', 15, 'room'],
   juice3: ['🧃', 'Juice', 15, 'room'],
 });
+for (const [id, [icon, title]] of Object.entries(playhousePieces)) catalog[id] = [icon, title, 0, 'room'];
 let studioRef3 = null,
   roomSel3 = '',
   roomMode3 = 'decorate',
@@ -251,6 +251,32 @@ const initial3 = {
     ['dogbed3', 17, 89],
     ['ball3', 70, 89],
     ['flowers', 51, 47],
+  ],
+  bathroom: [
+    ['tub', 22, 72],
+    ['sinkVanity', 60, 61],
+    ['mirror', 60, 39],
+    ['towels', 82, 75],
+    ['rubberDuck', 18, 65],
+  ],
+  artroom: [
+    ['easel', 25, 67],
+    ['craftTable', 59, 86],
+    ['paintCart', 77, 71],
+    ['paperRack', 13, 52],
+  ],
+  playroom: [
+    ['playhouseTent', 23, 66],
+    ['trainSet', 58, 89],
+    ['toyChest', 81, 66],
+    ['buildingBlocks', 36, 91],
+  ],
+  musicroom: [
+    ['drumKit', 34, 66],
+    ['keyboard', 66, 68],
+    ['microphone', 52, 84],
+    ['speaker', 84, 78],
+    ['stageMat', 49, 92],
   ],
 };
 function room3() {
@@ -333,6 +359,7 @@ function removeFurniture3() {
   syncRoom3();
 }
 function furnitureSVG3(id) {
+  if (Object.hasOwn(playhousePieces, id)) return playhousePieceArt(id);
   let sh = '';
   const outline = '#8c648e',
     wood = '#d6a27c',
@@ -510,12 +537,16 @@ function roomBackdrop3(k, theme) {
       ['#cce9d6', '#ebc9a7'],
       ['#ded1f4', '#f2c4d8'],
     ],
-    p = palettes[theme] || palettes[0],
+    p =
+      palettes[
+        ((theme || 0) + ({ bathroom: 1, artroom: 2, playroom: 3, musicroom: 1 }[k] || 0)) % palettes.length
+      ],
     g = k === 'garden';
-  return `<svg class="room-bg" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rv3wall" x2="0" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="#fff6ee"/></linearGradient><linearGradient id="rv3floor" x2="0" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="#f5dec7"/></linearGradient></defs>${g ? `<rect width="800" height="300" fill="#b9e8fa"/><circle cx="670" cy="82" r="43" fill="#ffefab"/><g fill="#fff9"><ellipse cx="110" cy="65" rx="65" ry="23"/><ellipse cx="155" cy="52" rx="40" ry="29"/><ellipse cx="450" cy="85" rx="62" ry="20"/></g><path d="M0 265Q130 140 270 252T520 230T800 248V500H0Z" fill="#a0d7a5"/><path d="M0 332Q220 260 420 332T800 308V500H0Z" fill="#bde5ab"/><path d="M320 500Q400 370 420 325Q495 375 560 500Z" fill="#f6dfb5"/><g fill="#86c896"><circle cx="46" cy="215" r="65"/><circle cx="755" cy="206" r="70"/></g><path d="M45 230v99M755 225v100" stroke="#c39a79" stroke-width="15" stroke-linecap="round"/>` : `<rect width="800" height="320" fill="url(#rv3wall)"/><path d="M0 320H800V500H0Z" fill="url(#rv3floor)"/><path d="M0 318H800" stroke="#fff9" stroke-width="9"/><g stroke="#bb977f" stroke-width="2" opacity=".24"><path d="M0 370H800M0 432H800M120 320L0 500M250 320L190 500M400 320V500M550 320L610 500M680 320L800 500"/></g><rect x="286" y="32" width="228" height="156" rx="20" fill="#fff8ea" stroke="#c8a5d7" stroke-width="6"/><rect x="299" y="46" width="202" height="130" rx="13" fill="#b5def5"/><path d="M299 131Q355 76 402 135T501 118V176H299Z" fill="#a1d1a2"/><circle cx="465" cy="74" r="19" fill="#fff1ac"/><path d="M400 46V176M299 111H501" stroke="#fff8ea" stroke-width="7"/><path d="M279 30Q247 112 277 191L316 191Q290 106 319 30M481 30Q510 106 484 191L523 191Q553 112 521 30" fill="#efb6d8" stroke="#d3a2d0" stroke-width="3"/><rect x="710" y="132" width="60" height="180" rx="13" fill="#f0d9bc" stroke="#d0b493" stroke-width="3"/><circle cx="721" cy="230" r="5" fill="#bd987c"/>`}</svg>`;
+  return `<svg class="room-bg" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rv3wall" x2="0" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="#fff6ee"/></linearGradient><linearGradient id="rv3floor" x2="0" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="#f5dec7"/></linearGradient></defs>${g ? `<rect width="800" height="300" fill="#b9e8fa"/><circle cx="670" cy="82" r="43" fill="#ffefab"/><g fill="#fff9"><ellipse cx="110" cy="65" rx="65" ry="23"/><ellipse cx="155" cy="52" rx="40" ry="29"/><ellipse cx="450" cy="85" rx="62" ry="20"/></g><path d="M0 265Q130 140 270 252T520 230T800 248V500H0Z" fill="#a0d7a5"/><path d="M0 332Q220 260 420 332T800 308V500H0Z" fill="#bde5ab"/><path d="M320 500Q400 370 420 325Q495 375 560 500Z" fill="#f6dfb5"/><g fill="#86c896"><circle cx="46" cy="215" r="65"/><circle cx="755" cy="206" r="70"/></g><path d="M45 230v99M755 225v100" stroke="#c39a79" stroke-width="15" stroke-linecap="round"/>` : `<rect width="800" height="320" fill="url(#rv3wall)"/><path d="M0 320H800V500H0Z" fill="url(#rv3floor)"/><path d="M0 318H800" stroke="#fff9" stroke-width="9"/><g stroke="#bb977f" stroke-width="2" opacity=".24"><path d="M0 370H800M0 432H800M120 320L0 500M250 320L190 500M400 320V500M550 320L610 500M680 320L800 500"/></g>${playhouseWallArt(k)}<rect x="286" y="32" width="228" height="156" rx="20" fill="#fff8ea" stroke="#c8a5d7" stroke-width="6"/><rect x="299" y="46" width="202" height="130" rx="13" fill="#b5def5"/><path d="M299 131Q355 76 402 135T501 118V176H299Z" fill="#a1d1a2"/><circle cx="465" cy="74" r="19" fill="#fff1ac"/><path d="M400 46V176M299 111H501" stroke="#fff8ea" stroke-width="7"/><path d="M279 30Q247 112 277 191L316 191Q290 106 319 30M481 30Q510 106 484 191L523 191Q553 112 521 30" fill="#efb6d8" stroke="#d3a2d0" stroke-width="3"/><rect x="710" y="132" width="60" height="180" rx="13" fill="#f0d9bc" stroke="#d0b493" stroke-width="3"/><circle cx="721" cy="230" r="5" fill="#bd987c"/>`}</svg>`;
 }
 const size3 = (id) =>
-  ({
+  playhousePieces[id]?.[2] ||
+  {
     bed: 33,
     sofa: 32,
     beanbag3: 19,
@@ -547,7 +578,8 @@ const size3 = (id) =>
     art: 16,
     cake3: 10,
     juice3: 9,
-  })[id] || 19;
+  }[id] ||
+  19;
 const characterArt3 = (n) =>
   `<img src="${ART[n] || ART.Rori}" alt="" draggable="false"><svg class="body3" viewBox="0 0 100 82" aria-hidden="true"><path d="M30 8Q50 1 70 8L87 30 76 40 68 28V60H32V28L24 40 13 30Z" fill="${shirts3[people3.indexOf(n)] || '#bea3e4'}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M34 58H66L70 73H55L50 65 45 73H30Z" fill="#7f6c9c"/><rect x="25" y="71" width="23" height="9" rx="4" fill="#fff4e6"/><rect x="52" y="71" width="23" height="9" rx="4" fill="#fff4e6"/><path d="M50 19l4 7 8 1-6 5 2 7-8-4-8 4 2-7-6-5 8-1z" fill="#fff9"/></svg><span class="name3">${n}</span>`;
 function renderObjects3() {

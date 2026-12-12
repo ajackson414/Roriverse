@@ -1,0 +1,193 @@
+.playhouse-expanded .rv4-roomhead {
+  margin-bottom: 12px;
+}
+.playhouse-expanded .rv4-roomhead h1 {
+  letter-spacing: -0.045em;
+}
+.playhouse-expanded .rv4-rooms button {
+  min-height: 48px;
+}
+.playhouse-expanded .rv4-tools {
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+}
+.playhouse-expanded .rv4-categories {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.playhouse-expanded .rv4-drawerhead {
+  flex-wrap: wrap;
+}
+.playhouse-expanded .rv4-tray button {
+  overflow-wrap: anywhere;
+}
+.playhouse-expanded .playhouse-create {
+  padding: 7px 10px;
+  min-height: 44px;
+  border-radius: 12px;
+  color: #fff;
+  background: #623b9e;
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+.playhouse-expanded .rv4-object.person4:not(.dog4) {
+  max-width: 112px;
+}
+.playhouse-doll {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.rv4-tray .playhouse-doll {
+  width: 33px;
+  height: 45px;
+}
+.doll-portrait {
+  clip-path: ellipse(50% 49%);
+}
+.doll-sway {
+  transform-origin: 50px 149px;
+  animation: doll-breathe 3.6s ease-in-out infinite;
+}
+.sit4 .doll-sway,
+.sleep4 .doll-sway {
+  animation: none;
+}
+.rv4-ghost .doll-sway,
+.lift4 .doll-sway {
+  animation: doll-walk 0.42s ease-in-out infinite;
+}
+.doll-arm-left {
+  transform-origin: 35px 73px;
+}
+.doll-arm-right {
+  transform-origin: 65px 73px;
+}
+.lift4 .doll-arm-left,
+.rv4-ghost .doll-arm-left {
+  animation: doll-arm 0.42s ease-in-out infinite alternate;
+}
+.lift4 .doll-arm-right,
+.rv4-ghost .doll-arm-right {
+  animation: doll-arm 0.42s ease-in-out infinite alternate-reverse;
+}
+.playhouse-expanded .rv4-tray .playhouse-doll .doll-sway,
+.doll-editor .doll-sway {
+  animation: none;
+}
+
+@keyframes doll-breathe {
+  0%,
+  100% {
+    transform: rotate(-1.15deg);
+  }
+  50% {
+    transform: rotate(1.15deg) scaleY(0.985);
+  }
+}
+@keyframes doll-walk {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(4deg);
+  }
+}
+@keyframes doll-arm {
+  from {
+    transform: rotate(-18deg);
+  }
+  to {
+    transform: rotate(15deg);
+  }
+}
+@media (min-width: 820px) {
+  .playhouse-expanded .rv4-rooms {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .playhouse-doll * {
+    animation: none !important;
+  }
+}
+
+.doll-editor {
+  display: grid;
+  gap: 14px;
+}
+.doll-editor-preview {
+  display: grid;
+  justify-items: center;
+  min-height: 158px;
+  padding: 6px 0;
+  background: radial-gradient(ellipse at 50% 95%, #fbdeef, #f2eafe 58%, #eae7fa);
+  border: 1px solid #e6d6f2;
+  border-radius: 15px;
+}
+.doll-editor-preview svg {
+  width: 94px;
+}
+.doll-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.doll-inputs label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.doll-inputs input,
+.doll-inputs select {
+  min-width: 0;
+  min-height: 44px;
+  width: 100%;
+  color: var(--ink);
+  background: #fffcff;
+  border: 1px solid #d6c4e1;
+  border-radius: 9px;
+  padding: 5px 7px;
+  font: inherit;
+  font-size: 16px;
+}
+.doll-name {
+  grid-column: 1 / -1;
+}
+.doll-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.doll-editor-actions button {
+  min-height: 44px;
+}
+
+.modal:has(.doll-editor) {
+  width: min(700px, 100%);
+}
+.doll-editor-preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+@media (min-width: 620px) {
+  .doll-editor {
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: start;
+  }
+  .doll-editor-actions {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 619px) {
+  .doll-editor-preview {
+    min-height: 111px;
+  }
+  .doll-editor-preview svg {
+    width: 67px;
+  }
+}

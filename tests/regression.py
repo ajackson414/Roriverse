@@ -161,6 +161,93 @@ class Game(unittest.TestCase):
         self.act("gift")
         self.assertTrue(self.saved()["lastGift"])
 
+    def test_expanded_playhouse_and_custom_people(self):
+        self.go("house")
+        new_room_pieces = {
+            "bedroom": "moonLamp", "living": "coffeeTable", "kitchen": "teaSet", "garden": "birdhouse",
+            "bathroom": "tub", "artroom": "easel", "playroom": "trainSet", "musicroom": "drumKit",
+        }
+        self.assertEqual(len(self.actions("v4room:")), 8)
+        for room, piece in new_room_pieces.items():
+            self.act(f"v4room:{room}", fast=True)
+            expect(self.control(f"v4add:f:{piece}")).to_be_visible()
+            self.act(f"v4add:f:{piece}", fast=True)
+            self.assertGreaterEqual(sum(item["id"] == piece for item in self.saved()["studio3"]["rooms"][room]["items"]), 1)
+
+        self.act("h5create")
+        form = self.page.locator("#playhouse-doll-form")
+        preview = form.locator("#doll-preview")
+        preview_before = preview.inner_html()
+        form.locator("[name=name]").fill("Pip <3")
+        attributes = form.locator("select").evaluate_all(
+            "(controls) => Object.fromEntries(controls.map(el => [el.name, el.options.length - 1]))"
+        )
+        self.assertEqual(len(attributes), 16)
+        for name, value in attributes.items():
+            form.locator(f"select[name={name}]").select_option(str(value))
+        self.assertNotEqual(preview.inner_html(), preview_before)
+        form.get_by_role("button", name="Save & add to room").click()
+        saved = self.saved()["studio3"]
+        doll_id, doll = next(iter(saved["dolls"].items()))
+        self.assertEqual(doll, {"name": "Pip <3", **attributes})
+        self.assertIn(doll_id, saved["rooms"]["musicroom"]["people"])
+        actor = self.control(f"v4select:p_{doll_id}")
+        expect(actor.locator(".playhouse-doll")).to_have_count(1)
+        expect(actor).to_have_attribute("aria-label", "Pip <3, drag to move")
+        expect(self.page.locator('[data-object4=p_Rori] image')).to_have_attribute("href", "./assets/art/rori.webp")
+
+        self.act(f"h5edit:{doll_id}")
+        form.locator("[name=name]").fill("Piper")
+        form.locator("[name=outfit]").select_option("2")
+        form.get_by_role("button", name="Save changes").click()
+        expect(actor).to_have_attribute("aria-label", "Piper, drag to move")
+        self.act("v4room:artroom", fast=True)
+        self.act("v4cat:people", fast=True)
+        self.act(f"v4add:p:{doll_id}", fast=True)
+        self.page.reload()
+        self.go("house")
+        expect(self.control(f"v4select:p_{doll_id}")).to_have_attribute("aria-label", "Piper, drag to move")
+        reloaded = self.saved()["studio3"]
+        self.assertEqual(reloaded["dolls"][doll_id]["outfit"], 2)
+        self.assertIn(doll_id, reloaded["rooms"]["musicroom"]["people"])
+        self.assertIn(doll_id, reloaded["rooms"]["artroom"]["people"])
+        self.assertEqual(len(reloaded["rooms"]), 8)
+
+        self.page.set_viewport_size({"width": 1280, "height": 850})
+        scene = self.page.locator("#room4")
+        self.act(f"v4select:p_{doll_id}", fast=True)
+        scene.evaluate("""el => {
+            const rect = el.getBoundingClientRect();
+            el.dispatchEvent(new MouseEvent('click', {
+                bubbles: true, clientX: rect.left + rect.width * .91, clientY: rect.top + rect.height * .88
+            }));
+        }""")
+        person = self.control(f"v4select:p_{doll_id}")
+        person.scroll_into_view_if_needed()
+        source = person.evaluate("""el => {
+            const rect = el.getBoundingClientRect();
+            for (const y of [.32, .52, .72, .88]) {
+                for (const x of [.5, .35, .65]) {
+                    const point = {x: rect.left + rect.width*x, y: rect.top + rect.height*y};
+                    if (document.elementFromPoint(point.x, point.y)?.closest('[data-object4]') === el) return point;
+                }
+            }
+            return null;
+        }""")
+        self.assertIsNotNone(source, "The custom person must have an exposed drag target")
+        destination = self.control("v4room:bathroom").bounding_box()
+        mouse = self.page.mouse
+        mouse.move(source["x"], source["y"])
+        mouse.down()
+        mouse.move(destination["x"] + destination["width"] * .5, destination["y"] + destination["height"] * .5, steps=15)
+        mouse.up()
+        transferred = self.saved()["studio3"]
+        self.assertEqual(transferred["room"], "bathroom")
+        self.assertNotIn(doll_id, transferred["rooms"]["artroom"]["people"])
+        self.assertIn(doll_id, transferred["rooms"]["bathroom"]["people"])
+        self.act("v4undo", fast=True)
+        self.assertIn(doll_id, self.saved()["studio3"]["rooms"]["artroom"]["people"])
+
     def test_gymnastics_and_pet_care(self):
         self.go("gym")
         self.act("g1cast")
