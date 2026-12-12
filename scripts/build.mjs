@@ -15,6 +15,7 @@ const sourceFiles = [
   'expedition-cases',
   'expedition-island',
   'gym-and-pets',
+  'gymnastics',
   'fashion',
   'arcade',
   'home',

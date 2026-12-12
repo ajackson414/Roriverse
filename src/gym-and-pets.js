@@ -13,152 +13,9 @@
     `<div class="rv6-header">${btn('‹ Back', back, 'secondary')}<div><h1>${title}</h1><p>${sub}</p></div></div>`;
   const person6 = (name, style = 'gym') =>
     `<div class="rv6-person-art ${style}"><svg viewBox="0 0 100 146" aria-hidden="true"><g stroke="#d69f80" stroke-width="10" stroke-linecap="round" fill="none"><path class="rv6-arm-l" d="M37 55L18 76L10 69"/><path class="rv6-arm-r" d="M63 55L82 76L90 68"/><path class="rv6-leg-l" d="M44 91L39 116L35 136"/><path class="rv6-leg-r" d="M56 91L61 116L65 136"/></g><path d="M36 47Q50 54 64 47L70 85Q61 94 50 96Q39 94 30 85Z" fill="${style === 'thrower' ? '#67c8c5' : '#d66eaf'}" stroke="#fff1f8" stroke-width="3"/><path d="M50 57l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff0b0"/><path d="M30 137h13m14 0h13" stroke="#fff8f2" stroke-width="8" stroke-linecap="round"/></svg><img src="${ART[name] || ART.Rori}" alt="" draggable="false"></div>`;
-  // Gymnastics: five real apparatus, actual animated actions and separate guided/free routines.
-  const stations = {
-    floor: {
-      name: 'Floor',
-      icon: '🤸',
-      desc: 'Choose a tumbling move on the spring floor.',
-      moves: [
-        ['cartwheel', '🤸', 'Cartwheel'],
-        ['jump', '⭐', 'Star jump'],
-        ['turn', '🌀', 'Turn'],
-        ['balance', '🦋', 'Finish pose'],
-      ],
-      routine: ['cartwheel', 'jump', 'balance'],
-    },
-    beam: {
-      name: 'Balance beam',
-      icon: '⚖️',
-      desc: 'Walk, balance and dismount onto the soft mat.',
-      moves: [
-        ['walk', '👣', 'Beam walk'],
-        ['balance', '🦩', 'Balance'],
-        ['turn', '🌀', 'Turn'],
-        ['dismount', '✨', 'Dismount'],
-      ],
-      routine: ['walk', 'balance', 'dismount'],
-    },
-    bars: {
-      name: 'Uneven bars',
-      icon: '🏅',
-      desc: 'Hold the bar, swing and land on the mat.',
-      moves: [
-        ['hang', '🙌', 'Hang'],
-        ['swing', '🔄', 'Swing'],
-        ['dismount', '✨', 'Dismount'],
-      ],
-      routine: ['hang', 'swing', 'dismount'],
-    },
-    vault: {
-      name: 'Vault',
-      icon: '🏃',
-      desc: 'Run up, leap across the table, and stick the landing.',
-      moves: [
-        ['run', '👟', 'Run up'],
-        ['vault', '🤸', 'Vault over'],
-        ['balance', '⭐', 'Stick landing'],
-      ],
-      routine: ['run', 'vault', 'balance'],
-    },
-    spring: {
-      name: 'Springboard',
-      icon: '🦘',
-      desc: 'Bounce and jump onto the soft landing mat.',
-      moves: [
-        ['bounce', '🦘', 'Bounce'],
-        ['jump', '⭐', 'Star jump'],
-        ['balance', '🎀', 'Finish pose'],
-      ],
-      routine: ['bounce', 'jump', 'balance'],
-    },
-  };
-  function gymBackground(k) {
-    const mat = (x, y, w, h, c) =>
-      `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${c}" stroke="#fff4fd" stroke-width="5"/><path d="M${x + 8} ${y + h - 11}h${w - 16}" stroke="#000" opacity=".10" stroke-width="5" stroke-linecap="round"/>`;
-    let e = '';
-    if (k === 'floor')
-      e =
-        mat(85, 280, 730, 165, '#b6a4e6') +
-        '<rect x="111" y="299" width="678" height="125" rx="8" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="22 8"/>';
-    if (k === 'beam')
-      e =
-        mat(90, 374, 720, 72, '#8cc8dc') +
-        '<path d="M240 247L216 392M660 247L684 392" stroke="#8b79a7" stroke-width="18" stroke-linecap="round"/><rect x="155" y="224" width="590" height="36" rx="15" fill="#d0aa83" stroke="#a77d65" stroke-width="4"/><path d="M170 231H730" stroke="#f5d7b8" stroke-width="7" stroke-linecap="round"/>';
-    if (k === 'bars')
-      e =
-        mat(100, 370, 700, 76, '#a0cce8') +
-        '<g stroke="#887aa7" stroke-width="15" stroke-linecap="round"><path d="M190 378V123M530 378V123M375 378V212M720 378V212"/></g><g stroke="#edd6af" stroke-width="14" stroke-linecap="round"><path d="M178 123H542M365 212H730"/></g><g stroke="#c4aedb" stroke-width="5"><path d="M190 378L98 440M530 378L595 440M375 378L292 440M720 378L810 440"/></g>';
-    if (k === 'vault')
-      e =
-        mat(490, 350, 345, 91, '#9bd8ce') +
-        '<path d="M45 386H435V426H45Z" fill="#d994c1" stroke="#fff" stroke-width="5"/><path d="M310 386Q351 358 407 371L429 389H310Z" fill="#77b5d1" stroke="#527e9e" stroke-width="4"/><path d="M490 264H562L584 369H470Z" fill="#b3a5ca" stroke="#80759d" stroke-width="5"/><rect x="434" y="234" width="182" height="48" rx="24" fill="#d7a477" stroke="#ac795e" stroke-width="5"/>';
-    if (k === 'spring')
-      e =
-        mat(475, 327, 343, 117, '#80d2c5') +
-        '<path d="M127 379Q230 324 428 352L447 376H127Z" fill="#9db4e5" stroke="#7d84b6" stroke-width="5"/><path d="M148 383q18 40 35 0t35 0t35 0t35 0t35 0t35 0t35 0" fill="none" stroke="#ad87bd" stroke-width="7"/><rect x="120" y="414" width="339" height="15" rx="7" fill="#b9a4d6"/>';
-    return svg6(
-      `<rect width="900" height="480" fill="#f3e1f4"/><rect y="266" width="900" height="214" fill="#dec5d6"/><path d="M0 267H900" stroke="#bd97bd" stroke-width="5"/><g fill="#d0eaf4" stroke="#fffaf8" stroke-width="9"><rect x="45" y="27" width="238" height="142" rx="18"/><rect x="617" y="27" width="238" height="142" rx="18"/></g><g stroke="#fffaf8" stroke-width="7"><path d="M164 30V165M49 99H279M736 30V165M621 99H851"/></g><g fill="#f5cd78"><path d="M338 45l19 13 19-13v83l-19 15-19-15z"/><path d="M524 45l19 13 19-13v83l-19 15-19-15z"/></g><rect x="384" y="36" width="132" height="108" rx="18" fill="#a882c6" stroke="#fff" stroke-width="4"/><text x="450" y="80" font-size="39" text-anchor="middle" fill="#fff4a2">★</text><text x="450" y="111" font-family="sans-serif" font-weight="800" font-size="15" text-anchor="middle" fill="white">RORI GYM</text><g stroke="#b18fae" stroke-width="3" opacity=".35">${[0, 1, 2, 3, 4].map((i) => `<path d="M${i * 225} 270L${i * 280 - 100} 480"/>`).join('')}</g>${e}`,
-    );
-  }
-  function gymState() {
-    if (game?.type !== 'gym6')
-      game = {
-        type: 'gym6',
-        station: 'floor',
-        mode: 'guided',
-        at: 0,
-        busy: false,
-        last: '',
-        total: 0,
-        done: false,
-      };
-    return game;
-  }
-  const gymPosition = { floor: [43, 75], beam: [34, 49], bars: [38, 40], vault: [19, 75], spring: [25, 72] };
-  const gymCharacter = () => (count('a9gymAisy') ? 'Aisy' : 'Rori');
   const petCharacter = () => (count('a9petAisy') ? 'Aisy' : 'Rori');
   const petSwitcher = (disabled) =>
     characterSwitcher(petCharacter(), 'Play with pets as', 'r6cast:pets', disabled);
-  gym = function () {
-    let g = gymState(),
-      s = stations[g.station],
-      xy = gymPosition[g.station];
-    let next = g.mode === 'guided' && !g.done ? s.routine[g.at] : null;
-    return `<section class="rv6">${header6('🤸 Rori’s Gymnastics Studio', 'Pick an apparatus and perform a routine.')}${characterSwitcher(gymCharacter(), 'Gymnast', 'r6cast:gym', g.busy)}<div class="rv6-stations">${Object.entries(
-      stations,
-    )
-      .map(([id, t]) => b6(`<b>${t.icon}</b>${t.name}`, 'r6station:' + id, id === g.station, g.busy))
-      .join(
-        '',
-      )}</div><div class="rv6-row">${b6('🏅 Guided routine', 'r6gymmode:guided', g.mode === 'guided', g.busy)}${b6('💃 Free practice', 'r6gymmode:free', g.mode === 'free', g.busy)}</div><div class="rv6-scene rv6-gym-scene">${gymBackground(g.station)}<div class="rv6-gym-person ${g.busy ? 'doing move-' + g.last : ''}" style="left:${xy[0]}%;top:${xy[1]}%">${person6(count('a9gymAisy') ? 'Aisy' : 'Rori')}</div><div class="rv6-scene-label">${s.icon} ${s.name}</div>${g.busy ? '<div class="rv6-spark">✦ ✨ ✦</div>' : ''}</div><div class="rv6-tip" role="status">${g.done ? '🏅 Beautiful routine! Choose another apparatus or practice again.' : g.busy ? '✨ Watch ' + (count('a9gymAisy') ? 'Aisy' : 'Rori') + ' perform!' : g.mode === 'guided' ? `Tap the highlighted move: ${s.moves.find((m) => m[0] === next)?.[2] || 'Finish'}.` : 'Pick any move! Practice as long as you like.'}</div>${g.mode === 'guided' ? `<div class="rv6-progress">${s.routine.map((m, i) => `<span class="${i < g.at ? 'done' : i === g.at && !g.done ? 'next' : ''}">${i < g.at ? '✓' : s.moves.find((a) => a[0] === m)?.[1]} ${s.moves.find((a) => a[0] === m)?.[2]}</span>`).join('')}</div>` : ''}<div class="rv6-moves">${s.moves.map(([id, e, label]) => b6(`<b>${e}</b>${label}`, 'r6move:' + id, id === next, g.busy || g.done)).join('')}</div>${g.done ? btn('Practice this routine again', 'r6gymagain', 'gold full') : g.mode === 'free' ? btn('🏅 Finish my routine', 'r6gymfinish', 'gold full', g.total && !g.busy ? '' : 'disabled') : ''}<p class="small">${s.desc} Virtual play only; try real gymnastics with a coach.</p></section>`;
-  };
-  function playGym(id) {
-    let g = gymState(),
-      s = stations[g.station];
-    if (g.busy || g.done || !s.moves.some((m) => m[0] === id)) return;
-    if (g.mode === 'guided' && s.routine[g.at] !== id) {
-      toast('Try the glowing move!');
-      return;
-    }
-    g.last = id;
-    g.busy = true;
-    rerender();
-    sound(600);
-    later(() => {
-      if (page !== 'gym' || game !== g) return;
-      g.busy = false;
-      g.total++;
-      if (g.mode === 'guided') {
-        g.at++;
-        if (g.at === s.routine.length) {
-          g.done = true;
-          endV2('gym', 45, 30);
-        } else sound(720);
-      } else sound(720);
-      rerender();
-    }, 1450);
-  }
   // Island paths. Completion lives in the existing backed-up counts map (bit flags).
   const landmarks = {
     beach: {
@@ -460,8 +317,8 @@
   });
   handle = function (action, el) {
     const [cmd, x] = action.split(':');
-    if (cmd === 'r6cast' && x === page && !game?.busy && (page === 'gym' || page === 'pets')) {
-      const key = page === 'gym' ? 'a9gymAisy' : 'a9petAisy';
+    if (cmd === 'r6cast' && x === 'pets' && page === 'pets' && !game?.busy) {
+      const key = 'a9petAisy';
       state.counts[key] = count(key) ? 0 : 1;
       save();
       rerender();
@@ -480,65 +337,6 @@
     }
     if (cmd === 'r6throw') {
       throw6(x);
-      return;
-    }
-    if (cmd === 'r6station' && page === 'gym' && stations[x]) {
-      let g = gymState();
-      if (!g.busy) {
-        game = {
-          type: 'gym6',
-          station: x,
-          mode: g.mode,
-          at: 0,
-          total: 0,
-          busy: false,
-          last: '',
-          done: false,
-        };
-        rerender();
-      }
-      return;
-    }
-    if (cmd === 'r6gymmode' && page === 'gym' && ['guided', 'free'].includes(x)) {
-      let g = gymState();
-      if (!g.busy) {
-        game = {
-          type: 'gym6',
-          station: g.station,
-          mode: x,
-          at: 0,
-          total: 0,
-          busy: false,
-          last: '',
-          done: false,
-        };
-        rerender();
-      }
-      return;
-    }
-    if (cmd === 'r6move' && page === 'gym') {
-      playGym(x);
-      return;
-    }
-    if (cmd === 'r6gymagain' && page === 'gym') {
-      let g = gymState();
-      if (!g.busy) {
-        g.at = 0;
-        g.total = 0;
-        g.done = false;
-        g.last = '';
-        rerender();
-      }
-      return;
-    }
-    if (cmd === 'r6gymfinish' && page === 'gym') {
-      let g = gymState();
-      if (g.mode === 'free' && g.total && !g.busy) {
-        g.total = 0;
-        g.done = true;
-        endV2('gym', 45, 30);
-        rerender();
-      }
       return;
     }
     if (cmd === 'r6island' && page === 'island' && ['map', 'build'].includes(x)) {
