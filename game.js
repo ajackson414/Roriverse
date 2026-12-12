@@ -9549,8 +9549,11 @@ function world() {
       ${go('🎮 Starlight Arcade', 'arcade', 'gold')}
     </div>
     <div class="world-photo">
-      ${img('family')}
-      <button class="world-aisy" data-act="person:Aisy">${img('Aisy')} Meet Aisy</button>
+      <img src="${ART.family}" alt="Rori’s family with Aisy, Lily and Thor">
+      <button class="world-aisy" data-act="person:Aisy" aria-label="Meet Aisy">
+        <img src="./assets/art/aisy-family.webp" alt="">
+        <span aria-hidden="true">Aisy ♡</span>
+      </button>
     </div>
   </section>
   <div class="world-links" aria-label="Your RoriVerse">

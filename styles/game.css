@@ -71,23 +71,41 @@ input:focus-visible {
 }
 .world-aisy {
   position: absolute;
-  bottom: 12px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  bottom: 0;
+  right: -1%;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  width: clamp(88px, 28%, 178px);
   border: 0;
-  min-height: 44px;
-  background: #fffcff;
-  color: var(--ink);
-  padding: 6px 12px 6px 6px;
-  border-radius: 999px;
-  box-shadow: var(--shadow);
+  background: none;
+  padding: 0;
 }
 .world-aisy img {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(-2px 1px 4px #58365c60);
+  pointer-events: none;
+}
+.world-aisy span {
+  position: absolute;
+  right: 12%;
+  bottom: 9%;
+  padding: 2px 9px;
+  border: 2px solid #fff0b8;
+  border-radius: 999px;
+  color: #522352;
+  background: #ffe0f2;
+  box-shadow: 0 2px 5px #53254b40;
+  font-size: clamp(0.75rem, 2vw, 1.1rem);
+  font-weight: 850;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.world-aisy:focus-visible {
+  outline-offset: -5px;
+  border-radius: 45% 45% 10% 10%;
 }
 .world-links {
   display: grid;
