@@ -1,5 +1,5 @@
-const CACHE = 'roriverse-v8-20261211-fresh-island';
-const FILES = ['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE = 'roriverse-v9-20261212-starlight';
+const FILES = ['./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./aisy.webp'];
 self.addEventListener('install', e => {e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));});
 self.addEventListener('activate', e => {e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('roriverse-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));});
 self.addEventListener('fetch', e => {
