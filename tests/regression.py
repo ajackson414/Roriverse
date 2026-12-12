@@ -290,6 +290,7 @@ class Game(unittest.TestCase):
         expect(stage).to_have_attribute("aria-label", "Rori on Floor wearing the Rose Gold leotard")
         self.assertEqual(self.page.locator("[data-gym-athlete] image").get_attribute("href"), "./assets/art/rori.webp")
 
+        self.act("g1mode:guided")
         self.act("g1move:jump")
         expect(self.page.locator("#gym-status")).to_contain_text("Try Cartwheel")
         expect(self.page.locator(".gym-timeline [aria-current=step]")).to_contain_text("Cartwheel")
@@ -337,6 +338,8 @@ class Game(unittest.TestCase):
 
     def test_gym_meet_timing_medals_and_restart(self):
         self.go("gym")
+        expect(self.control("g1mode:meet")).to_have_attribute("aria-pressed", "true")
+        expect(self.page.locator("#gym-arena .gym-scoreboard")).to_contain_text("Personal best")
         actor = self.page.locator("[data-gym-athlete]")
         expect(actor.locator("[data-gym-neck]")).to_have_count(1)
         expect(actor.locator("image")).to_have_attribute("href", "./assets/art/rori.webp")
@@ -350,6 +353,8 @@ class Game(unittest.TestCase):
         self.act("g1beat", fast=True)
         self.page.clock.run_for(1120 + 1060)
         self.act("g1beat", fast=True)
+        expect(self.page.locator(".gym-combo")).to_contain_text("×2 streak")
+        expect(self.page.locator("[data-gym-hit]")).to_contain_text("PERFECT +100")
         self.page.clock.run_for(870 + 950)
         self.act("g1beat", fast=True)
         self.page.clock.run_for(900)

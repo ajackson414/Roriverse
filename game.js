@@ -7430,8 +7430,8 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     let e = '';
     if (k === 'floor')
       e =
-        mat(85, 280, 730, 165, '#b6a4e6') +
-        '<rect x="111" y="299" width="678" height="125" rx="8" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="22 8"/>';
+        mat(85, 280, 730, 165, '#5154a6') +
+        '<rect x="111" y="299" width="678" height="125" rx="8" fill="none" stroke="#b7dbfd" stroke-width="3" stroke-dasharray="20 10"/>';
     if (k === 'beam')
       e =
         mat(90, 374, 720, 72, '#8cc8dc') +
@@ -7465,7 +7465,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     petal: 'M0-6C-18-11-20-25-11-25Q-4-25 0-18Q4-25 11-25C20-25 18-11 0-6Z',
   };
   const leotardShape =
-    'M-8-43Q0-35 8-43Q17-43 22-36L18-25Q14-20 15-14L20-3Q20 2 13 6L0 10L-13 6Q-20 2-20-3L-15-14Q-14-20-18-25L-22-36Q-17-43-8-43Z';
+    'M-7-47Q0-39 7-47Q15-47 19-40L16-30Q12-24 12-18Q12-11 16-5Q17 1 11 5L0 8L-11 5Q-17 1-16-5Q-12-11-12-18Q-12-24-16-30L-19-40Q-15-47-7-47Z';
   const gymnastPortraits = {
     Rori: {
       crop: 'M-20-66C-21-81-9-89 3-87C14-87 20-78 19-68L16-56Q11-47 2-44Q-8-44-14-52Q-20-59-20-66Z',
@@ -7487,7 +7487,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
   const startingPoints = {
     floor: [286, 346],
     beam: [260, 167],
-    bars: [358, 191],
+    bars: [358, 200],
     vault: [174, 345],
     spring: [256, 330],
   };
@@ -7575,7 +7575,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     hang: {
       ms: 740,
       distance: 0,
-      land: 191,
+      land: 200,
       frames: [
         [0.43, 0, -15, 0, 'hold'],
         [1, 0, 0, 0, 'hold'],
@@ -7584,7 +7584,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     swing: {
       ms: 1120,
       distance: 0,
-      land: 191,
+      land: 200,
       frames: [
         [0.3, 0, -8, -53, 'hold'],
         [0.58, 0, 0, 3, 'hold'],
@@ -7645,7 +7645,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     return { x, y, rotation: 0, width: 1, joints: station === 'bars' ? poses.hold : poses.ready };
   }
 
-  function session(station = 'floor', mode = 'guided') {
+  function session(station = 'floor', mode = 'meet') {
     return {
       type: 'gymnastics',
       station,
@@ -7658,7 +7658,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       queue: [],
       auto: false,
       feedback: '',
-      meet: { cue: null, marks: [], score: 0, result: null },
+      meet: { cue: null, marks: [], score: 0, streak: 0, result: null },
     };
   }
 
@@ -7687,25 +7687,49 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
   }
 
   function limbs(joints) {
-    const arm = [5.7, 4, 3.4];
-    const leg = [7.1, 5.3, 3.7];
+    const arm = [4.75, 3.1, 2.5];
+    const leg = [5.8, 4.15, 3];
     return [
-      limbPath(-18, -35, 18, 17, joints[0], joints[1], arm),
-      limbPath(18, -35, 18, 17, joints[2], joints[3], arm),
-      limbPath(-10, 3, 25, 26, joints[4], joints[5], leg),
-      limbPath(10, 3, 25, 26, joints[6], joints[7], leg),
+      limbPath(-16, -39, 21, 18, joints[0], joints[1], arm),
+      limbPath(16, -39, 21, 18, joints[2], joints[3], arm),
+      limbPath(-8, -1, 27, 27, joints[4], joints[5], leg),
+      limbPath(8, -1, 27, 27, joints[6], joints[7], leg),
     ];
   }
 
   function leotardArt(outfit, paint = outfit.base) {
     return `<path d="${leotardShape}" fill="${paint}" stroke="${outfit.shine}" stroke-width="2"/>
-      <path d="${designs[outfit.design]}" fill="${outfit.accent}"/>
-      <path d="M-8-43Q0-35 8-43" fill="none" stroke="${outfit.shine}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="${designs[outfit.design]}" transform="translate(0 -3) scale(.79 1)" fill="${outfit.accent}"/>
+      <path d="M-7-47Q0-39 7-47" fill="none" stroke="${outfit.shine}" stroke-width="2.4" stroke-linecap="round"/>
       <circle cx="-10" cy="-20" r="1.25" fill="${outfit.shine}"/><circle cx="8" cy="-22" r="1.25" fill="${outfit.shine}"/>`;
   }
 
   function athleteTransform(pose) {
     return `translate(${number(pose.x)} ${number(pose.y)}) rotate(${number(pose.rotation)}) scale(${number(pose.width)} 1)`;
+  }
+
+  // Follow the gymnast within the apparatus, keeping the mat and the full silhouette in frame.
+  const cameraBox = (x) => `${number(Math.max(0, Math.min(240, x - 310)))} 30 660 430`;
+  const audience = Array.from({ length: 48 }, (_, i) => {
+    const row = Math.floor(i / 16);
+    const x = 14 + (i % 16) * 57 + (row % 2 ? 22 : 0);
+    return `<path d="M${x} ${128 + row * 21}h29" stroke="${['#4b528d', '#316283', '#646395'][i % 3]}" stroke-width="4" stroke-linecap="round"/>`;
+  }).join('');
+
+  function arenaScore(g) {
+    if (g.mode !== 'meet')
+      return `<div class="gym-scoreboard gym-practice-hud">
+      <div><span>Gymnast</span><strong>${character()}</strong></div>
+      <div><span>Leotard</span><strong>${selectedLeotard().name}</strong></div>
+      <div><span>Skills</span><strong>${g.total}</strong></div>
+    </div>`;
+    const best = count(meetBestKey(g));
+    const stage = Math.min(g.meet.marks.length + (g.active ? 0 : 1), 3);
+    return `<div class="gym-scoreboard">
+      <div><span>Skill</span><strong>${String(stage).padStart(2, '0')}<small> / 03</small></strong></div>
+      <div class="gym-score-current"><span>Score</span><strong>${g.meet.score}<small> / 300</small></strong></div>
+      <div><span>Personal best</span><strong>${best} ${best >= 110 ? medal(best).symbol : ''}</strong></div>
+    </div>`;
   }
 
   function arena(g) {
@@ -7714,25 +7738,37 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     const gymnast = character();
     const portrait = gymnastPortraits[gymnast];
     const apparatus = gymApparatus(g.station);
-    return `<div class="gym-arena ${g.mode === 'meet' ? 'has-timing' : ''}" id="gym-arena" tabindex="-1">
-      <div class="gym-arena-label"><span aria-hidden="true">${apparel.icon}</span> ${apparel.name}</div>
-      ${g.active ? `<div class="gym-stage-move">▶ ${moveName(apparel, g.active)}</div>` : ''}
-      <svg class="gym-stage" viewBox="0 0 900 480" role="img" aria-label="${character()} on ${apparel.name} wearing the ${outfit.name} leotard">
+    const mark = g.mode === 'meet' && g.active ? g.meet.marks.at(-1) : null;
+    return `<div class="gym-arena ${meetLocked(g) ? 'is-playing' : ''}" id="gym-arena" tabindex="-1">
+      ${arenaScore(g)}
+      <div class="gym-field">
+      <div class="gym-field-caption"><b>${apparel.name}</b><span>${gymnast} · ${outfit.name}</span></div>
+      ${
+        g.active
+          ? `<div class="gym-stage-move">${moveName(apparel, g.active)}
+        ${g.mode === 'meet' && g.meet.streak > 1 ? `<span class="gym-combo">×${g.meet.streak} streak</span>` : ''}
+      </div>`
+          : ''
+      }
+      <svg class="gym-stage" viewBox="${cameraBox(g.position.x)}" role="img" aria-label="${character()} on ${apparel.name} wearing the ${outfit.name} leotard">
         <defs>
-          <linearGradient id="gym-wall" x2="0" y2="1"><stop stop-color="#111d40"/><stop offset="1" stop-color="#25366a"/></linearGradient>
-          <linearGradient id="gym-ground" x2="0" y2="1"><stop stop-color="#29355c"/><stop offset="1" stop-color="#111c39"/></linearGradient>
+          <linearGradient id="gym-wall" x2="0" y2="1"><stop stop-color="#10152f"/><stop offset="1" stop-color="#283960"/></linearGradient>
+          <linearGradient id="gym-ground" x2="0" y2="1"><stop stop-color="#364567"/><stop offset="1" stop-color="#111a37"/></linearGradient>
           <linearGradient id="gym-kit" x2="1" y2="1"><stop stop-color="${outfit.base}"/><stop offset=".56" stop-color="${outfit.base}"/><stop offset="1" stop-color="${outfit.accent}"/></linearGradient>
           <linearGradient id="gym-skin" x2="1" y2="0"><stop stop-color="${portrait.skin}"/><stop offset=".75" stop-color="${portrait.skin}"/><stop offset="1" stop-color="${portrait.shade}"/></linearGradient>
           <clipPath id="gym-portrait"><path d="${portrait.crop}"/></clipPath>
           <pattern id="gym-wall-panels" width="92" height="210" patternUnits="userSpaceOnUse"><path d="M92 0V210" stroke="#a4b1ee" stroke-opacity=".14" stroke-width="2"/></pattern>
         </defs>
-        <path d="M0 0H900V292H0Z" fill="url(#gym-wall)"/>
-        <path d="M0 212H900V480H0Z" fill="url(#gym-ground)"/>
+        <path d="M0 0H900V400H0Z" fill="url(#gym-wall)"/>
         <path d="M0 0H900V212H0Z" fill="url(#gym-wall-panels)"/>
-        <g fill="#a7b4fa" opacity=".12"><path d="M64 0H151L344 247H205Z"/><path d="M736 0H824L686 247H550Z"/></g>
-        <path d="M0 117H900" stroke="#88efdb" stroke-width="4" opacity=".65"/>
-        <path d="M0 126H900M0 205H900" stroke="#c6daff" stroke-width="2" opacity=".2"/>
-        <path d="M0 275H900M0 342H900M0 423H900M160 212L50 480M370 212L337 480M550 212L591 480M740 212L868 480" fill="none" stroke="#a5c4ff" opacity=".15" stroke-width="2"/>
+        <path d="M0 212H900V480H0Z" fill="url(#gym-ground)"/>
+        <path d="M0 275H900M0 342H900M0 423H900M160 212L50 480M370 212L337 480M550 212L591 480M740 212L868 480" fill="none" stroke="#98acda" opacity=".2" stroke-width="2"/>
+        <path d="M0 58H900M0 96H900M0 198H900" stroke="#101a38" stroke-width="11"/>
+        <path d="M0 99H900M0 201H900" stroke="#9fccfc" stroke-width="2" opacity=".54"/>
+        <g opacity=".8">${audience}</g>
+        <g fill="#bed6ff" opacity=".08"><path d="M50 32H142L373 340H162Z"/><path d="M773 32H858L740 328H514Z"/></g>
+        <g stroke="#aaebec" stroke-width="4" stroke-linecap="round"><path d="M64 63H137M218 63H292M374 63H448M526 63H600M681 63H755M820 63H864"/></g>
+        <path d="M0 212H900" stroke="#b18cf4" stroke-width="4" opacity=".75"/>
         ${apparatus}
         <ellipse data-gym-shadow cx="${g.position.x}" cy="${g.position.y + 56}" rx="32" ry="8" fill="#101630" opacity=".35"/>
         <g data-gym-athlete transform="${athleteTransform(g.position)}">
@@ -7741,19 +7777,29 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
               .map((path) => `<path data-gym-limb d="${path}"/>`)
               .join('')}
           </g>
-          <path data-gym-neck d="M-7-58Q0-55 7-58L8-47Q9-43 15-40L0-33L-15-40Q-9-43-8-47Z" fill="url(#gym-skin)"/>
+          <path data-gym-neck d="M-5.5-63Q0-60 5.5-63L6.5-49Q7-45 14-43L0-37L-14-43Q-7-45-6.5-49Z" fill="url(#gym-skin)"/>
           ${leotardArt(outfit, 'url(#gym-kit)')}
-          <image href="${ART[gymnast]}" x="${portrait.x}" y="${portrait.y}" width="${portrait.size}" height="${portrait.size}" clip-path="url(#gym-portrait)"/>
+          <g transform="translate(0 -11) scale(.92)"><image href="${ART[gymnast]}" x="${portrait.x}" y="${portrait.y}" width="${portrait.size}" height="${portrait.size}" clip-path="url(#gym-portrait)"/></g>
         </g>
+        ${
+          mark && mark.points >= 70
+            ? `<g data-gym-hit transform="translate(${g.position.x} ${Math.max(120, g.position.y - 105)})" aria-hidden="true">
+          <g class="gym-hit-burst">
+            <path d="M-68 0l-14 10m14-26-14-8m150 24 14 10m-14-26 14-8" fill="none" stroke="#a2ffe6" stroke-width="3" stroke-linecap="round"/>
+            <text text-anchor="middle" y="5" fill="#b8ffeb" stroke="#182847" stroke-width="7" paint-order="stroke" font-family="system-ui" font-size="20" font-weight="950">${mark.points === 100 ? 'PERFECT' : 'GREAT'} +${mark.points}</text>
+          </g>
+        </g>`
+            : ''
+        }
       </svg>
-      <div class="gym-stage-caption"><span>${character()}</span><span>${outfit.name}</span></div>
+      </div>
       ${g.mode === 'meet' ? meetControls(g) : ''}
     </div>`;
   }
 
   function control(label, action, classes, options = {}) {
     const selected = options.selected === undefined ? '' : `aria-pressed="${options.selected}"`;
-    return `<button type="button" class="${classes}" data-act="${action}" ${selected} ${options.disabled ? 'disabled' : ''}>${label}</button>`;
+    return `<button type="button" class="${classes}" data-act="${action}" ${options.name ? `aria-label="${options.name}"` : ''} ${selected} ${options.disabled ? 'disabled' : ''}>${label}</button>`;
   }
 
   function status(g) {
@@ -7790,7 +7836,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
         ? latest.label + ' +' + latest.points
         : result
           ? result.name + ' · ' + score
-          : 'Ready for the meet';
+          : 'Tap in the green zone';
     return `<div class="gym-arena-controls">
       <div class="gym-beat-readout">
         <div class="gym-beat" style="--target:${target * 100}%; --zone:${targetRadius * 200}%" aria-hidden="true">
@@ -7811,17 +7857,12 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
 
   function meetTraining(g, station) {
     const meet = g.meet;
-    const best = count(meetBestKey(g));
     const cue = meet.cue;
     const activeIndex = meet.marks.length;
     const activeMove = g.active || station.routine[activeIndex];
     const latest = meet.marks.at(-1);
     const running = !!cue || !!g.active;
     return `<section class="gym-meet" aria-label="Timing challenge">
-      <div class="gym-scoreboard">
-        <div><span>Score</span><strong>${meet.score}<small> / 300</small></strong></div>
-        <div><span>Apparatus best</span><strong>${best} ${best >= 110 ? medal(best).symbol : ''}</strong></div>
-      </div>
       <ol class="gym-timeline gym-meet-timeline" aria-label="Challenge moves">
         ${station.routine
           .map((id, index) => {
@@ -7856,12 +7897,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
   function training(g, station) {
     const next = g.mode === 'guided' && !g.complete ? station.routine[g.step] : '';
     return `<section class="gym-panel gym-training" aria-labelledby="gym-training-title">
-      <div class="gym-panel-heading"><h2 id="gym-training-title">${g.mode === 'meet' ? 'Gymnastics Meet' : 'Training'}</h2>
-        <div class="gym-modes" role="group" aria-label="Training mode">
-          ${control('Gym Meet', 'g1mode:meet', 'gym-mode gym-meet-mode', { selected: g.mode === 'meet', disabled: meetLocked(g) })}
-          ${control('Guided', 'g1mode:guided', 'gym-mode', { selected: g.mode === 'guided', disabled: meetLocked(g) })}
-          ${control('Free practice', 'g1mode:free', 'gym-mode', { selected: g.mode === 'free', disabled: meetLocked(g) })}
-        </div>
+      <div class="gym-panel-heading"><h2 id="gym-training-title">${g.mode === 'meet' ? 'Routine card' : 'Practice moves'}</h2>
       </div>
       ${
         g.mode === 'meet'
@@ -7929,31 +7965,46 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
 
   gym = function () {
     const g = currentSession();
+    const stationLabels = { floor: 'Floor', beam: 'Beam', bars: 'Bars', vault: 'Vault', spring: 'Spring' };
     return `<section class="gym-studio">
       <header class="gym-heading">
         ${go('‹ World', 'world')}
         <h1>Gymnastics Studio</h1>
-        <div class="gym-heading-actions">
-          ${g.mode === 'meet' ? '' : control('🏆 Play Gym Meet', 'g1mode:meet', 'gym-primary', { disabled: meetLocked(g) })}
-          ${control('Leotards', 'g1locker', 'gym-mode gym-jump-link', { disabled: meetLocked(g) })}
-        </div>
+        ${control('Locker', 'g1locker', 'gym-mode gym-jump-link', { disabled: meetLocked(g) })}
       </header>
-      <div class="gym-stations" role="group" aria-label="Apparatus">
-        ${Object.entries(stations)
-          .map(([id, station]) =>
-            control(
-              `<span aria-hidden="true">${station.icon}</span>${station.name}`,
-              'g1station:' + id,
-              'gym-station',
-              { selected: id === g.station, disabled: meetLocked(g) },
-            ),
-          )
-          .join('')}
+      <div class="gym-selectors">
+        <div class="gym-modes" role="group" aria-label="Training mode">
+          ${[
+            ['meet', 'Gym Meet'],
+            ['guided', 'Guided'],
+            ['free', 'Free practice'],
+          ]
+            .map(([mode, label]) =>
+              control(label, 'g1mode:' + mode, 'gym-mode', {
+                selected: g.mode === mode,
+                disabled: meetLocked(g),
+              }),
+            )
+            .join('')}
+        </div>
+        <div class="gym-stations" role="group" aria-label="Apparatus">
+          ${Object.entries(stations)
+            .map(([id, station]) =>
+              control(stationLabels[id], 'g1station:' + id, 'gym-station', {
+                name: station.name,
+                selected: id === g.station,
+                disabled: meetLocked(g),
+              }),
+            )
+            .join('')}
+        </div>
       </div>
       <div class="gym-workspace">
         ${arena(g)}
-        ${training(g, stations[g.station])}
-        ${locker(g)}
+        <div class="gym-sidebar">
+          ${training(g, stations[g.station])}
+          ${locker(g)}
+        </div>
       </div>
     </section>`;
   };
@@ -7969,6 +8020,11 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     const actor = $('[data-gym-athlete]');
     if (!actor) return;
     actor.setAttribute('transform', athleteTransform(pose));
+    $('.gym-stage').setAttribute('viewBox', cameraBox(pose.x));
+    $('[data-gym-hit]')?.setAttribute(
+      'transform',
+      `translate(${number(pose.x)} ${number(Math.max(120, pose.y - 105))})`,
+    );
     const paths = limbs(pose.joints);
     actor.querySelectorAll('[data-gym-limb]').forEach((limb, index) => limb.setAttribute('d', paths[index]));
     const shadow = $('[data-gym-shadow]');
@@ -7989,8 +8045,8 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       // Rotate around the grip rather than the gymnast's hips.
       for (const frame of frames) {
         const angle = (frame.rotation * Math.PI) / 180;
-        frame.x -= Math.sin(angle) * 66;
-        frame.y += Math.cos(angle) * 66 - 66;
+        frame.x -= Math.sin(angle) * 77;
+        frame.y += Math.cos(angle) * 77 - 77;
       }
     }
     return [{ ...from, time: 0 }, ...frames];
@@ -8055,6 +8111,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     const id = stations[g.station].routine[g.meet.marks.length];
     g.meet.marks.push(mark);
     g.meet.score += mark.points;
+    g.meet.streak = mark.points >= 70 ? g.meet.streak + 1 : 0;
     playMove(g, id);
   }
 
@@ -8093,7 +8150,8 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     g.active = id;
     g.feedback = '';
     redraw();
-    sound(600);
+    const points = g.mode === 'meet' ? g.meet.marks.at(-1).points : 70;
+    sound(points === 100 ? 870 : points >= 70 ? 600 : 400);
     if (!reduceMotion.matches) {
       const start = performance.now();
       function tick(now) {
