@@ -470,21 +470,64 @@ class Game(unittest.TestCase):
         self.act("g1mode:meet")
         expect(self.page.locator(".gym-scoreboard")).to_contain_text("300 🥇")
 
+    def bake(self, recipe):
+        def tap(action):
+            self.act(action, fast=True)
+
+        tap(f"c51recipe:{recipe}")
+        measures = {"flour": 2, "butter": 0, "cocoa": 0, "egg": 4, "vanilla": 3, "powder": 3}
+        for ingredient in self.actions("c51add:"):
+            key = ingredient.split(":")[1]
+            if recipe == "vanilla" and key == "flour":
+                self.control(ingredient).drag_to(self.page.locator("#c51bowl"))
+            else:
+                tap(ingredient)
+            if key == "egg":
+                tap("c51crack")
+            if key == "flour":
+                tap("c51measure:flour:0")
+                self.assertEqual(self.saved()["cooking51"]["added"], [])
+            tap(f"c51measure:{key}:{measures.get(key, 1)}")
+        for i in range(8):
+            if i == 4:
+                tap("c51scrape")
+            tap("c51stir")
+        cake = recipe in ["berry", "birthday"]
+        for i in range(3 if cake else 6):
+            tap("c51pour")
+            if i == 0 and recipe == "berry":
+                self.page.reload()
+                self.go("bakery")
+                self.assertEqual(self.saved()["cooking51"]["portions"], 1)
+        tap("c51load")
+        self.assertEqual(self.saved()["cooking51"]["step"], "load")
+        for _ in range(1 if cake else 3 if recipe in ["cookie", "chip"] else 2):
+            tap("c51heat:up")
+        tap("c51load")
+        self.page.clock.run_for(5100)
+        tap("c51take")
+        if recipe == "vanilla":
+            tray = self.page.locator("#c51tray")
+            tray.scroll_into_view_if_needed()
+            box = tray.bounding_box()
+            y = box["y"] + box["height"] / 2
+            self.page.mouse.move(box["x"] + box["width"] * .2, y)
+            self.page.mouse.down()
+            for fraction in [.8, .2, .8]:
+                self.page.mouse.move(box["x"] + box["width"] * fraction, y)
+            self.page.mouse.up()
+            expect(self.control("c51serve")).to_be_visible()
+        else:
+            for _ in range(3):
+                tap("c51fan")
+
     def test_all_recipes_and_decorating(self):
         for recipe in ["vanilla", "chocolate", "cookie", "chip", "berry", "birthday"]:
             with self.subTest(recipe=recipe):
                 self.go("bakery")
                 if self.control("c51new").count():
                     self.act("c51new", fast=True)
-                self.act(f"c51recipe:{recipe}", fast=True)
-                for ingredient in self.actions("c51add:"):
-                    self.act(ingredient, fast=True)
-                for _ in range(8):
-                    self.act("c51stir", fast=True)
-                for action in ["c51pour", "c51load"]:
-                    self.act(action, fast=True)
-                self.page.clock.run_for(5100)
-                self.act("c51take", fast=True)
+                self.bake(recipe)
                 self.act("c51serve", fast=True)
                 expect(self.control("c51new")).to_be_visible()
 
@@ -575,6 +618,9 @@ class Game(unittest.TestCase):
     def test_arcade_advanced_rules(self):
         self.go("arcade")
         self.act("a9launch:pool", fast=True)
+        numbers = self.page.locator("#a9pool g[id^=a9ball] text").all_text_contents()
+        self.assertEqual(sorted(map(int, numbers)), list(range(1, 16)))
+        self.assertEqual(self.page.locator("#a9pool g[id^=a9ball] path").count(), 7)
         line = self.page.locator("#a9line")
         initial_guide = line.get_attribute("d")
         self.page.locator("#a9pool").evaluate("""board => {
@@ -865,15 +911,7 @@ class Game(unittest.TestCase):
         self.assertEqual(self.saved()["counts"]["circuit_best_pixel"], 3)
 
         self.go("bakery")
-        self.act("c51recipe:cookie", fast=True)
-        for ingredient in self.actions("c51add:"):
-            self.act(ingredient, fast=True)
-        for _ in range(8):
-            self.act("c51stir", fast=True)
-        self.act("c51pour", fast=True)
-        self.act("c51load", fast=True)
-        self.page.clock.run_for(5100)
-        self.act("c51take", fast=True)
+        self.bake("cookie")
         self.act("v3tool:icing", fast=True)
         self.act("v3color:0", fast=True)
         self.act("v3tool:stamp", fast=True)
@@ -889,6 +927,7 @@ class Game(unittest.TestCase):
                return {x: view.x, y: view.y};
             }""", x)
             self.page.mouse.click(target["x"], target["y"])
+        expect(self.page.locator("#c51goals .done")).to_have_count(3)
         self.act("c51serve", fast=True)
         self.assertEqual(self.saved()["counts"]["circuit_best_bakery"], 3)
 

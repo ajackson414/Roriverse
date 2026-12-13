@@ -851,6 +851,8 @@ refreshMarks3 = function () {
     e._activePath4.setAttribute('d', p);
   } else {
     e.innerHTML = marksSvg3(draft3());
+    const goals = $('#c51goals');
+    if (goals) goals.innerHTML = checklist51();
     e._activeStroke4 = paint3?.m || null;
     e._activePath4 = paint3?.m ? e.lastElementChild : null;
   }

@@ -4254,3 +4254,32 @@ body.home .shell {
     height: clamp(440px, 68svh, 650px) !important;
   }
 }
+
+.c51measure { text-align: center; }
+.c51measure svg { width: 110px; }
+.c51temp { align-self: center; font-size: 1.3rem; }
+.c51steam {
+  z-index: 5;
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  color: white;
+  text-shadow: 0 2px 5px #886889;
+  font-size: 2rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.c51bake {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#c51goals {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 4px;
+  margin: 8px 0;
+  font-weight: 800;
+  font-size: .8rem;
+}
+#c51goals .done { color: #216445; }

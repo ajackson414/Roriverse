@@ -186,20 +186,21 @@
   ];
   function initPool() {
     let balls = [{ x: 145, y: 160, n: 0, c: '#fff', vx: 0, vy: 0, live: true }];
-    let colors = ['#e9bd48', '#eb729e', '#4d9bd3', '#ae77d8', '#ee974f', '#5bc6a6', '#d35c58', '#433751'];
-    for (let i = 0; i < 8; i++) {
-      let col = i < 1 ? 0 : i < 3 ? 1 : i < 6 ? 2 : 3,
-        row = i < 1 ? 0 : i < 3 ? i - 1 : i < 6 ? i - 3 : i - 6;
-      balls.push({
-        x: 385 + col * 23,
-        y: 160 + (row - col / 2) * 23,
-        n: i + 1,
-        c: colors[i],
-        vx: 0,
-        vy: 0,
-        live: true,
+    const colors = ['#ffc309', '#1251c8', '#e12529', '#7725a9', '#ff7306', '#008753', '#911c37', '#151621'];
+    const rack = [[1], [10, 3], [4, 8, 12], [13, 6, 15, 2], [7, 9, 5, 11, 14]];
+    rack.forEach((column, col) => {
+      column.forEach((n, row) => {
+        balls.push({
+          x: 385 + col * 19,
+          y: 160 + (row - col / 2) * 22,
+          n,
+          c: colors[(n - 1) % 8],
+          vx: 0,
+          vy: 0,
+          live: true,
+        });
       });
-    }
+    });
     round = {
       kind: 'pool',
       balls,
@@ -246,11 +247,21 @@
     return `<path id="a9line" d="M${cue.x} ${cue.y}L${first.x} ${first.y}${second ? `L${second.x} ${second.y}` : ''}" stroke="#f4ffe5" stroke-dasharray="5 6" stroke-width="2" fill="none"/><circle cx="${(second || first).x}" cy="${(second || first).y}" r="10" fill="none" stroke="#f4ffe5" opacity=".8"/>`;
   }
 
+  function poolBall(q, i) {
+    const stripe = q.n > 8;
+    return `<g id="a9ball${i}" transform="translate(${q.x} ${q.y})" visibility="${q.live ? 'visible' : 'hidden'}">
+      <circle cy="3" r="10.5" fill="#203e4855"/>
+      <circle r="10" fill="${stripe ? '#fffdf0' : q.c}" stroke="#35414e" stroke-width=".8"/>
+      ${stripe ? `<path d="M-8.66 -5H8.66A10 10 0 0 1 8.66 5H-8.66A10 10 0 0 1-8.66 -5" fill="${q.c}"/>` : ''}
+      <ellipse cx="-4" cy="-7" rx="2.3" ry="1" fill="#fff9"/>
+      ${q.n ? `<circle r="5.9" fill="#fffdf0"/><text y="3" font-family="Arial,sans-serif" font-weight="bold" font-size="${q.n > 9 ? 8 : 9}" text-anchor="middle" fill="#141322">${q.n}</text>` : ''}
+    </g>`;
+  }
   function poolSvg() {
     let g = round,
       b = g.balls[0],
       a = Math.atan2(g.aim.y - b.y, g.aim.x - b.x);
-    return `<svg class="a9pool" id="a9pool" viewBox="0 0 600 320"><defs><radialGradient id="a9felt"><stop stop-color="#49b394"/><stop offset="1" stop-color="#267f70"/></radialGradient></defs><rect width="600" height="320" rx="18" fill="#986443"/><rect x="9" y="9" width="582" height="302" rx="12" fill="#d3a177"/><rect x="20" y="20" width="560" height="280" rx="8" fill="url(#a9felt)" stroke="#225b4a" stroke-width="6"/>${pockets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#292231" stroke="#533c38" stroke-width="3"/>`).join('')}${g.balls.map((q, i) => `<g id="a9ball${i}" transform="translate(${q.x} ${q.y})" visibility="${q.live ? 'visible' : 'hidden'}"><circle cy="3" r="10.5" fill="#203e4855"/><circle r="10" fill="${q.c}" stroke="#35414e" stroke-width=".8"/><circle cx="-3" cy="-4" r="3" fill="#fff9"/>${i ? `<circle r="4.8" fill="#fffdf0"/><text y="2.6" font-size="7" text-anchor="middle" fill="#3e3654">${q.n}</text>` : ''}</g>`).join('')}<g id="a9guide" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}">${poolGuide(g)}</g><g id="a9cue" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}" transform="translate(${b.x} ${b.y}) rotate(${(a * 180) / Math.PI})"><path d="M-21 0H-102" stroke="#f7d8a4" stroke-width="5" stroke-linecap="round"/></g></svg>`;
+    return `<svg class="a9pool" id="a9pool" viewBox="0 0 600 320"><defs><radialGradient id="a9felt"><stop stop-color="#49b394"/><stop offset="1" stop-color="#267f70"/></radialGradient></defs><rect width="600" height="320" rx="18" fill="#986443"/><rect x="9" y="9" width="582" height="302" rx="12" fill="#d3a177"/><rect x="20" y="20" width="560" height="280" rx="8" fill="url(#a9felt)" stroke="#225b4a" stroke-width="6"/>${pockets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#292231" stroke="#533c38" stroke-width="3"/>`).join('')}${g.balls.map(poolBall).join('')}<g id="a9guide" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}">${poolGuide(g)}</g><g id="a9cue" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}" transform="translate(${b.x} ${b.y}) rotate(${(a * 180) / Math.PI})"><path d="M-21 0H-102" stroke="#f7d8a4" stroke-width="5" stroke-linecap="round"/></g></svg>`;
   }
   function poolView() {
     let g = round;
@@ -353,7 +364,7 @@
         )
           cue.y = 36 + i * 30;
       }
-      if (g.score[0] + g.score[1] === 8 || g.shots >= 40) {
+      if (g.score[0] + g.score[1] === g.balls.length - 1 || g.shots >= 40) {
         g.end = true;
         g.msg =
           g.score[0] === g.score[1]

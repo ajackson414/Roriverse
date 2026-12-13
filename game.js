@@ -5582,6 +5582,8 @@ refreshMarks3 = function () {
     e._activePath4.setAttribute('d', p);
   } else {
     e.innerHTML = marksSvg3(draft3());
+    const goals = $('#c51goals');
+    if (goals) goals.innerHTML = checklist51();
     e._activeStroke4 = paint3?.m || null;
     e._activePath4 = paint3?.m ? e.lastElementChild : null;
   }
@@ -6301,13 +6303,18 @@ function book51() {
     ],
   };
 }
+// Save normalization runs before the bakery module initializes.
+function portions51(recipe) {
+  return recipe[1] === 'cake' ? 3 : 6;
+}
+const heat51 = (recipe) => ({ cake: 325, cupcake: 350, cookie: 375 })[recipe[1]];
 function cleanCook51(v) {
   let s = v && typeof v === 'object' ? v : {},
     r = book51()[s.recipe];
   if (!Array.isArray(r)) return { recipe: '', step: 'choose', added: [], mix: 0, end: 0, guest: '' };
   let a = [...new Set(Array.isArray(s.added) ? s.added.filter((x) => r[3].includes(x)) : [])],
     m = Number.isFinite(s.mix) ? Math.max(0, Math.min(100, s.mix)) : 0,
-    k = ['add', 'mix', 'pour', 'load', 'oven', 'ready', 'decorate', 'served'].includes(s.step)
+    k = ['add', 'mix', 'pour', 'load', 'oven', 'ready', 'cool', 'decorate', 'served'].includes(s.step)
       ? s.step
       : 'add';
   if (a.length < r[3].length) k = 'add';
@@ -6320,6 +6327,10 @@ function cleanCook51(v) {
     step: k,
     added: a,
     mix: m,
+    scraped: m > 50 || s.scraped === true,
+    portions: Number.isInteger(s.portions) ? Math.max(0, Math.min(s.portions, portions51(r) - 1)) : 0,
+    heat: Number.isInteger(s.heat) && s.heat >= 300 && s.heat <= 400 && s.heat % 25 === 0 ? s.heat : 300,
+    cooled: Number.isInteger(s.cooled) ? Math.max(0, Math.min(2, s.cooled)) : 0,
     end,
     guest: ['Mom', 'Dad', 'Noni', 'Jackson', 'Shaelyn', 'Ryah', 'Ivy', 'Aisy'].includes(s.guest)
       ? s.guest
@@ -6359,10 +6370,21 @@ function cook51() {
 const rec51 = () => bk51[cook51().recipe];
 function start51(id) {
   if (!Array.isArray(bk51[id])) return false;
-  ref51 = state.cooking51 = { recipe: id, step: 'add', added: [], mix: 0, end: 0, guest: '' };
+  ref51 = state.cooking51 = cleanCook51({ recipe: id });
   edit51 = false;
   save();
   return true;
+}
+function measure51(id) {
+  if (cook51().step !== 'add' || !rec51()[3].includes(id) || cook51().added.includes(id)) return;
+  const [name, amount] = ing51[id];
+  const choices = id === 'egg'
+    ? btn('🥚 Crack on the rim', 'c51crack', 'gold')
+    : ['¼ cup', '½ cup', '1 cup', '1 tsp'].map((v, i) =>
+        btn(v, 'c51measure:' + id + ':' + i, 'secondary')).join('');
+  openModal(name, `<div class="c51measure">${ingredient51(id)}
+    <p>${id === 'egg' ? 'Crack one egg into the bowl.' : 'The recipe needs <b>' + amount + '</b>. Pick the matching measure.'}</p>
+    <div class="c51actions">${choices}</div><p id="c51hint" role="status"></p></div>`);
 }
 function add51(id) {
   let b = cook51();
@@ -6376,11 +6398,15 @@ function add51(id) {
 function stir51(n) {
   let b = cook51();
   if (b.step !== 'mix' || !Number.isFinite(n) || n <= 0) return false;
-  b.mix = Math.min(100, b.mix + n);
+  b.mix = Math.min(b.scraped ? 100 : 50, b.mix + n);
   return true;
 }
 function finishStir51() {
   let b = cook51();
+  if (b.step === 'mix' && b.mix === 50 && !b.scraped) {
+    save();
+    return true;
+  }
   if (b.step === 'mix' && b.mix >= 100) {
     b.step = 'pour';
     save();
@@ -6392,11 +6418,23 @@ function finishStir51() {
 function advance51(a) {
   let b = cook51(),
     r = rec51();
-  if (a === 'pour' && b.step === 'pour') b.step = 'load';
-  else if (a === 'load' && b.step === 'load') {
+  if (a === 'pour' && b.step === 'pour') {
+    if (++b.portions === portions51(r)) b.step = 'load';
+  } else if (a === 'load' && b.step === 'load') {
+    if (b.heat !== heat51(r)) {
+      toast('Set the oven to ' + heat51(r) + '°F first.');
+      return false;
+    }
     b.step = 'oven';
     b.end = Date.now() + 4500;
   } else if (a === 'take' && b.step === 'ready') {
+    b.step = 'cool';
+  } else if (a === 'fan' && b.step === 'cool') {
+    if (++b.cooled < 3) {
+      save();
+      sound(490);
+      return true;
+    }
     let st = studio3(),
       d = st.drafts[r[1]];
     if (
@@ -6416,18 +6454,27 @@ function advance51(a) {
   sound(680);
   return true;
 }
-function serve51() {
-  let b = cook51();
-  if (b.step !== 'decorate' || studio3().type !== rec51()?.[1]) return false;
+function goals51() {
   const dessert = draft3();
   const stamps = new Set(dessert.marks.filter((mark) => mark.t === 'stamp').map((mark) => mark.kind));
   const colors = new Set(dessert.marks.map((mark) => mark.c));
   if (dessert.iced) colors.add(dessert.icing);
+  return [dessert.iced, stamps.size >= 2, colors.size >= 3];
+}
+function checklist51() {
+  const goals = goals51();
+  return ['Icing', '2 stamp shapes', '3 colors'].map((label, i) =>
+    `<span class="${goals[i] ? 'done' : ''}">${goals[i] ? '✓' : '○'} ${label}</span>`).join('');
+}
+function serve51() {
+  let b = cook51();
+  if (b.step !== 'decorate' || studio3().type !== rec51()?.[1]) return false;
+  const goals = goals51();
   saveDessert3();
   b.step = 'served';
   save();
   reward(60, 35, 'bakery');
-  circuitSubmit('bakery', [dessert.iced, stamps.size >= 2, colors.size >= 3]);
+  circuitSubmit('bakery', goals);
   return true;
 }
 const svg51 = (v, c) =>
@@ -6452,21 +6499,25 @@ function bowl51(b, whisk = false) {
     n = b.added.length;
   return svg51(
     '0 0 320 210',
-    `<ellipse cx="160" cy="194" rx="123" ry="12" fill="#9d6c8333"/><ellipse cx="160" cy="88" rx="143" ry="56" fill="#edb5cf" stroke="#b57ca4" stroke-width="5"/><ellipse cx="160" cy="88" rx="130" ry="44" fill="#fff5ec"/>${n ? `<ellipse id="c51batter" cx="160" cy="92" rx="${76 + (35 * n) / r[3].length}" ry="${20 + (15 * n) / r[3].length}" fill="${b.mix ? r[2] : '#f2d6a1'}"/>${b.mix < 70 ? b.added.map((x, i) => `<ellipse cx="${80 + (i % 4) * 48}" cy="${84 + Math.floor(i / 4) * 20}" rx="21" ry="10" fill="${ing51[x][2]}" opacity="${1 - b.mix / 100}"/>`).join('') : ''}<path id="c51swirl" d="M106 91Q127 66 185 81Q225 102 173 114Q131 123 145 95" fill="none" stroke="#fff1dc" stroke-width="5" stroke-linecap="round"/>` : ''}<path d="M18 91Q38 190 160 190Q282 190 302 91Q250 130 160 130Q70 130 18 91Z" fill="#de98bb" stroke="#ad719d" stroke-width="4"/><path d="M33 120Q83 156 160 156Q237 156 287 120" fill="none" stroke="#f9dce7" stroke-width="8" stroke-linecap="round"/><ellipse cx="160" cy="88" rx="143" ry="56" fill="none" stroke="#fff5ed" stroke-width="5"/>${whisk ? '<g id="c51whisk"><path d="M155 94L230 19" stroke="#827087" stroke-width="11" stroke-linecap="round"/><path d="M218 32L248 1" stroke="#bca4d7" stroke-width="17" stroke-linecap="round"/><g fill="none" stroke="#95839c" stroke-width="3"><ellipse cx="148" cy="108" rx="15" ry="35" transform="rotate(43 148 108)"/><ellipse cx="148" cy="108" rx="23" ry="34" transform="rotate(43 148 108)"/><ellipse cx="148" cy="108" rx="30" ry="33" transform="rotate(43 148 108)"/></g></g><ellipse cx="160" cy="88" rx="95" ry="35" fill="none" stroke="#fff" stroke-dasharray="10 8" stroke-width="3"/>' : ''}`,
+    `<ellipse cx="160" cy="194" rx="123" ry="12" fill="#9d6c8333"/><ellipse cx="160" cy="88" rx="143" ry="56" fill="#edb5cf" stroke="#b57ca4" stroke-width="5"/><ellipse cx="160" cy="88" rx="130" ry="44" fill="#fff5ec"/>${n ? `<ellipse id="c51batter" cx="160" cy="92" rx="${76 + (35 * n) / r[3].length}" ry="${20 + (15 * n) / r[3].length}" fill="${b.mix ? r[2] : '#f2d6a1'}"/>${!b.scraped ? b.added.map((x, i) => `<ellipse class="c51dry" cx="${80 + (i % 4) * 48}" cy="${84 + Math.floor(i / 4) * 20}" rx="21" ry="10" fill="${ing51[x][2]}" opacity="${1 - b.mix / 100}"/>`).join('') : ''}<path id="c51swirl" d="M106 91Q127 66 185 81Q225 102 173 114Q131 123 145 95" fill="none" stroke="#fff1dc" stroke-width="5" stroke-linecap="round"/>` : ''}<path d="M18 91Q38 190 160 190Q282 190 302 91Q250 130 160 130Q70 130 18 91Z" fill="#de98bb" stroke="#ad719d" stroke-width="4"/><path d="M33 120Q83 156 160 156Q237 156 287 120" fill="none" stroke="#f9dce7" stroke-width="8" stroke-linecap="round"/><ellipse cx="160" cy="88" rx="143" ry="56" fill="none" stroke="#fff5ed" stroke-width="5"/>${whisk ? '<g id="c51whisk"><path d="M155 94L230 19" stroke="#827087" stroke-width="11" stroke-linecap="round"/><path d="M218 32L248 1" stroke="#bca4d7" stroke-width="17" stroke-linecap="round"/><g fill="none" stroke="#95839c" stroke-width="3"><ellipse cx="148" cy="108" rx="15" ry="35" transform="rotate(43 148 108)"/><ellipse cx="148" cy="108" rx="23" ry="34" transform="rotate(43 148 108)"/><ellipse cx="148" cy="108" rx="30" ry="33" transform="rotate(43 148 108)"/></g></g><ellipse cx="160" cy="88" rx="95" ry="35" fill="none" stroke="#fff" stroke-dasharray="10 8" stroke-width="3"/>' : ''}`,
   );
+}
+function bakedColor51() {
+  return ({ chocolate: '#703c29', berry: '#de827a' })[cook51().recipe] || '#d99144';
 }
 function pan51(full = false) {
   let r = rec51(),
-    c = full ? r[2] : '#827b8c',
+    count = full ? portions51(r) : cook51().portions,
+    c = ['ready', 'cool'].includes(cook51().step) ? bakedColor51() : r[2],
     s =
       r[1] === 'cake'
-        ? `<ellipse cx="115" cy="74" rx="83" ry="47" fill="${c}" stroke="#e3d6df" stroke-width="5"/>`
+        ? `<ellipse cx="115" cy="74" rx="83" ry="47" fill="#827b8c" stroke="#e3d6df" stroke-width="5"/><ellipse class="c51bake" cx="115" cy="74" rx="${count * 26}" ry="${count * 14}" fill="${c}"/>`
         : [48, 99]
-            .map((y) =>
+            .map((y, row) =>
               [48, 115, 182]
                 .map(
-                  (x) =>
-                    `<ellipse cx="${x}" cy="${y}" rx="24" ry="19" fill="${c}" stroke="#e5d7de" stroke-width="3"/>${full && cook51().recipe === 'chip' ? `<g fill="#875443"><circle cx="${x - 7}" cy="${y - 5}" r="3"/><circle cx="${x + 9}" cy="${y + 4}" r="3"/></g>` : ''}`,
+                  (x, col) =>
+                    `<ellipse class="c51bake" cx="${x}" cy="${y}" rx="24" ry="19" fill="${row * 3 + col < count ? c : '#827b8c'}" stroke="#e5d7de" stroke-width="3"/>${row * 3 + col < count && cook51().recipe === 'chip' ? `<g fill="#875443"><circle cx="${x - 7}" cy="${y - 5}" r="3"/><circle cx="${x + 9}" cy="${y + 4}" r="3"/></g>` : ''}`,
                 )
                 .join(''),
             )
@@ -6479,7 +6530,7 @@ function pan51(full = false) {
 function oven51(s) {
   return svg51(
     '0 0 250 260',
-    `<rect x="15" y="5" width="220" height="244" rx="19" fill="#a8d5cb" stroke="#6ea4a6" stroke-width="4"/><rect x="26" y="16" width="198" height="42" rx="10" fill="#f8e6e1" stroke="#b89cac" stroke-width="3"/><circle cx="54" cy="37" r="12" fill="#bca8d4"/><circle cx="196" cy="37" r="12" fill="#bca8d4"/><rect x="87" y="24" width="76" height="25" rx="6" fill="#69546d"/><text x="125" y="41" text-anchor="middle" font-size="12" font-weight="bold" font-family="sans-serif" fill="#fff0ba">${s === 'oven' ? 'BAKING' : s === 'ready' ? 'READY' : 'OVEN'}</text><rect x="30" y="68" width="190" height="143" rx="15" fill="${s === 'oven' ? '#efb976' : '#756478'}" stroke="#fff1e7" stroke-width="4"/><path d="M46 173H204M46 183H204" stroke="#e1ced4" stroke-width="4"/>${['oven', 'ready'].includes(s) ? `<g transform="translate(44 106) scale(.7)">${pan51(true).replace(/<svg[^>]*>|<\/svg>/g, '')}</g>` : ''}${s === 'oven' ? '<rect x="40" y="77" width="170" height="124" rx="12" fill="#fff" opacity=".22"/><rect x="72" y="63" width="106" height="10" rx="5" fill="#f7e8de"/>' : '<path d="M30 210L7 247H243L220 210Z" fill="#b8e1d9" stroke="#709ea4" stroke-width="4"/>'}</svg>`,
+    `<rect x="15" y="5" width="220" height="244" rx="19" fill="#a8d5cb" stroke="#6ea4a6" stroke-width="4"/><rect x="26" y="16" width="198" height="42" rx="10" fill="#f8e6e1" stroke="#b89cac" stroke-width="3"/><circle cx="54" cy="37" r="12" fill="#bca8d4"/><circle cx="196" cy="37" r="12" fill="#bca8d4"/><rect x="87" y="24" width="76" height="25" rx="6" fill="#69546d"/><text x="125" y="41" text-anchor="middle" font-size="12" font-weight="bold" font-family="sans-serif" fill="#fff0ba">${s === 'oven' ? 'BAKING' : s === 'ready' ? 'READY' : cook51().heat + '°F'}</text><rect x="30" y="68" width="190" height="143" rx="15" fill="${s === 'oven' ? '#efb976' : '#756478'}" stroke="#fff1e7" stroke-width="4"/><path d="M46 173H204M46 183H204" stroke="#e1ced4" stroke-width="4"/>${['oven', 'ready'].includes(s) ? `<g transform="translate(44 106) scale(.7)">${pan51(true).replace(/<svg[^>]*>|<\/svg>/g, '')}</g>` : ''}${s === 'oven' ? '<rect x="40" y="77" width="170" height="124" rx="12" fill="#fff" opacity=".22"/><rect x="72" y="63" width="106" height="10" rx="5" fill="#f7e8de"/>' : '<path d="M30 210L7 247H243L220 210Z" fill="#b8e1d9" stroke="#709ea4" stroke-width="4"/>'}</svg>`,
   );
 }
 const rack51 = () =>
@@ -6497,6 +6548,7 @@ const meter51 = (p, id = '') =>
 function steps51(k) {
   let i = ['add', 'mix', 'pour', 'load', 'ready', 'decorate'].indexOf(k);
   if (k === 'oven') i = 3;
+  if (k === 'cool') i = 4;
   return `<div class="c51steps">${[
     ['🥣', 'Add'],
     ['🥄', 'Stir'],
@@ -6521,6 +6573,7 @@ function gallery51() {
       .join('') || '<p class="small" style="grid-column:1/-1">Your finished creations will appear here!</p>'
   }</div>`;
 }
+const warmth51 = (b) => ['Hot', 'Warm', 'Almost cool'][b.cooled];
 function view51() {
   let b = cook51(),
     s = b.step,
@@ -6540,30 +6593,35 @@ function view51() {
   if (s === 'served')
     return `<section class="c51">${top51('Beautiful baking!', btn('New recipe', 'c51new', 'secondary'))}<div class="c51scene" style="height:clamp(160px,25dvh,270px)">${bg51()}</div><div style="max-width:230px;margin:10px auto">${dessertSVG3(studio3().gallery[0] || draft3(), 'c51served')}</div>${tip51('Shaelyn', b.guest ? b.guest + ' loved it! ♥' : 'Who would you like to share your treat with?')}<div class="c51share">${['Noni', 'Mom', 'Dad', 'Ryah', 'Ivy', 'Jackson', 'Shaelyn', 'Aisy'].map((n) => `<button data-act="c51guest:${n}">${img(n)}${n}</button>`).join('')}</div><div class="c51actions">${btn('Bake something else', 'c51new', 'gold')}</div>${gallery51()}</section>`;
   if (s === 'add') {
-    tip = 'Drag each ingredient into the bowl, or tap it. Follow the recipe!';
+    tip = 'Tap or drag an ingredient to the bowl, then measure it out.';
     o = obj51('c51bowl', [10, 29, 80, 67], bowl51(b), 'Mixing bowl', '', '', true);
     c = `<div class="c51row"><span>Recipe ingredients</span><span>${b.added.length}/${r[3].length}</span></div>${meter51((b.added.length / r[3].length) * 100)}<div class="c51ings">${r[3].map((id) => `<button data-c51="ingredient:${id}" data-act="c51add:${id}" ${b.added.includes(id) ? 'disabled class="done"' : ''}>${ingredient51(id)}${ing51[id][0]}<small>${b.added.includes(id) ? '✓ Added' : ing51[id][1]}</small></button>`).join('')}</div>`;
   }
-  if (s === 'mix') {
-    tip = 'Move your finger around the bowl to stir the batter.';
+  if (s === 'mix' && b.mix === 50 && !b.scraped) {
+    tip = 'Flour is stuck on the sides! Scrape it back into the batter.';
+    o = obj51('c51bowl', [10, 29, 80, 67], bowl51(b), 'Scrape bowl', '', 'c51scrape', true);
+    c = meter51(50) + `<div class="c51actions">${btn('🥄 Scrape the sides', 'c51scrape', 'gold')}</div>`;
+  } else if (s === 'mix') {
+    tip = b.scraped ? 'Fold in the last bits until smooth.' : 'Stir around the bowl to blend the ingredients.';
     o = obj51('c51bowl', [10, 29, 80, 67], bowl51(b, true), 'Stir with your finger', 'mix', '', true);
     c = `<div class="c51row">Stir until smooth <span id="c51mixnum">${Math.round(b.mix)}%</span></div>${meter51(b.mix, 'c51mixbar')}<div class="c51actions">${btn('🥄 Tap to stir', 'c51stir', 'secondary')}</div>`;
   }
   if (s === 'pour') {
-    tip = 'Drag the bowl over the empty pan to pour in the batter.';
+    const unit = { cake: 'Pour a layer', cookie: 'Scoop dough', cupcake: 'Fill a liner' }[r[1]];
+    tip = unit + ' by dragging the bowl to the pan or tapping the pan.';
     o =
       obj51('c51bowl', [0, 36, 49, 60], bowl51(b), 'Full mixing bowl', 'pour', 'c51pour') +
       '<span class="c51arr">➜</span>' +
-      obj51('c51pan', [51, 53, 48, 43], pan51(), 'Empty baking pan', '', 'c51pour', true);
-    c = `<div class="c51actions">${btn('🫗 Pour batter', 'c51pour', 'gold')}</div>`;
+      obj51('c51pan', [51, 53, 48, 43], pan51(), 'Baking pan', '', 'c51pour', true);
+    c = `<div class="c51row">Portions <span>${b.portions} / ${portions51(r)}</span></div>${meter51(100*b.portions/portions51(r))}<div class="c51actions">${btn(unit, 'c51pour', 'gold')}</div>`;
   }
   if (s === 'load') {
-    tip = 'Drag the filled pan into the open oven.';
+    tip = 'Set the oven to ' + heat51(r) + '°F, then slide the pan inside.';
     o =
       obj51('c51pan', [1, 54, 48, 42], pan51(true), 'Filled pan', 'load', 'c51load') +
       '<span class="c51arr">➜</span>' +
       obj51('c51oven', [51, 8, 48, 89], oven51(s), 'Open oven', '', 'c51load', true);
-    c = `<div class="c51actions">${btn('♨️ Put pan in oven', 'c51load', 'gold')}</div>`;
+    c = `<div class="c51actions">${btn('− 25°', 'c51heat:down', 'secondary', b.heat === 300 ? 'disabled' : '')}<b class="c51temp">${b.heat}°F</b>${btn('+ 25°', 'c51heat:up', 'secondary', b.heat === 400 ? 'disabled' : '')}</div><div class="c51actions">${btn('♨️ Put pan in oven', 'c51load', 'gold')}</div>`;
   }
   if (s === 'oven') {
     tip = 'Watch your treats bake. The oven turns off automatically!';
@@ -6575,7 +6633,14 @@ function view51() {
     o =
       obj51('c51rack', [1, 54, 48, 42], rack51(), 'Cooling rack', '', 'c51take', true) +
       obj51('c51oven', [51, 8, 48, 89], oven51(s), 'Ready tray', 'take', 'c51take');
-    c = `<div class="c51actions">${btn('🍰 Take out and decorate', 'c51take', 'gold')}</div>`;
+    c = `<div class="c51actions">${btn('🍰 Move to cooling rack', 'c51take', 'gold')}</div>`;
+  }
+  if (s === 'cool') {
+    tip = 'Swipe across the tray or tap to fan it. Let the steam clear before icing!';
+    o = obj51('c51rack', [10, 29, 80, 67], rack51(), 'Cooling rack', '', 'c51fan') +
+      obj51('c51tray', [17, 27, 66, 60], pan51(true), 'Fan the treats', 'fan', 'c51fan', true) +
+      `<span class="c51steam">${'∿ '.repeat(3 - b.cooled)}</span>`;
+    c = `<div class="c51row">Cooling <span id="c51warmth">${warmth51(b)}</span></div>${meter51(b.cooled * 100 / 3, 'c51coolbar')}<div class="c51actions">${btn('💨 Fan the treats', 'c51fan', 'gold')}</div>`;
   }
   return `<section class="c51">${top51(r[0], btn('↻ Recipe', 'c51restart', 'secondary'))}${steps51(s)}${tip51('Noni', tip)}<div class="c51work"><div class="c51scene">${bg51()}${o}</div><div>${c}</div></div></section>`;
 }
@@ -6587,7 +6652,7 @@ function decor51() {
     .replace('data-act="v3savecake"', 'data-act="c51serve"')
     .replace('💗 Save creation', edit51 ? '💗 Save creation' : '💗 Save and serve')
     .replace(/<div class="rv3-subhead"><h3>My bakery display[\s\S]*?<\/section>$/, '</section>');
-  return `<div class="c51 c51decor">${top51('Decorating counter', btn(edit51 ? '‹ Display' : '↻ Recipe', edit51 ? 'c51close' : 'c51restart', 'secondary'))}${edit51 ? '' : steps51('decorate')}${out}</div>`;
+  return `<div class="c51 c51decor">${top51('Decorating counter', btn(edit51 ? '‹ Display' : '↻ Recipe', edit51 ? 'c51close' : 'c51restart', 'secondary'))}${edit51 ? '' : steps51('decorate') + `<div id="c51goals" aria-label="Optional decorating goals">${checklist51()}</div>`}${out}</div>`;
 }
 bakery = function () {
   bakeryMode3 = 'design';
@@ -6606,6 +6671,7 @@ function update51() {
     n = $('#c51mixnum');
   if (el) el.style.width = p + '%';
   if (n) n.textContent = p + '%';
+  document.querySelectorAll('.c51dry').forEach((bit) => bit.setAttribute('opacity', 1 - p / 100));
   let batter = $('#c51batter');
   if (batter) batter.setAttribute('fill', rec51()[2]);
 }
@@ -6630,6 +6696,11 @@ function tick51() {
     }
     let bar = $('#c51ovenbar'),
       n = $('#c51left');
+    const progress = Math.max(0, 1 - (b.end - Date.now()) / 4500);
+    document.querySelectorAll('#c51oven .c51bake').forEach((treat) => {
+      treat.style.fill = `color-mix(in srgb, ${bakedColor51()} ${progress * 100}%, ${rec51()[2]})`;
+      treat.style.transform = `scale(${0.78 + 0.22 * progress})`;
+    });
     if (bar) bar.style.width = Math.min(100, 100 - (b.end - Date.now()) / 45) + '%';
     if (n) n.textContent = Math.ceil(Math.max(0, b.end - Date.now()) / 1000) + 's';
   }, 100);
@@ -6651,7 +6722,7 @@ function begin51(e) {
   let el = e.target.closest?.('[data-c51]');
   if (!el || el.disabled) return;
   let [kind, id] = el.dataset.c51.split(':');
-  if ({ ingredient: 'add', mix: 'mix', pour: 'pour', load: 'load', take: 'ready' }[kind] !== cook51().step)
+  if ({ ingredient: 'add', mix: 'mix', pour: 'pour', load: 'load', take: 'ready', fan: 'cool' }[kind] !== cook51().step)
     return;
   drag51 = {
     el,
@@ -6675,6 +6746,22 @@ function move51(e) {
   if (!d || d.id !== e.pointerId) return;
   e.preventDefault();
   e.stopImmediatePropagation?.();
+  if (d.kind === 'fan') {
+    if (Math.abs(e.clientX - d.lx) > d.el.getBoundingClientRect().width * 0.35) {
+      d.lx = e.clientX;
+      d.moved = true;
+      advance51('fan');
+      if (cook51().step === 'decorate') {
+        clear51();
+        rerender();
+      } else {
+        $('.c51steam').textContent = '∿ '.repeat(3 - cook51().cooled);
+        $('#c51coolbar').style.width = (cook51().cooled * 100 / 3) + '%';
+        $('#c51warmth').textContent = warmth51(cook51());
+      }
+    }
+    return;
+  }
   if (d.kind === 'mix') {
     let dist = Math.hypot(e.clientX - d.lx, e.clientY - d.ly);
     d.lx = e.clientX;
@@ -6707,6 +6794,13 @@ function end51(e, cancel = false) {
   if (!d || d.id !== e.pointerId) return;
   e.preventDefault();
   e.stopImmediatePropagation?.();
+  if (d.kind === 'fan') {
+    clear51();
+    block51 = Date.now() + 350;
+    if (!cancel && !d.moved) advance51('fan');
+    rerender();
+    return;
+  }
   let t =
     d.kind === 'mix'
       ? null
@@ -6721,7 +6815,8 @@ function end51(e, cancel = false) {
     return;
   }
   if (!cancel && (!d.moved || hit)) {
-    if (d.kind === 'ingredient' ? add51(d.item) : advance51(d.kind)) rerender();
+    if (d.kind === 'ingredient') measure51(d.item);
+    else if (advance51(d.kind)) rerender();
   } else if (!cancel) toast('Drop it onto the glowing spot.');
 }
 document.addEventListener('pointerdown', begin51, { capture: true, passive: false });
@@ -6746,13 +6841,41 @@ navigationHooks.unshift((p) => {
 });
 registerActivityActions('c51', (action) => {
   if (page !== 'bakery') return;
-  const [cmd, x] = action.split(':');
+  const [cmd, x, choice] = action.split(':');
   if (cmd === 'c51recipe') {
     if (start51(x)) rerender();
     return;
   }
   if (cmd === 'c51add') {
-    if (add51(x)) rerender();
+    measure51(x);
+    return;
+  }
+  if (cmd === 'c51crack') {
+    $('#c51hint').textContent = 'The shell cracked! Pull the halves apart.';
+    $('.c51measure .c51actions').innerHTML = btn('Open the shell', 'c51measure:egg:4', 'gold');
+    return;
+  }
+  if (cmd === 'c51measure') {
+    const amount = ['¼ cup', '½ cup', '1 cup', '1 tsp', '1 egg'][choice];
+    if (amount !== ing51[x][1]) {
+      $('#c51hint').textContent = 'Try again. Look for ' + ing51[x][1] + '.';
+    } else if (add51(x)) {
+      closeModal();
+      rerender();
+    }
+    return;
+  }
+  const b = cook51();
+  if (cmd === 'c51scrape' && b.step === 'mix' && b.mix === 50) {
+    b.scraped = true;
+    save();
+    rerender();
+    return;
+  }
+  if (cmd === 'c51heat' && b.step === 'load') {
+    b.heat = Math.max(300, Math.min(400, b.heat + (x === 'up' ? 25 : -25)));
+    save();
+    rerender();
     return;
   }
   if (cmd === 'c51stir') {
@@ -6762,7 +6885,7 @@ registerActivityActions('c51', (action) => {
     }
     return;
   }
-  if (['c51pour', 'c51load', 'c51take'].includes(cmd)) {
+  if (['c51pour', 'c51load', 'c51take', 'c51fan'].includes(cmd)) {
     if (advance51(cmd.slice(3))) rerender();
     return;
   }
@@ -10603,20 +10726,21 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
   ];
   function initPool() {
     let balls = [{ x: 145, y: 160, n: 0, c: '#fff', vx: 0, vy: 0, live: true }];
-    let colors = ['#e9bd48', '#eb729e', '#4d9bd3', '#ae77d8', '#ee974f', '#5bc6a6', '#d35c58', '#433751'];
-    for (let i = 0; i < 8; i++) {
-      let col = i < 1 ? 0 : i < 3 ? 1 : i < 6 ? 2 : 3,
-        row = i < 1 ? 0 : i < 3 ? i - 1 : i < 6 ? i - 3 : i - 6;
-      balls.push({
-        x: 385 + col * 23,
-        y: 160 + (row - col / 2) * 23,
-        n: i + 1,
-        c: colors[i],
-        vx: 0,
-        vy: 0,
-        live: true,
+    const colors = ['#ffc309', '#1251c8', '#e12529', '#7725a9', '#ff7306', '#008753', '#911c37', '#151621'];
+    const rack = [[1], [10, 3], [4, 8, 12], [13, 6, 15, 2], [7, 9, 5, 11, 14]];
+    rack.forEach((column, col) => {
+      column.forEach((n, row) => {
+        balls.push({
+          x: 385 + col * 19,
+          y: 160 + (row - col / 2) * 22,
+          n,
+          c: colors[(n - 1) % 8],
+          vx: 0,
+          vy: 0,
+          live: true,
+        });
       });
-    }
+    });
     round = {
       kind: 'pool',
       balls,
@@ -10663,11 +10787,21 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
     return `<path id="a9line" d="M${cue.x} ${cue.y}L${first.x} ${first.y}${second ? `L${second.x} ${second.y}` : ''}" stroke="#f4ffe5" stroke-dasharray="5 6" stroke-width="2" fill="none"/><circle cx="${(second || first).x}" cy="${(second || first).y}" r="10" fill="none" stroke="#f4ffe5" opacity=".8"/>`;
   }
 
+  function poolBall(q, i) {
+    const stripe = q.n > 8;
+    return `<g id="a9ball${i}" transform="translate(${q.x} ${q.y})" visibility="${q.live ? 'visible' : 'hidden'}">
+      <circle cy="3" r="10.5" fill="#203e4855"/>
+      <circle r="10" fill="${stripe ? '#fffdf0' : q.c}" stroke="#35414e" stroke-width=".8"/>
+      ${stripe ? `<path d="M-8.66 -5H8.66A10 10 0 0 1 8.66 5H-8.66A10 10 0 0 1-8.66 -5" fill="${q.c}"/>` : ''}
+      <ellipse cx="-4" cy="-7" rx="2.3" ry="1" fill="#fff9"/>
+      ${q.n ? `<circle r="5.9" fill="#fffdf0"/><text y="3" font-family="Arial,sans-serif" font-weight="bold" font-size="${q.n > 9 ? 8 : 9}" text-anchor="middle" fill="#141322">${q.n}</text>` : ''}
+    </g>`;
+  }
   function poolSvg() {
     let g = round,
       b = g.balls[0],
       a = Math.atan2(g.aim.y - b.y, g.aim.x - b.x);
-    return `<svg class="a9pool" id="a9pool" viewBox="0 0 600 320"><defs><radialGradient id="a9felt"><stop stop-color="#49b394"/><stop offset="1" stop-color="#267f70"/></radialGradient></defs><rect width="600" height="320" rx="18" fill="#986443"/><rect x="9" y="9" width="582" height="302" rx="12" fill="#d3a177"/><rect x="20" y="20" width="560" height="280" rx="8" fill="url(#a9felt)" stroke="#225b4a" stroke-width="6"/>${pockets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#292231" stroke="#533c38" stroke-width="3"/>`).join('')}${g.balls.map((q, i) => `<g id="a9ball${i}" transform="translate(${q.x} ${q.y})" visibility="${q.live ? 'visible' : 'hidden'}"><circle cy="3" r="10.5" fill="#203e4855"/><circle r="10" fill="${q.c}" stroke="#35414e" stroke-width=".8"/><circle cx="-3" cy="-4" r="3" fill="#fff9"/>${i ? `<circle r="4.8" fill="#fffdf0"/><text y="2.6" font-size="7" text-anchor="middle" fill="#3e3654">${q.n}</text>` : ''}</g>`).join('')}<g id="a9guide" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}">${poolGuide(g)}</g><g id="a9cue" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}" transform="translate(${b.x} ${b.y}) rotate(${(a * 180) / Math.PI})"><path d="M-21 0H-102" stroke="#f7d8a4" stroke-width="5" stroke-linecap="round"/></g></svg>`;
+    return `<svg class="a9pool" id="a9pool" viewBox="0 0 600 320"><defs><radialGradient id="a9felt"><stop stop-color="#49b394"/><stop offset="1" stop-color="#267f70"/></radialGradient></defs><rect width="600" height="320" rx="18" fill="#986443"/><rect x="9" y="9" width="582" height="302" rx="12" fill="#d3a177"/><rect x="20" y="20" width="560" height="280" rx="8" fill="url(#a9felt)" stroke="#225b4a" stroke-width="6"/>${pockets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#292231" stroke="#533c38" stroke-width="3"/>`).join('')}${g.balls.map(poolBall).join('')}<g id="a9guide" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}">${poolGuide(g)}</g><g id="a9cue" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}" transform="translate(${b.x} ${b.y}) rotate(${(a * 180) / Math.PI})"><path d="M-21 0H-102" stroke="#f7d8a4" stroke-width="5" stroke-linecap="round"/></g></svg>`;
   }
   function poolView() {
     let g = round;
@@ -10770,7 +10904,7 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
         )
           cue.y = 36 + i * 30;
       }
-      if (g.score[0] + g.score[1] === 8 || g.shots >= 40) {
+      if (g.score[0] + g.score[1] === g.balls.length - 1 || g.shots >= 40) {
         g.end = true;
         g.msg =
           g.score[0] === g.score[1]
