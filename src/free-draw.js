@@ -103,6 +103,9 @@ function freeDrawView() {
           ${btn('↷ Redo', 'c9redo', 'secondary', g.redo.length ? '' : 'disabled')}
           ${btn('New canvas', 'c9new', 'secondary', a.draft.length || a.title ? '' : 'disabled')}
         </div>
+        <div class="draw-save"><label>Artwork title <input id="freeart-title" value="${safeText(a.title)}" maxlength="32" placeholder="Untitled"></label>
+        ${btn(a.active ? 'Save changes' : 'Save to gallery', 'c9save', 'gold')}${a.active ? btn('Save a copy', 'c9copy', 'secondary') : ''}${btn('Export PNG', 'c9export', 'secondary')}</div>
+        <p id="freeart-status" class="draw-status" role="status">Drafts save on this device.</p>
       </div>
       <div class="draw-controls">
         <div class="draw-toolgroup draw-tabs" role="group" aria-label="Studio controls">${Object.entries(
@@ -114,9 +117,6 @@ function freeDrawView() {
         <p class="draw-current"><span style="--swatch:${g.color}"></span>${drawTools[g.tool][0]} · ${artLayers[g.layer]}${a.visible[g.layer] ? '' : ' hidden'}</p>
       </div>
     </div>
-    <div class="draw-save"><label>Artwork title <input id="freeart-title" value="${safeText(a.title)}" maxlength="32" placeholder="Untitled"></label>
-    ${btn(a.active ? 'Save changes' : 'Save to gallery', 'c9save', 'gold')}${a.active ? btn('Save a copy', 'c9copy', 'secondary') : ''}${btn('Export PNG', 'c9export', 'secondary')}</div>
-    <p id="freeart-status" class="draw-status" role="status">Drafts save on this device.</p>
     <section class="draw-collection"><div class="draw-collection-head"><h2>My gallery</h2><small>${a.gallery.length}/${artGalleryLimit}</small></div>${
       a.gallery.length
         ? `<div class="draw-gallery">${a.gallery
