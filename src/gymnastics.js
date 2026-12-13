@@ -752,6 +752,10 @@
     g.meet.result = { ...medal(score), record };
     g.complete = true;
     endV2('gym', 25 + Math.floor(score / 10), 30);
+    circuitRecord(
+      'gym',
+      Object.keys(stations).filter((station) => count('gymMeetBest_' + station) >= 195).length,
+    );
     redraw();
     $('[data-act="g1meet"]')?.focus({ preventScroll: true });
   }

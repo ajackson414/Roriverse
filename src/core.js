@@ -54,7 +54,7 @@ const navs = [
   ['arcade', '🎮', 'Play'],
   ['house', '🏡', 'Home'],
   ['fashion', '👗', 'Dress up'],
-  ['surprises', '🎁', 'Gifts'],
+  ['circuit', '◆', 'Circuit'],
 ];
 const catalog = {
   rainbow: ['👚', 'Rainbow adventure top', 0, 'outfit'],
@@ -227,8 +227,11 @@ function render() {
   for (const hook of beforeRenderHooks) hook();
   syncDay();
   document.body.classList.toggle('home', page === 'world');
+  document.body.classList.toggle('circuit-page', page === 'circuit');
+  document.body.dataset.destination = page;
   let views = {
     world,
+    circuit: circuitView,
     house,
     pets,
     gym,
@@ -250,7 +253,10 @@ function render() {
   app.innerHTML =
     header() +
     (page === 'world' ? '' : '<div class="page">') +
-    (views[page] || world)() +
+    circuitBrief(page) +
+    (game?.type === 'circuitPuzzle' && ['island', 'mystery'].includes(page)
+      ? circuitPuzzleView()
+      : (views[page] || world)() + circuitDestination(page)) +
     (page === 'world' ? '' : '</div>');
   navRender();
   updateHUD();
@@ -452,12 +458,14 @@ function quests() {
   let complete = state.stars.length >= 3,
     claimed = state.dailyClaim === day();
   return (
-    head('🔎 Secret Missions', 'A new star hunt each day, plus secret missions from Mom.') +
-    panel(speech('Thor', 'I hid three golden stars! Check the house, pet garden and bakery.')) +
+    head('Secret Missions', 'Daily contracts, hidden stars and missions from Mom.') +
+    panel(
+      `<div class="minihead"><div><h2>Daily contract</h2><p>${circuitChallenges[circuitDaily()].name}</p></div>${go('Open challenge board', 'circuit')}</div>`,
+    ) +
     panel(
       `<div class="minihead"><h2>Thor’s hidden stars</h2><span class="score">${state.stars.length}/3</span></div><div class="progress"><i style="width:${(state.stars.length / 3) * 100}%"></i></div><div class="choicegrid">${[
         ['house', '🏡', 'My House'],
-        ['pets', '🐾', 'Pet Resort'],
+        ['pets', '🐾', 'Dog Salon'],
         ['bakery', '🧁', 'Bakery'],
       ]
         .map(
@@ -499,7 +507,7 @@ function arcade() {
       `<div class="tiles">${[
         ['memory', '🧠', 'Memory Match', 'Find the matching pairs'],
         ['bubble', '🫧', 'Bubble Pop', 'Pop colorful bubbles'],
-        ['rhythm', '🎵', 'Rhythm Stars', 'Tap when the star reaches green'],
+        ['rhythm', '🎵', 'Rhythm Stars', 'Hit falling notes on four lanes'],
       ]
         .map(
           ([id, e, n, d]) =>
@@ -594,9 +602,12 @@ function inventory() {
 }
 function awards() {
   return (
-    head('🏆 Awards', 'Celebrate every little achievement.') +
+    head('Awards & Records', 'Review personal bests, Circuit progress, and earned awards.') +
     panel(
-      `<div class="minihead"><h2>Level ${level()}</h2><span class="small">${state.xp % 100}/100 XP</span></div><div class="progress"><i style="width:${state.xp % 100}%"></i></div><div class="choicegrid">${trophies.map(([id, e, n, d]) => `<div class="choice ${state.awards.includes(id) ? 'chosen' : ''}"><span class="big" style="${state.awards.includes(id) ? '' : 'filter:grayscale(1);opacity:.55'}">${e}</span>${n}<span class="small">${state.awards.includes(id) ? 'Earned!' : d}</span></div>`).join('')}</div><h2>Arcade records</h2><p>🧠 Memory: ${count('memoryBest') || '—'} moves · 🫧 Bubbles: ${count('bubbleBest')} · 🎵 Rhythm: ${count('rhythmBest')}/8</p>`,
+      `<div class="minihead"><div><h2>${circuitRank()}</h2><p>${circuitTotal()} of ${circuitKeys.length} challenges cleared</p></div>${go('Open challenge board', 'circuit')}</div>`,
+    ) +
+    panel(
+      `<div class="minihead"><h2>Level ${level()}</h2><span class="small">${state.xp % 100}/100 XP</span></div><div class="progress"><i style="width:${state.xp % 100}%"></i></div><div class="choicegrid">${trophies.map(([id, e, n, d]) => `<div class="choice ${state.awards.includes(id) ? 'chosen' : ''}"><span class="big" style="${state.awards.includes(id) ? '' : 'filter:grayscale(1);opacity:.55'}">${e}</span>${n}<span class="small">${state.awards.includes(id) ? 'Earned!' : d}</span></div>`).join('')}</div><h2>Arcade records</h2><p>🧠 Memory:  ${count('memoryMoves_8') || '—'} moves (8 pairs) · 🫧 Bubbles: ${count('bubbleBest')} · 🎵 Pulse: ${rhythmRecord('pulse').toLocaleString()} · Syncopation: ${rhythmRecord('syncopation').toLocaleString()}</p>`,
     )
   );
 }
@@ -619,12 +630,12 @@ function messages() {
 function messageView() {
   let list = messages();
   return (
-    head('💌 Messages', 'Notes from your adventure team. No public chat.') +
+    head('Messages', 'Notes from the crew and family.') +
     panel(
       list
         .map(
           (m) =>
-            `<div class="item" style="margin:9px 0;align-items:flex-start">${img(m.from, 'avatar')}<div class="info"><strong>${m.from} ${state.read.includes(m.id) ? '' : ' · New!'}</strong><p style="font-size:.95rem;color:var(--ink)">${safeText(m.text)}</p>${state.read.includes(m.id) ? '' : btn('Read ♥', 'read:' + encodeURIComponent(m.id), 'secondary')}</div></div>`,
+            `<div class="item" style="margin:9px 0;align-items:flex-start">${img(m.from, 'avatar')}<div class="info"><strong>${m.from} ${state.read.includes(m.id) ? '' : ' · New!'}</strong><p style="font-size:.95rem;color:var(--ink)">${safeText(m.text)}</p>${state.read.includes(m.id) ? '' : btn('Mark as read', 'read:' + encodeURIComponent(m.id), 'secondary')}</div></div>`,
         )
         .join(''),
     )
@@ -633,9 +644,9 @@ function messageView() {
 function surprises() {
   let done = state.lastGift === day();
   return (
-    head('🎁 Surprises', 'A little gift for each day you visit.') +
+    head('Surprises', 'Collect today’s supply drop.') +
     panel(
-      `<div style="text-align:center;padding:22px"><div style="font-size:7rem">${done ? '💝' : '🎁'}</div><h2>${done ? 'Today’s gift is opened!' : 'Your daily surprise is here!'}</h2><p class="small">Come back another day for a new gift. No streaks to worry about.</p>${btn(done ? 'See you next time!' : 'Open surprise', 'gift', 'gold full', done ? 'disabled' : '')}</div>`,
+      `<div class="supply-card"><div><h2>${done ? 'Supply drop collected' : 'Daily supply drop'}</h2><p class="small">${done ? 'A new drop is available tomorrow.' : 'Claim 45 coins and 20 XP.'}</p></div>${btn(done ? 'Collected' : 'Collect reward', 'gift', 'gold full', done ? 'disabled' : '')}</div>`,
     ) +
     panel(
       `<h2>More adventures</h2><div class="row">${go('🔎 Missions', 'quests')}${go('💞 Best Friends Club', 'club')}${go('🔮 Mystery World', 'mystery')}</div>`,
@@ -875,14 +886,8 @@ function handle(a, el) {
     flip(Number(x));
     return;
   }
-  if (cmd === 'pop' && game?.type === 'bubble' && el.isConnected) {
-    game.score++;
-    el.remove();
-    $('#bubscore').textContent = `${game.score} pops · ${game.remaining}s`;
-    return;
-  }
-  if (cmd === 'rhythmtap') {
-    rhythmTap();
+  if (cmd === 'pop' && game?.type === 'bubble') {
+    game.pop(x, el);
     return;
   }
   if (cmd === 'buddy' && ['Ryah', 'Ivy', 'Aisy'].includes(x)) {

@@ -324,7 +324,7 @@ function scene4() {
     r = room4(),
     [e, n] = roomTitle4[st.room];
   return (
-    roomBackdrop3(st.room, r.theme) +
+    roomBackdrop3(st.room, r.theme, r.finishes) +
     `<span class="rv4-scene-badge">${e} ${n}</span>${objects4()}${state.stars.includes('house') ? '' : `<button class="rv4-star" data-act="star:house" aria-label="Find Thor’s hidden star">⭐</button>`}`
   );
 }
@@ -346,7 +346,9 @@ function refreshRoom4() {
   let tray = $('#rv4tray'),
     x = tray?.scrollLeft || 0,
     y = tray?.scrollTop || 0;
+  const finishesOpen = $('#playhouse-finishes')?.open;
   rerender();
+  if (finishesOpen && $('#playhouse-finishes')) $('#playhouse-finishes').open = true;
   let nt = $('#rv4tray');
   if (nt) {
     nt.scrollLeft = x;
@@ -534,8 +536,8 @@ function tray4() {
     .join('');
 }
 house = function () {
-  let st = studio3();
-  room4();
+  const st = studio3(),
+    r = room4();
   const editId = selected4.startsWith('p_') ? selected4.slice(2) : '';
   return `<section class="rv4-studio playhouse-expanded"><div class="rv4-roomhead"><button class="btn secondary" data-act="go:world" aria-label="Back to world">‹ World</button><div><h1>Rori’s Playhouse</h1></div>${btn(focus4 ? 'Exit large view' : '⛶ Large view', 'v4focus', 'secondary')}</div><div class="rv4-rooms">${Object.entries(
     roomTitle4,
@@ -546,7 +548,7 @@ house = function () {
     )
     .join(
       '',
-    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button data-act="v4wall">🎨 Room color</button><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button></div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div></div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
+    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button>${st.room === 'musicroom' ? '<button data-act="c8loft">Submit soundstage</button>' : ''}</div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div>${st.room === 'garden' ? '' : playhouseFinishes(r)}</div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
     cat4,
   )
     .map(
@@ -928,14 +930,6 @@ handle = function (a, el) {
   }
   if (cmd === 'v4undo') {
     undoRoom4();
-    return;
-  }
-  if (cmd === 'v4wall') {
-    snapshot4();
-    room4().theme = (room4().theme + 1) % 4;
-    persist4();
-    sceneRefresh4();
-    tip4('New room colors!');
     return;
   }
   if (cmd === 'v4store') {

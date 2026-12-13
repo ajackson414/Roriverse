@@ -1,14 +1,14 @@
 const destinations = {
   arcade: ['🎮', 'Starlight Arcade', 'Claw prizes, arcade games, pool and darts', 'purple'],
-  gym: ['🤸', 'Gymnastics Studio', 'Practice and perform a routine', 'blue'],
-  pets: ['🐾', 'Pet Resort', 'Care for Lily and Thor and play fetch', 'green'],
-  house: ['🏡', 'Dream House', 'Decorate your rooms and invite friends', 'peach'],
-  bakery: ['🧁', 'Rori’s Bakery', 'Mix, bake and decorate', 'pink'],
-  fashion: ['👗', 'Fashion Studio', 'Style Rori or Aisy and walk the runway', 'purple'],
-  club: ['🎨', 'Friends Club', 'Make art and find treasure with friends', 'pink'],
-  island: ['🏝️', 'Expedition Island', 'Investigate seven destinations', 'green'],
-  mystery: ['🔮', 'Enchanted Forest', 'Find your way through a secret maze', 'blue'],
-  quests: ['⭐', 'Secret Missions', 'Find daily stars and missions from Mom', 'gold'],
+  gym: ['🤸', 'Gymnastics Studio', 'Compete on five apparatus and set a personal best', 'blue'],
+  pets: ['🐾', 'Pet Resort', 'Train Lily and Thor or run a memory relay', 'green'],
+  house: ['🏡', 'Dream House', 'Build sets, design a cast and stage a scene', 'peach'],
+  bakery: ['🧁', 'Rori’s Bakery', 'Bake recipes and take on pastry briefs', 'pink'],
+  fashion: ['👗', 'Fashion Studio', 'Style Rori or Aisy for a runway brief', 'purple'],
+  club: ['🎨', 'Friends Club', 'Design pixel art or map a treasure route', 'pink'],
+  island: ['🏝️', 'Expedition Island', 'Investigate seven destinations and crack cold cases', 'green'],
+  mystery: ['🔮', 'Enchanted Forest', 'Plan the shortest route or crack signal grids', 'blue'],
+  quests: ['⭐', 'Secret Missions', 'Daily contracts, hidden stars and family missions', 'gold'],
 };
 
 const destinationGroups = [
@@ -21,8 +21,12 @@ function world() {
   return `<section class="world-welcome">
     <div class="world-intro">
       <h1>Hi, Rori!</h1>
-      <p>What shall we play today?</p>
-      ${go('🎮 Starlight Arcade', 'arcade', 'gold')}
+      <p>Pick a challenge or jump into your favorite place.</p>
+      <div class="world-circuit-actions">
+        ${go('Challenge Circuit', 'circuit', 'gold')}
+        ${go('Starlight Arcade', 'arcade', 'secondary')}
+      </div>
+      <div class="world-circuit-progress"><span>${circuitRank()}</span><progress max="${circuitKeys.length}" value="${circuitTotal()}" aria-label="Challenge Circuit progress"></progress><b>${circuitTotal()} / ${circuitKeys.length}</b></div>
     </div>
     <div class="world-photo">
       <img src="${ART.family}" alt="Rori’s family with Aisy, Lily and Thor">
@@ -32,11 +36,15 @@ function world() {
       </button>
     </div>
   </section>
+  <section class="world-daily">
+    <div><h2>Daily contract</h2><p>${circuitChallenges[circuitDaily()].name}</p></div>
+    ${go('View contract', 'circuit', 'secondary')}
+  </section>
   <div class="world-links" aria-label="Your RoriVerse">
-    ${quick('💛', 'My people', 'go:people')}
+    ${quick('💛', 'Crew', 'go:people')}
     ${quick('⭐', state.stars.length + '/3 daily stars', 'go:quests')}
-    ${quick('🎒', 'My things', 'go:inventory')}
-    ${quick('🏆', 'Awards', 'go:awards')}
+    ${quick('🎒', 'Collection', 'go:inventory')}
+    ${quick('🏆', 'Records', 'go:awards')}
     ${quick('💌', 'Messages', 'go:messages')}
     ${quick('🎁', 'Surprises', 'go:surprises')}
   </div>

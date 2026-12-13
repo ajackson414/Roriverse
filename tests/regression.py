@@ -92,7 +92,7 @@ class Game(unittest.TestCase):
     def test_navigation_and_touch_layout(self):
         names = {
             "world": "Hi, Rori!", "arcade": "Starlight Arcade", "gym": "Gymnastics Studio",
-            "pets": "Pet Resort", "house": "Playhouse", "bakery": "Bakery",
+            "pets": "Dog Salon", "house": "Playhouse", "bakery": "Bakery",
             "fashion": "Fashion Studio", "club": "Friends Club", "island": "Expedition Island",
             "mystery": "Enchanted Forest", "quests": "Secret Missions", "people": "people",
             "awards": "Awards", "inventory": "Inventory", "messages": "Messages",
@@ -147,7 +147,8 @@ class Game(unittest.TestCase):
         self.assertEqual(len(self.page.locator("[data-object4]").all()), before + 1)
         self.act("v4undo")
         self.assertEqual(len(self.page.locator("[data-object4]").all()), before)
-        self.act("v4wall")
+        self.page.locator("#playhouse-finishes summary").click()
+        self.act("h6finish:floor:tile", fast=True)
         self.act("v4room:kitchen")
         self.act("v4room:garden")
         self.go("pets")
@@ -160,6 +161,36 @@ class Game(unittest.TestCase):
         self.go("surprises")
         self.act("gift")
         self.assertTrue(self.saved()["lastGift"])
+
+    def test_playhouse_floor_wallpaper_paint_and_pictures(self):
+        self.go("house")
+        self.act("v4room:bedroom")
+        self.page.locator("#playhouse-finishes summary").click()
+        for tab, choice in [("floor", "oak"), ("floor", "tile"), ("floor", "carpet"),
+                            ("paint", "sage"), ("paper", "fern"), ("left", "orbit"), ("right", "coast")]:
+            self.act(f"h6tab:{tab}", fast=True)
+            self.act(f"h6finish:{tab}:{choice}", fast=True)
+            expect(self.control(f"h6finish:{tab}:{choice}")).to_have_attribute("aria-pressed", "true")
+        scene = self.page.locator("#room4")
+        expect(scene.locator('[data-finish-part="floor"]')).to_have_attribute("fill", "url(#room-material)")
+        expect(scene.locator('[data-finish-part="paper"]')).to_have_attribute("fill", "url(#room-paper)")
+        expect(scene.locator('[data-finish-part="paint"]')).to_have_attribute("fill", "#a9c4ae")
+        expect(scene.locator('[data-finish-part="left"]')).to_have_count(1)
+        expect(scene.locator('[data-finish-part="right"]')).to_have_count(1)
+        self.act("v4undo", fast=True)
+        expect(scene.locator('[data-finish-part="right"]')).to_have_count(0)
+        self.act("h6tab:paint", fast=True)
+        self.page.locator("#finish-custom-paint").fill("#3f5c75")
+        expect(scene.locator('[data-finish-part="paint"]')).to_have_attribute("fill", "#3f5c75")
+        self.act("v4room:bathroom")
+        expect(scene.locator('[data-finish-part="floor"]')).to_have_attribute("fill", "url(#rv3floor)")
+        self.page.reload()
+        self.go("house")
+        self.act("v4room:bedroom")
+        expect(scene.locator('[data-finish-part="paint"]')).to_have_attribute("fill", "#3f5c75")
+        expect(scene.locator('[data-finish-part="left"]')).to_have_count(1)
+        self.assertEqual(self.saved()["studio3"]["rooms"]["bedroom"]["finishes"],
+                         {"floor": "carpet", "paint": "#3f5c75", "paper": "fern", "left": "orbit"})
 
     def test_expanded_playhouse_and_custom_people(self):
         self.go("house")
@@ -259,13 +290,22 @@ class Game(unittest.TestCase):
             self.act("g1finish")
         self.assertGreaterEqual(self.saved()["counts"]["gym"], 5)
         self.go("pets")
-        self.act("v2pet:Thor")
-        self.act("v2feed")
-        self.act("v2bath")
-        for index in range(8):
-            self.act(f"v2soap:{index}", fast=True)
+        self.act("c7dog:Thor")
+        for bowl in ["food", "water"]:
+            self.act(f"c7bowl:{bowl}")
+            self.act(f"c7bowl:{bowl}")
+        self.assertEqual(self.saved()["pets"]["Thor"]["water"], 100)
+        self.assertLess(self.saved()["pets"]["Lily"]["water"], 100)
+        self.act("c7tab:groom")
+        for _ in range(16):
+            self.act("c7work", fast=True)
+        expect(self.page.get_by_role("heading", name="Coat finished")).to_be_visible()
         self.assertEqual(self.saved()["pets"]["Thor"]["clean"], 100)
-        self.act("v2petback")
+        self.act("c7tab:treats")
+        self.act("c7treat:biscuit")
+        self.act("c7tab:beds")
+        self.act("c7bed:Thor")
+        self.assertEqual(self.saved()["counts"]["salonRest_Thor"], 1)
         self.act("r6cast:pets")
         self.act("v2fetch")
         expect(self.page.locator(".rv6-thrower")).to_have_text("Aisy")
@@ -426,6 +466,121 @@ class Game(unittest.TestCase):
         self.act("v4plot:0")
         self.assertEqual(self.saved()["island"][0], "tree")
 
+    def aim_claw(self, prize):
+        target = self.page.locator(f'#claw-field [data-prize="{prize}"]').first
+        target.scroll_into_view_if_needed()
+        box = target.bounding_box()
+        self.page.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+
+    def timed_claw_drop(self):
+        self.page.wait_for_function("""() => {
+            const gauge = document.querySelector('#claw-gauge');
+            const grip = parseFloat(gauge.style.getPropertyValue('--grip'));
+            if (gauge.dataset.aim !== 'ready' || Math.abs(grip - 50) > 6) return false;
+            document.querySelector('[data-act="a9drop"]').click();
+            return true;
+        }""")
+        self.page.clock.run_for(1200)
+
+    def test_rhythm_tracks_timing_touch_and_keyboard(self):
+        self.go("arcade")
+        self.act("a9launch:rhythm", fast=True)
+        self.act("v3start:rhythm", fast=True)
+        self.page.clock.pause_at(self.page.evaluate("Date.now()") + 150)
+        self.act("r10play:pulse", fast=True)
+        self.page.clock.run_for(700)
+        expect(self.page.locator(".rhythm-note:visible").first).to_have_text("★")
+        expect(self.page.locator("#rhcount")).to_have_text("0 / 12")
+        self.page.clock.run_for(800)
+        pad = self.control("r10tap:1").bounding_box()
+        self.page.touchscreen.tap(pad["x"] + pad["width"] / 2, pad["y"] + pad["height"] * .7)
+        expect(self.page.locator("#rhnotice")).to_have_text("Perfect")
+        self.page.clock.run_for(575)
+        self.page.keyboard.press("d")
+        expect(self.page.locator("#rhnotice")).to_have_text("Wrong lane")
+        self.page.clock.run_for(6425)
+        expect(self.page.locator(".rhythm-results")).to_contain_text("1/12")
+        self.assertEqual(self.saved()["counts"]["rhythmScore_pulse"], 100)
+
+        self.act("r10lobby:pulse", fast=True)
+        self.act("r10play:syncopation", fast=True)
+        chart = [(0,"d"),(1,"k"),(1.5,"f"),(2,"j"),(3,"d"),(3.75,"j"),(4.5,"k"),(5,"f"),
+                 (6,"j"),(6.5,"d"),(7,"k"),(7.75,"f"),(8.5,"d"),(9,"j"),(10,"f"),(10.5,"k")]
+        self.page.clock.run_for(1500)
+        previous = 0
+        for beat, key in chart:
+            if beat > previous:
+                self.page.clock.run_for(int((beat - previous) * 480))
+            self.page.keyboard.press(key)
+            previous = beat
+        self.page.clock.run_for(500)
+        expect(self.page.locator(".rhythm-stage h2")).to_have_text("Full clear")
+        self.assertEqual(self.saved()["counts"]["circuit_best_rhythm"], 16)
+        self.assertEqual(self.saved()["counts"]["rhythmScore_syncopation"], 2200)
+        self.act("r10play:syncopation", fast=True)
+        self.act("v2arcback", fast=True)
+        self.page.clock.run_for(7500)
+        self.assertEqual(self.saved()["counts"]["rhythmScore_syncopation"], 2200)
+
+    def test_arcade_advanced_rules(self):
+        self.go("arcade")
+        self.act("a9launch:pool", fast=True)
+        line = self.page.locator("#a9line")
+        initial_guide = line.get_attribute("d")
+        self.page.locator("#a9pool").evaluate("""board => {
+            const point = board.createSVGPoint();
+            point.x = 145;
+            point.y = 40;
+            const client = point.matrixTransform(board.getScreenCTM());
+            board.dispatchEvent(new PointerEvent('pointerdown', {bubbles:true, clientX:client.x, clientY:client.y}));
+        }""")
+        self.assertNotEqual(line.get_attribute("d"), initial_guide)
+        self.assertEqual(line.get_attribute("d").count("L"), 2)
+        self.act("a9shoot", fast=True)
+        expect(self.page.locator("#a9guide")).to_have_attribute("visibility", "hidden")
+
+        self.go("arcade")
+        self.act("a9launch:darts", fast=True)
+        expect(self.page.locator("#a9dart text")).to_have_count(20)
+        featured = self.page.get_by_text(re.compile(r"^Featured sector \d+$"))
+        original = featured.inner_text()
+        self.act("a9throw", fast=True)
+        self.page.clock.run_for(1250)
+        self.assertNotEqual(featured.inner_text(), original)
+
+        self.go("arcade")
+        self.act("a9launch:memory", fast=True)
+        self.act("v3start:memory", fast=True)
+        self.act("k10deck:10", fast=True)
+        expect(self.page.locator(".memory button")).to_have_count(20)
+        self.act("k10peek", fast=True)
+        expect(self.page.locator(".memory .open")).to_have_count(20)
+        self.page.clock.run_for(2300)
+        expect(self.page.locator(".memory .open")).to_have_count(0)
+        expect(self.control("k10peek")).to_be_disabled()
+
+        self.go("arcade")
+        self.act("a9launch:dash", fast=True)
+        self.act("v3start:dash", fast=True)
+        self.page.clock.pause_at(self.page.evaluate("Date.now()") + 120)
+        self.act("v2dash:750", fast=True)
+        board = self.page.locator("#dashboard")
+        shield = board.locator('[data-sky="shield"]').last
+        lightning = board.locator('[data-sky="lightning"]').last
+        expect(lightning).to_be_visible()
+        for step in range(5):
+            row = board.locator(".dash-cell").nth(12)
+            for lane in range(3):
+                cell = board.locator(".dash-cell").nth(12 + lane)
+                if cell.get_attribute("data-sky") == ("shield" if step == 2 else "star"):
+                    row = cell
+                    break
+            row.evaluate("(cell) => cell.click()")
+            self.page.clock.run_for(750)
+            if step == 2:
+                expect(self.page.locator("#dashstatus")).to_contain_text("Shield active")
+        expect(shield).to_be_visible()
+
     def test_arcade_games(self):
         for game in ["claw", "darts", "pool", "gem", "dash", "trail", "memory", "bubble", "rhythm"]:
             with self.subTest(game=game):
@@ -437,15 +592,17 @@ class Game(unittest.TestCase):
                 if self.control(start).count():
                     self.act(start)
                 action = {
-                    "claw": "a9drop", "darts": "a9throw", "pool": "a9shoot", "gem": "v2gemhint",
+                    "claw": None, "darts": "a9throw", "pool": "a9shoot", "gem": "v2gemhint",
                     "dash": "v2dash:1200", "trail": None, "memory": "flip:0", "bubble": None,
-                    "rhythm": "rhythmtap",
+                    "rhythm": "r10play:pulse",
                 }[game]
                 if action:
                     self.act(action)
                 self.page.clock.run_for(1700)
                 if game == "claw":
-                    self.assertTrue(any(key.startswith("prize9_") for key in self.saved()["counts"]))
+                    self.aim_claw("arcNeck")
+                    self.timed_claw_drop()
+                    self.assertEqual(self.saved()["counts"].get("prize9_arcNeck"), 1)
                 self.assertEqual(self.errors, [])
 
     def test_friends_forest_and_messages(self):
@@ -510,30 +667,211 @@ class Game(unittest.TestCase):
         )
 
     def solve_maze(self):
-        def walk_to(target):
-            board = self.page.locator(".maze-cell")
-            position = int(self.page.locator(".maze-cell.player").get_attribute("data-act").split(":")[1])
-            queue = [(position, [])]
-            visited = {position}
-            for current, path in queue:
-                if current == target:
-                    for step in path:
-                        self.act(f"v2maze:{step}", fast=True)
-                    return
-                for next_step in [current - 7, current + 7, current - 1, current + 1]:
-                    if not 0 <= next_step < 49 or next_step in visited:
-                        continue
-                    if abs(current % 7 - next_step % 7) + abs(current // 7 - next_step // 7) != 1:
-                        continue
-                    if board.nth(next_step).is_enabled():
-                        visited.add(next_step)
-                        queue.append((next_step, path + [next_step]))
-            self.fail(f"No path from {position} to {target}")
+        board = self.page.locator(".trail-board")
+        self.assertGreater(board.locator(".fog").count(), 60)
+        self.assertEqual(board.get_by_role("button", name="Treasure", exact=True).count(), 0)
+        self.assertEqual(board.get_by_role("button", name="Exit", exact=True).count(), 0)
+        result = self.page.evaluate("""() => {
+            const current = () => document.querySelector('.trail-board');
+            const at = () => current()?.querySelector('.player')?.dataset.act;
+            const visited = new Set([at()]);
+            const stack = [at()];
+            const steps = [];
+            function move(action) {
+                current().querySelector('[data-act="' + action + '"]').click();
+                steps.push(action);
+            }
+            while (current() && stack.length && steps.length < 250) {
+                const fresh = [...current().querySelectorAll('.next')].find(el => !visited.has(el.dataset.act));
+                if (fresh) {
+                    const action = fresh.dataset.act;
+                    visited.add(action);
+                    stack.push(action);
+                    move(action);
+                } else {
+                    stack.pop();
+                    if (stack.length) move(stack.at(-1));
+                }
+            }
+            if (current()) {
+                const tiles = [...current().querySelectorAll('.maze-cell:not(.wall):not(.fog)')];
+                const cells = new Set(tiles.map(tile => +tile.dataset.act.split(':')[1]));
+                const start = +at().split(':')[1];
+                const exit = +tiles.find(tile => tile.ariaLabel === 'Exit').dataset.act.split(':')[1];
+                const width = +current().style.getPropertyValue('--maze-size');
+                const queue = [[start, []]];
+                const explored = new Set([start]);
+                for (const [position, path] of queue) {
+                    if (position === exit) {
+                        for (const step of path) move('v2maze:' + step);
+                        break;
+                    }
+                    for (const next of [position - width, position + width, position - 1, position + 1]) {
+                        if (!cells.has(next) || explored.has(next)
+                            || Math.abs(next % width - position % width) + Math.abs(Math.floor(next / width) - Math.floor(position / width)) !== 1) continue;
+                        explored.add(next);
+                        queue.push([next, [...path, next]]);
+                    }
+                }
+            }
+            return { steps: steps.length, complete: !current() };
+        }""")
+        self.assertTrue(result["complete"], result)
+        self.assertGreater(result["steps"], 12)
 
-        treasures = self.page.get_by_role("button", name="Treasure", exact=True)
-        while treasures.count():
-            walk_to(int(treasures.first.get_attribute("data-act").split(":")[1]))
-        walk_to(40)
+    def test_circuit_deduction_and_replayable_records(self):
+        self.go("world")
+        self.act("go:circuit")
+        expect(self.page.locator("h1")).to_have_text("Challenge Circuit")
+        self.assertEqual(self.page.locator(".circuit-card").count(), 15)
+        self.act("c8go:island")
+        for index, answer in enumerate([[0, 1, 3, 2], [1, 3, 0, 2], [0, 1, 3, 2]]):
+            self.act(f"c8level:{index}", fast=True)
+            for choice in answer:
+                self.act(f"c8pick:{choice}", fast=True)
+            self.act("c8check", fast=True)
+            expect(self.page.get_by_role("status").filter(has_text="Case closed.")).to_be_visible()
+        self.assertEqual(self.saved()["counts"]["circuit_best_island"], 3)
+        self.go("world")
+        self.act("go:circuit")
+        self.act("c8go:forest")
+        patterns = ["0010001110111110010000100", "1000101010001000101010001", "0111011011110111111101010"]
+        for index, pixels in enumerate(patterns):
+            self.act(f"c8level:{index}", fast=True)
+            for cell, value in enumerate(pixels):
+                if value == "1":
+                    self.act(f"c8cell:{cell}", fast=True)
+            self.act("c8check", fast=True)
+            expect(self.page.get_by_role("status").filter(has_text="Signal decoded.")).to_be_visible()
+        self.page.reload()
+        self.act("go:circuit")
+        self.assertEqual(self.saved()["counts"]["circuit_best_forest"], 3)
+        expect(self.page.locator(".circuit-progress")).to_contain_text("2 of 15 challenges cleared")
+
+    def test_circuit_creative_briefs(self):
+        self.go("world")
+        self.act("go:circuit")
+        self.act("c8go:fashion")
+        for category, item in [("top", "tee"), ("outer", "denim"), ("hair", "bow"), ("bag", "tote")]:
+            self.act(f"f7tab:{category}", fast=True)
+            self.act(f"f7wear:{category}:{item}", fast=True)
+        self.act("f7show", fast=True)
+        self.assertEqual(self.saved()["counts"]["circuit_best_fashion"], 3)
+
+        self.go("world")
+        self.act("go:circuit")
+        self.act("c8go:loft")
+        self.act("h5create")
+        self.page.locator("#playhouse-doll-form input[name=name]").fill("Stage Manager")
+        self.page.get_by_role("button", name="Save & add to room").click()
+        keyboard = next(item for item in self.saved()["studio3"]["rooms"]["musicroom"]["items"] if item["id"] == "keyboard")
+        self.act(f'v4select:f_{keyboard["uid"]}', fast=True)
+        self.page.locator("#room4").evaluate("""scene => {
+            const r = scene.getBoundingClientRect();
+            scene.dispatchEvent(new MouseEvent('click', {bubbles:true, clientX:r.left+r.width*.27, clientY:r.top+r.height*.77}));
+        }""")
+        self.act("c8loft", fast=True)
+        self.assertEqual(self.saved()["counts"]["circuit_best_loft"], 4)
+
+        self.go("world")
+        self.act("go:circuit")
+        self.act("c8go:pixel", fast=True)
+        for color, cells in [(1, range(8)), (2, [8,9,14,15]), (3, [10,11,12,13])]:
+            self.act(f"v2color:{color}", fast=True)
+            for cell in cells:
+                self.act(f"v2paint:{cell}", fast=True)
+        self.act("v2artsave", fast=True)
+        self.assertEqual(self.saved()["counts"]["circuit_best_pixel"], 3)
+
+        self.go("bakery")
+        self.act("c51recipe:cookie", fast=True)
+        for ingredient in self.actions("c51add:"):
+            self.act(ingredient, fast=True)
+        for _ in range(8):
+            self.act("c51stir", fast=True)
+        self.act("c51pour", fast=True)
+        self.act("c51load", fast=True)
+        self.page.clock.run_for(5100)
+        self.act("c51take", fast=True)
+        self.act("v3tool:icing", fast=True)
+        self.act("v3color:0", fast=True)
+        self.act("v3tool:stamp", fast=True)
+        for stamp, color, x in [("star", 3, 170), ("heart", 6, 248)]:
+            self.act(f"v3stamp:{stamp}", fast=True)
+            self.act(f"v3color:{color}", fast=True)
+            svg = self.page.locator("#dessert3")
+            svg.scroll_into_view_if_needed()
+            target = svg.evaluate("""(element, x) => {
+               const p = element.createSVGPoint();
+               p.x = x; p.y = 155;
+               const view = p.matrixTransform(element.getScreenCTM());
+               return {x: view.x, y: view.y};
+            }""", x)
+            self.page.mouse.click(target["x"], target["y"])
+        self.act("c51serve", fast=True)
+        self.assertEqual(self.saved()["counts"]["circuit_best_bakery"], 3)
+
+    def test_free_draw_exports_and_persists(self):
+        self.go("club")
+        self.act("c9open")
+        canvas = self.page.locator("#freeart-canvas")
+        canvas.scroll_into_view_if_needed()
+        bounds = canvas.bounding_box()
+        mouse = self.page.mouse
+        x, y = bounds["x"], bounds["y"]
+        mouse.move(x + 25, y + 25)
+        mouse.down()
+        mouse.move(x + 130, y + 65, steps=8)
+        mouse.up()
+        self.assertEqual(len(self.saved()["freeArt"]["draft"]), 1)
+        self.assertGreater(len(self.saved()["freeArt"]["draft"][0]["points"]), 3)
+        self.act("c9tool:erase")
+        canvas.scroll_into_view_if_needed()
+        bounds = canvas.bounding_box()
+        mouse.move(bounds["x"] + 70, bounds["y"] + 35)
+        mouse.down()
+        mouse.move(bounds["x"] + 85, bounds["y"] + 70, steps=5)
+        mouse.up()
+        self.assertTrue(self.saved()["freeArt"]["draft"][-1]["erase"])
+        self.act("c9undo")
+        self.assertEqual(len(self.saved()["freeArt"]["draft"]), 1)
+        self.page.locator("#freeart-title").fill("Comet sketch")
+        self.act("c9save")
+        expect(self.control("c9load:0")).to_contain_text("Comet sketch")
+        with self.page.expect_download() as download:
+            self.act("c9export")
+        self.assertTrue(download.value.suggested_filename.endswith(".png"))
+        self.page.reload()
+        self.go("club")
+        self.act("c9open")
+        expect(self.control("c9load:0")).to_contain_text("Comet sketch")
+        self.assertEqual(len(self.saved()["freeArt"]["draft"]), 1)
+
+    def test_circuit_relay_and_move_limit(self):
+        self.go("pets")
+        self.act("r6relay")
+        play = self.page.locator(".circuit-relay li").all_text_contents()
+        self.assertEqual(len(play), 3)
+        self.act("r6relaystart")
+        self.assertEqual(self.page.locator(".circuit-relay li").count(), 0)
+        toy_ids = {"Tennis ball": "ball", "Frisbee": "disc", "Squeaky bone": "bone", "Stick": "stick"}
+        lanes = {"near": "near", "Middle": "mid", "far": "far"}
+        for cue in play:
+            toy, lane = cue.split(" → ")
+            self.act(f"r6toy:{toy_ids[toy]}", fast=True)
+            self.act(f"r6throw:{lanes[lane]}", fast=True)
+            self.page.clock.run_for(3150)
+        expect(self.page.locator(".circuit-relay")).to_contain_text("3 correct")
+        self.assertEqual(self.saved()["counts"]["circuit_best_relay"], 3)
+
+        self.go("world")
+        self.act("go:circuit")
+        self.act("c8go:gem")
+        expect(self.page.locator("#playzone")).to_contain_text("10 swaps left")
+        self.act("v2gem:0", fast=True)
+        self.act("v2gem:1", fast=True)
+        self.page.clock.run_for(2500)
+        expect(self.page.locator("#playzone")).to_contain_text("9 swaps left")
 
     def test_arcade_completion_and_wardrobe_prize(self):
         def launch(game):
@@ -543,11 +881,20 @@ class Game(unittest.TestCase):
                 self.act(f"v3start:{game}", fast=True)
 
         launch("claw")
-        for slot, prize in enumerate(["arcBow", "arcPurse", "arcNeck", "arcRing", "arcWrist"]):
-            self.act(f"a9aim:{slot}", fast=True)
-            self.act("a9drop", fast=True)
-            self.page.clock.run_for(1600)
+        self.aim_claw("")
+        self.act("a9drop", fast=True)
+        self.page.clock.run_for(1200)
+        expect(self.page.locator("#claw-message")).to_have_text("That was a decoy.")
+        for prize in ["arcBow", "arcNeck", "arcRing", "arcWrist"]:
+            self.aim_claw(prize)
+            self.timed_claw_drop()
             self.assertEqual(self.saved()["counts"].get(f"prize9_{prize}"), 1)
+        expect(self.page.locator("#claw-message")).to_contain_text("Round complete")
+        self.assertGreaterEqual(self.saved()["counts"]["circuit_best_claw"], 600)
+        self.act("a9play:claw", fast=True)
+        self.aim_claw("arcPurse")
+        self.timed_claw_drop()
+        self.assertEqual(self.saved()["counts"].get("prize9_arcPurse"), 1)
         self.go("fashion")
         self.act("f7tab:hair")
         self.act("f7wear:hair:arcBow")
@@ -559,7 +906,7 @@ class Game(unittest.TestCase):
 
         launch("memory")
         pairs = {}
-        for index in range(12):
+        for index in range(16):
             self.act(f"flip:{index}", fast=True)
             value = self.control(f"flip:{index}").inner_text()
             pairs.setdefault(value, []).append(index)
@@ -571,15 +918,17 @@ class Game(unittest.TestCase):
                 if self.control(f"flip:{index}").is_enabled():
                     self.act(f"flip:{index}", fast=True)
             self.page.clock.run_for(1000)
-        expect(self.page.locator("#arcgame")).to_contain_text("6/6 pairs")
+        expect(self.page.locator("#arcgame")).to_contain_text("8/8 pairs")
 
         launch("bubble")
         for _ in range(4):
-            self.page.clock.run_for(550)
-            if self.control("pop").count():
-                self.act("pop", fast=True)
-        self.page.clock.run_for(21000)
+            target = self.page.locator("#bubble-target .bubble-mark").first.get_attribute("class").split()[-1]
+            self.act(f"pop:{target}", fast=True)
+            self.page.clock.run_for(1600)
+        expect(self.page.locator("#bubble-feedback")).to_have_text("Combo ×4")
+        self.page.clock.run_for(24000)
         expect(self.page.locator("#arcgame")).to_contain_text("Play again")
+        self.assertEqual(self.saved()["counts"]["circuit_best_bubble"], 4)
 
         launch("dash")
         self.act("v2dash:750", fast=True)

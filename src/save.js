@@ -10,7 +10,10 @@ const fresh = () => ({
   accessory: 'none',
   shoes: 'sneakers',
   room: ['bed', 'plant'],
-  pets: { Lily: { food: 65, fun: 60, clean: 70 }, Thor: { food: 65, fun: 60, clean: 70 } },
+  pets: {
+    Lily: { food: 65, water: 65, fun: 60, clean: 70 },
+    Thor: { food: 65, water: 65, fun: 60, clean: 70 },
+  },
   island: Array(9).fill(''),
   awards: [],
   counts: {},
@@ -58,7 +61,7 @@ function normalize(v) {
     if (typeof s[k] === 'string') d[k] = s[k].slice(0, 80);
   d.pin = /^\d{4,8}$/.test(s.pin) ? s.pin : '';
   for (const p of ['Lily', 'Thor'])
-    for (const k of ['food', 'fun', 'clean']) d.pets[p][k] = num(obj(obj(s.pets)[p])[k], 65, 100);
+    for (const k of ['food', 'water', 'fun', 'clean']) d.pets[p][k] = num(obj(obj(s.pets)[p])[k], 65, 100);
   d.island = Array.from({ length: 9 }, (_, i) => String(arr(s.island)[i] || '').slice(0, 30));
   d.counts = Object.fromEntries(
     Object.entries(obj(s.counts))
@@ -81,6 +84,7 @@ function normalize(v) {
     .map((x) => ({ id: String(x.id).slice(0, 80), text: x.text.slice(0, 400) }));
   d.studio3 = cleanStudio3(s.studio3);
   d.cooking51 = cleanCook51(s.cooking51);
+  d.freeArt = cleanFreeArt(s.freeArt);
   return d;
 }
 let state = fresh(),

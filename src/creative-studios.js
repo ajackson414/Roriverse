@@ -100,6 +100,7 @@ function cleanStudio3(raw) {
       let seen = new Set();
       out.rooms[k] = {
         theme: Math.floor(clip(r.theme, 0, 3, 0)),
+        finishes: cleanPlayhouseFinishes(r.finishes),
         items: r.items
           .slice(0, 60)
           .filter((i) => i && things.includes(i.id))
@@ -142,9 +143,7 @@ const oldHouse3 = house,
   oldBakery3 = bakery,
   oldArcade3 = arcade,
   oldHandle3 = handle,
-  oldGemStart3 = gemStart,
-  oldMazeDraw3 = mazeDraw,
-  oldMazeMove3 = mazeMove;
+  oldGemStart3 = gemStart;
 const c3 = [
   '#fff7e5',
   '#f5c782',
@@ -530,7 +529,7 @@ function furnitureSVG3(id) {
   }
   return `<svg viewBox="0 0 120 90" aria-hidden="true">${sh}</svg>`;
 }
-function roomBackdrop3(k, theme) {
+function roomBackdrop3(k, theme, finishes = {}) {
   let palettes = [
       ['#f1d1ef', '#f2cba8'],
       ['#c9e5f9', '#efcfb0'],
@@ -542,7 +541,7 @@ function roomBackdrop3(k, theme) {
         ((theme || 0) + ({ bathroom: 1, artroom: 2, playroom: 3, musicroom: 1 }[k] || 0)) % palettes.length
       ],
     g = k === 'garden';
-  return `<svg class="room-bg" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rv3wall" x2="0" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="#fff6ee"/></linearGradient><linearGradient id="rv3floor" x2="0" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="#f5dec7"/></linearGradient></defs>${g ? `<rect width="800" height="300" fill="#b9e8fa"/><circle cx="670" cy="82" r="43" fill="#ffefab"/><g fill="#fff9"><ellipse cx="110" cy="65" rx="65" ry="23"/><ellipse cx="155" cy="52" rx="40" ry="29"/><ellipse cx="450" cy="85" rx="62" ry="20"/></g><path d="M0 265Q130 140 270 252T520 230T800 248V500H0Z" fill="#a0d7a5"/><path d="M0 332Q220 260 420 332T800 308V500H0Z" fill="#bde5ab"/><path d="M320 500Q400 370 420 325Q495 375 560 500Z" fill="#f6dfb5"/><g fill="#86c896"><circle cx="46" cy="215" r="65"/><circle cx="755" cy="206" r="70"/></g><path d="M45 230v99M755 225v100" stroke="#c39a79" stroke-width="15" stroke-linecap="round"/>` : `<rect width="800" height="320" fill="url(#rv3wall)"/><path d="M0 320H800V500H0Z" fill="url(#rv3floor)"/><path d="M0 318H800" stroke="#fff9" stroke-width="9"/><g stroke="#bb977f" stroke-width="2" opacity=".24"><path d="M0 370H800M0 432H800M120 320L0 500M250 320L190 500M400 320V500M550 320L610 500M680 320L800 500"/></g>${playhouseWallArt(k)}<rect x="286" y="32" width="228" height="156" rx="20" fill="#fff8ea" stroke="#c8a5d7" stroke-width="6"/><rect x="299" y="46" width="202" height="130" rx="13" fill="#b5def5"/><path d="M299 131Q355 76 402 135T501 118V176H299Z" fill="#a1d1a2"/><circle cx="465" cy="74" r="19" fill="#fff1ac"/><path d="M400 46V176M299 111H501" stroke="#fff8ea" stroke-width="7"/><path d="M279 30Q247 112 277 191L316 191Q290 106 319 30M481 30Q510 106 484 191L523 191Q553 112 521 30" fill="#efb6d8" stroke="#d3a2d0" stroke-width="3"/><rect x="710" y="132" width="60" height="180" rx="13" fill="#f0d9bc" stroke="#d0b493" stroke-width="3"/><circle cx="721" cy="230" r="5" fill="#bd987c"/>`}</svg>`;
+  return `<svg class="room-bg" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rv3wall" x2="0" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="#fff6ee"/></linearGradient><linearGradient id="rv3floor" x2="0" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="#f5dec7"/></linearGradient></defs>${g ? `<rect width="800" height="300" fill="#b9e8fa"/><circle cx="670" cy="82" r="43" fill="#ffefab"/><g fill="#fff9"><ellipse cx="110" cy="65" rx="65" ry="23"/><ellipse cx="155" cy="52" rx="40" ry="29"/><ellipse cx="450" cy="85" rx="62" ry="20"/></g><path d="M0 265Q130 140 270 252T520 230T800 248V500H0Z" fill="#a0d7a5"/><path d="M0 332Q220 260 420 332T800 308V500H0Z" fill="#bde5ab"/><path d="M320 500Q400 370 420 325Q495 375 560 500Z" fill="#f6dfb5"/><g fill="#86c896"><circle cx="46" cy="215" r="65"/><circle cx="755" cy="206" r="70"/></g><path d="M45 230v99M755 225v100" stroke="#c39a79" stroke-width="15" stroke-linecap="round"/>` : `${playhouseFinishLayers(finishes, k)}<rect x="286" y="32" width="228" height="156" rx="20" fill="#fff8ea" stroke="#c8a5d7" stroke-width="6"/><rect x="299" y="46" width="202" height="130" rx="13" fill="#b5def5"/><path d="M299 131Q355 76 402 135T501 118V176H299Z" fill="#a1d1a2"/><circle cx="465" cy="74" r="19" fill="#fff1ac"/><path d="M400 46V176M299 111H501" stroke="#fff8ea" stroke-width="7"/><path d="M279 30Q247 112 277 191L316 191Q290 106 319 30M481 30Q510 106 484 191L523 191Q553 112 521 30" fill="#efb6d8" stroke="#d3a2d0" stroke-width="3"/><rect x="710" y="132" width="60" height="180" rx="13" fill="#f0d9bc" stroke="#d0b493" stroke-width="3"/><circle cx="721" cy="230" r="5" fill="#bd987c"/>`}</svg>`;
 }
 const size3 = (id) =>
   playhousePieces[id]?.[2] ||
@@ -708,7 +707,7 @@ house = function () {
       .map(([k, n]) => `<button class="${st.room === k ? 'on' : ''}" data-act="v3room:${k}">${n}</button>`)
       .join(
         '',
-      )}</div><div class="rv3-tabs"><button class="${roomMode3 === 'decorate' ? 'on' : ''}" data-act="v3mode:decorate">🪑 Decorate</button><button class="${roomMode3 === 'play' ? 'on' : ''}" data-act="v3mode:play">💗 Play with friends</button></div><div class="rv3-tip" id="roomtip3"><b>👆</b><span>${roomMode3 === 'decorate' ? 'Tap furniture in the shop to add it. <strong>Drag it anywhere in your room.</strong>' : 'Choose a friend below, then tap a bed, toy or snack to play!'}</span></div><div class="rv3-room" id="room3" aria-label="Interactive dollhouse room">${roomBackdrop3(st.room, r.theme)}${renderObjects3()}</div><div class="rv3-room-action">${btn('🎨 Change walls', 'v3wall', 'secondary')}${btn('📦 Put away selected', 'v3putaway', 'secondary', roomSel3 ? '' : 'disabled')}${state.stars.includes('house') ? '' : btn('⭐ Find star', 'star:house', 'gold')}</div><div class="rv3-subhead"><h3>Friends & family</h3><span class="small">Tap to bring them in →</span></div><div class="rv3-tray">${people3.map((n) => `<button class="${r.people[n] ? 'on' : ''}" data-act="v3cast:${n}"><img src="${ART[n] || ART.Rori}" alt="">${n}<small>${r.people[n] ? 'In room' : 'Invite'}</small></button>`).join('')}</div><div class="rv3-subhead"><h3>Furniture shop</h3><span class="small">Tap to add · drag to move</span></div><div class="rv3-tabs">${[
+      )}</div><div class="rv3-tabs"><button class="${roomMode3 === 'decorate' ? 'on' : ''}" data-act="v3mode:decorate">🪑 Decorate</button><button class="${roomMode3 === 'play' ? 'on' : ''}" data-act="v3mode:play">💗 Play with friends</button></div><div class="rv3-tip" id="roomtip3"><b>👆</b><span>${roomMode3 === 'decorate' ? 'Tap furniture in the shop to add it. <strong>Drag it anywhere in your room.</strong>' : 'Choose a friend below, then tap a bed, toy or snack to play!'}</span></div><div class="rv3-room" id="room3" aria-label="Interactive dollhouse room">${roomBackdrop3(st.room, r.theme, r.finishes)}${renderObjects3()}</div><div class="rv3-room-action">${btn('🎨 Change walls', 'v3wall', 'secondary')}${btn('📦 Put away selected', 'v3putaway', 'secondary', roomSel3 ? '' : 'disabled')}${state.stars.includes('house') ? '' : btn('⭐ Find star', 'star:house', 'gold')}</div><div class="rv3-subhead"><h3>Friends & family</h3><span class="small">Tap to bring them in →</span></div><div class="rv3-tray">${people3.map((n) => `<button class="${r.people[n] ? 'on' : ''}" data-act="v3cast:${n}"><img src="${ART[n] || ART.Rori}" alt="">${n}<small>${r.people[n] ? 'In room' : 'Invite'}</small></button>`).join('')}</div><div class="rv3-subhead"><h3>Furniture shop</h3><span class="small">Tap to add · drag to move</span></div><div class="rv3-tabs">${[
       ['all', 'All'],
       ['furniture', 'Furniture'],
       ['kitchen', 'Kitchen'],
@@ -1064,45 +1063,45 @@ const teach3 = {
     steps: [
       ['⬇️', 'Watch the stars move down toward Rori.'],
       ['👆', 'Tap Left, Middle or Right to move into that lane.'],
-      ['🌈', 'Catch stars until you reach the rainbow.'],
+      ['🌈', 'Build streaks for bonus stars. In Storm run, collect shields and avoid lightning.'],
     ],
-    brief: 'Tap one of the three lanes to catch the falling stars. There is no penalty for a miss.',
+    brief: 'Steer across three lanes. Watch the next gate before switching.',
   },
   trail: {
     demo: '👧　·　💎　🚪',
     steps: [
-      ['💎', 'Tap a treasure or a path square to walk there.'],
+      ['💎', 'Explore one square at a time to reveal nearby passages.'],
       ['🗝️', 'Collect all three treasures.'],
-      ['🌈', 'Tap the rainbow door to finish.'],
+      ['🌈', 'Reach the exit after recovering all the caches.'],
     ],
-    brief: 'Tap a path square or treasure and Rori will walk there. Find all three, then go to the door.',
+    brief: 'Explore one step at a time. Recover the three caches to unlock the exit.',
   },
   memory: {
     demo: '🌈　❔　🌈',
     steps: [
       ['👆', 'Tap one card to turn it over.'],
       ['👆', 'Tap another card. Find two pictures that match.'],
-      ['🏆', 'Remember the pictures and find all six pairs.'],
+      ['🏆', 'Remember the pictures and try to clear the 8- or 10-pair board within par.'],
     ],
-    brief: 'Turn over two cards at a time. Match all six pairs.',
+    brief: 'Turn over two cards at a time. Match the board within par.',
   },
   bubble: {
     demo: '🫧　🫧　🫧',
     steps: [
       ['👀', 'Look for the bubbles in the play area.'],
-      ['👆', 'Tap a bubble to pop it. More appear!'],
-      ['⭐', 'Pop as many as you want in 20 seconds.'],
+      ['👆', 'Pop the symbols in order. Gold stars can stand in for any symbol.'],
+      ['⭐', 'Keep the combo going for 24 seconds. Avoid the trap.'],
     ],
-    brief: 'Tap the floating bubbles! The clock starts only when you press Play.',
+    brief: 'Pop the next symbol in the queue.',
   },
   rhythm: {
-    demo: '🟣　🟩　⭐',
+    demo: 'D　 F　 J　 K',
     steps: [
-      ['👀', 'Watch the dot move along the bar.'],
-      ['👆', 'Tap the big button when the dot is inside the green area.'],
-      ['🎵', 'Try eight times and collect your stars.'],
+      ['👀', 'Watch for stars falling down the four lanes.'],
+      ['👆', 'Tap that lane as its star reaches the line. Use D, F, J, K on a keyboard.'],
+      ['🎵', 'Build a combo with consecutive hits. Try Syncopation for faster offbeat notes.'],
     ],
-    brief: 'Tap the button when the moving dot reaches the green area.',
+    brief: 'Hit each falling star at the line.',
   },
 };
 function lesson3(id) {
@@ -1128,64 +1127,18 @@ arcade = function () {
     );
   return out;
 };
-gemStart = function () {
-  oldGemStart3();
-  if (game?.type === 'gem2') {
+gemStart = function (limited = false) {
+  oldGemStart3(limited);
+  if (!limited && game?.type === 'gem2') {
     game.hint = gemHint(game.board) || [];
     game.message = 'First move: tap the two glowing gems, one after the other.';
     gemDraw();
   }
 };
-function route3(g, target) {
-  let seen = new Set([g.pos]),
-    q = [[g.pos]];
-  while (q.length) {
-    let p = q.shift(),
-      at = p.at(-1);
-    if (at === target) return p.slice(1);
-    for (let k of [at - 7, at + 7, at - 1, at + 1])
-      if (near(at, k, 7) && g.cells[k] && !seen.has(k)) {
-        seen.add(k);
-        q.push([...p, k]);
-      }
-  }
-  return [];
-}
-let walk3 = 0;
-mazeMove = function (i) {
-  let g = game;
-  if (g?.type !== 'maze2' || !Number.isInteger(i) || !g.cells[i] || i === g.pos) return;
-  let seq = route3(g, i);
-  if (!seq.length) return;
-  let token = ++walk3;
-  function step() {
-    if (game !== g || walk3 !== token || !seq.length) return;
-    oldMazeMove3(seq.shift());
-    if (seq.length && game === g) later(step, 125);
-  }
-  step();
-};
-mazeDraw = function () {
-  oldMazeDraw3();
-  let g = game,
-    z = zone();
-  if (g?.type !== 'maze2' || !z) return;
-  let text =
-    g.got.length === 3
-      ? 'All treasures found! Tap the rainbow door.'
-      : 'Tap a treasure, or any path square, and your friend will walk there.';
-  let msg = z.querySelector('.play-info');
-  if (msg) msg.textContent = text;
-  z.insertAdjacentHTML(
-    'beforeend',
-    `<div class="big-controls">${btn('💡 Show next step', 'v3mazehint', 'secondary')}</div>`,
-  );
-};
 navigationHooks.unshift((p) => {
   if (page !== p) {
     drag3 = null;
     paint3 = null;
-    walk3++;
     if (p === 'bakery') bakeryMode3 = 'design';
     if (p === 'house') roomSel3 = '';
   }
@@ -1204,13 +1157,6 @@ handle = function (a, el) {
   }
   if (cmd === 'v3start' && teach3[x]) {
     oldHandle3('v2arc:' + x, el);
-    return;
-  }
-  if (cmd === 'v3mazehint' && game?.type === 'maze2') {
-    let g = game,
-      t = g.treasures.find((p) => !g.got.includes(p)) ?? 40,
-      steps = route3(g, t);
-    if (steps.length) mazeMove(steps[0]);
     return;
   }
   if (cmd === 'v3room') {

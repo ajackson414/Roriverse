@@ -1,6 +1,6 @@
 # RoriVerse
 
-A touch-friendly game made for Rori by Mom, Ashley. Play arcade games and care for Lily and Thor, make things in the creative studios, or explore the 26 investigations on Expedition Island. Rori and Aisy keep separate wardrobes and saved outfits.
+A touch-friendly game made for Rori by Mom, Ashley. Play for records in the Challenge Circuit, care for Lily and Thor at the Dog Salon, design rooms and draw in the creative studios, or explore the 26 investigations on Expedition Island. Rori and Aisy keep separate wardrobes and saved outfits.
 
 Progress lives in the browser. Use **Settings → Export backup** before moving to another device. A backup includes local messages and the parent PIN, so keep it private.
 
@@ -15,6 +15,7 @@ Open `http://localhost:3000/`. The static site needs no backend or JavaScript pa
 
 - `src/core.js` owns the shell, navigation, and shared UI. `src/save.js` owns the save format and migration. Features register navigation or render hooks when they need setup and cleanup.
 - `src/home.js` defines the world directory and settings. The feature files own Fashion Studio, Starlight Arcade, the bakery, playhouse, gymnastics and pets, and Expedition Island.
+- `src/challenge-board.js` ties playable objectives into shared records and rotating contracts. The individual activities keep their own rules and submit completed scores.
 - `src/expedition-cases.js` contains the investigation content. The regression suite runs every case through the game.
 - `assets/art/` and `aisy.webp` hold the original artwork. The build uses the files as-is.
 - `src/service-worker.js` caches the playable site. The build derives the cache version from the shipped files. An installed update activates after existing game tabs are closed.
@@ -28,7 +29,7 @@ node scripts/build.mjs --check
 python tests/regression.py
 ```
 
-Set `CHROMIUM_PATH` to use a specific Chromium executable. Run a single scenario with a name such as `python tests/regression.py Game.test_all_expeditions`. GitHub Actions runs the build check and browser suite on pushes and pull requests.
+Set `CHROMIUM_PATH` to use a specific Chromium executable. Run a focused check during development with `python tests/regression.py -k arcade` or `python tests/regression.py -k playhouse`. Run the complete suite before shipping changes that touch shared controls or saves. GitHub Actions runs the build check and browser suite on pushes and pull requests.
 
 The suite covers navigation at three widths, mouse and touch controls, all destinations and arcade games, both wardrobes, all island investigations and recipes, existing saves, the parent portal, backup restore, and offline reload. To run in WebKit, install it with `python -m playwright install webkit` and set `RORIVERSE_TEST_ENGINE=webkit`. Safari’s Add to Home Screen flow requires a physical iPhone.
 

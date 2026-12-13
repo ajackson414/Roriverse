@@ -730,7 +730,7 @@
   }
   fashion = function () {
     let a = look();
-    return `<section class="f7studio"><div class="f7header">${btn('‹ World', 'go:world', 'secondary')}<div><h1>👗 Rori’s Fashion Studio</h1><p class="small">Dress up, mix and match, and walk the runway.</p></div></div>${characterSwitcher(fashionCast(), 'Dress up', 'f7cast')}<div class="f7main"><div class="f7preview"><div class="f7stage ${show ? 'f7show' : ''}" id="f7stage">${roomArt()}${model(a)}<div class="f7spot"></div></div><button class="f7browse" data-act="f7browse">Wardrobe ↓</button><div class="f7viewbuttons" aria-label="Avatar view">${[
+    return `<section class="f7studio"><div class="f7header">${btn('‹ World', 'go:world', 'secondary')}<div><h1>👗 Rori’s Fashion Studio</h1><p class="small">Build a look, save it, or submit it to the runway brief.</p></div></div>${characterSwitcher(fashionCast(), 'Dress up', 'f7cast')}<div class="f7main"><div class="f7preview"><div class="f7stage ${show ? 'f7show' : ''}" id="f7stage">${roomArt()}${model(a)}<div class="f7spot"></div></div><button class="f7browse" data-act="f7browse">Wardrobe ↓</button><div class="f7viewbuttons" aria-label="Avatar view">${[
       ['full', '👗 Full body'],
       ['face', '🎀 Face & hair'],
       ['hands', '👐 Hands'],
@@ -744,7 +744,7 @@
       )
       .join(
         '',
-      )}</div><div class="f7look"><strong>${D[a.outfit][0]}</strong><span class="small">${fashionCast()}’s look · saved automatically</span></div><div class="f7controls">${btn('✨ Runway show', 'f7show', 'gold')}${btn('↻ New look', 'f7reset', 'secondary')}</div><div class="f7tip">Choose clothes to wear them. Put a crown or clip in her hair, a purse in her hand, and jewelry where it belongs. Mix pieces to make your own outfit.</div></div><div class="f7drawer"><div class="f7tabs">${tabs.map(([k, e, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="f7tab:${k}" aria-pressed="${tab === k}"><b>${e}</b>${n}</button>`).join('')}</div><div class="f7look"><strong>${tabs.find((t) => t[0] === tab)[2]}</strong><span class="small">${items(tab).filter(arcUnlocked7).length} choices</span></div><div class="f7tray">${tray(a)}</div><div class="f7look"><strong>💗 My favorite looks</strong><span class="small">Save up to 3</span></div><div class="f7save">${[1, 2, 3].map((n) => `<button data-act="f7save:${n}" class="${count(savedPrefix() + n) ? 'filled' : ''}">${count(savedPrefix() + n) ? '↻ Save over' : '＋ Save'} look ${n}</button>`).join('')}${[1, 2, 3].map((n) => `<button data-act="f7load:${n}" ${count(savedPrefix() + n) ? '' : 'disabled'}>👗 Wear look ${n}</button>`).join('')}</div><p class="small">All choices are free. Your outfit and saved looks are part of your existing RoriVerse backup.</p></div></div></section>`;
+      )}</div><div class="f7look"><strong>${D[a.outfit][0]}</strong><span class="small">${fashionCast()}’s look · saved automatically</span></div><div class="f7controls">${btn('✨ Runway show', 'f7show', 'gold')}${btn('↻ New look', 'f7reset', 'secondary')}</div><div class="f7tip">Select a category, then tap or drag pieces onto the model. Tops and bottoms can be styled separately.</div></div><div class="f7drawer"><div class="f7tabs">${tabs.map(([k, e, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="f7tab:${k}" aria-pressed="${tab === k}"><b>${e}</b>${n}</button>`).join('')}</div><div class="f7look"><strong>${tabs.find((t) => t[0] === tab)[2]}</strong><span class="small">${items(tab).filter(arcUnlocked7).length} choices</span></div><div class="f7tray">${tray(a)}</div><div class="f7look"><strong>💗 My favorite looks</strong><span class="small">Save up to 3</span></div><div class="f7save">${[1, 2, 3].map((n) => `<button data-act="f7save:${n}" class="${count(savedPrefix() + n) ? 'filled' : ''}">${count(savedPrefix() + n) ? '↻ Save over' : '＋ Save'} look ${n}</button>`).join('')}${[1, 2, 3].map((n) => `<button data-act="f7load:${n}" ${count(savedPrefix() + n) ? '' : 'disabled'}>👗 Wear look ${n}</button>`).join('')}</div><p class="small">All choices are free. Your outfit and saved looks are part of your existing RoriVerse backup.</p></div></div></section>`;
   };
   function resetLook() {
     for (let k of keys) delete state.counts[lookPrefix() + k];
@@ -873,7 +873,13 @@
       previewLook();
       sound(810);
       confetti();
-      toast('✨ Beautiful runway look!');
+      const submitted = look();
+      const accessories = ['hair', 'bag', 'neck', 'eyes', 'ring', 'wrist'];
+      circuitSubmit('fashion', [
+        submitted.outfit === 'custom',
+        submitted.outer !== 'none',
+        accessories.filter((slot) => submitted[slot] && submitted[slot] !== 'none').length >= 2,
+      ]);
       later(() => {
         if (page === 'fashion') {
           show = false;

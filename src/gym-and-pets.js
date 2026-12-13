@@ -1,7 +1,6 @@
 (function installAdventure6() {
   // RoriVerse 6.0 — original illustrated activity scenes. All rewards are optional; no fees.
-  const originalPets = pets,
-    originalIsland = island,
+  const originalIsland = island,
     originalHandle = handle;
   people.Aisy = ['Cousin', 'Let’s explore, bake and play together!'];
   if (!people3.includes('Aisy')) people3.push('Aisy');
@@ -223,15 +222,34 @@
     let coat = n === 'Lily' ? '#39353e' : '#4b423d';
     return `<div class="rv6-dog-art"><svg viewBox="0 0 190 122" aria-hidden="true"><g fill="none" stroke="${coat}" stroke-linecap="round"><path class="rv6-tail" d="M43 56Q8 51 15 20" stroke-width="12"/><path class="rv6-dog-leg one" d="M56 83L47 109H34" stroke-width="13"/><path class="rv6-dog-leg two" d="M77 84L80 111H94" stroke-width="13"/><path class="rv6-dog-leg three" d="M119 81L112 111H100" stroke-width="13"/><path class="rv6-dog-leg four" d="M137 78L145 108H159" stroke-width="13"/></g><ellipse cx="94" cy="68" rx="58" ry="28" fill="${coat}"/><ellipse cx="124" cy="65" rx="15" ry="26" fill="${n === 'Lily' ? '#fff6e9' : '#b39479'}" opacity=".65"/><path d="M134 52L142 82" stroke="${n === 'Lily' ? '#d78cae' : '#81b6de'}" stroke-width="8" stroke-linecap="round"/></svg><img src="${ART[n]}" alt="" draggable="false"><span class="rv6-carry">${toys6[toy][0]}</span></div>`;
   }
-  function fetchGame6() {
+  function fetchGame6(relay = false) {
     clearGame();
     game = { type: 'fetch6', pet, toy: 'ball', at: 0, busy: false, land: 72, landY: 72 };
+    if (relay) {
+      const toys = shuffle(Object.keys(toys6));
+      game.relay = {
+        plan: shuffle(['near', 'mid', 'far']).map((lane, i) => ({ lane, toy: toys[i] })),
+        hits: [],
+        started: false,
+      };
+    }
     rerender();
+  }
+  function relayCard(g) {
+    const relay = g.relay;
+    if (!relay) return '';
+    if (!relay.started)
+      return `<section class="circuit-relay">
+      <h2>Memorize the play</h2><ol>${relay.plan.map(({ lane, toy }) => `<li>${toys6[toy][1]} → ${lane === 'mid' ? 'Middle' : lane}</li>`).join('')}</ol>
+      ${btn('Hide play and start', 'r6relaystart', 'gold')}</section>`;
+    return `<section class="circuit-relay" role="status"><h2>${relay.hits.length === 3 ? 'Relay complete' : 'Throw ' + (relay.hits.length + 1) + ' of 3'}</h2>
+      <p>${relay.hits.filter(Boolean).length} correct${relay.hits.length ? (relay.hits.at(-1) ? ' · Last throw on target' : ' · Last throw missed') : ''}</p>
+      ${relay.hits.length === 3 ? btn('Run a new play', 'r6relay', 'gold') : ''}</section>`;
   }
   function fetchView6() {
     let g = game,
       t = toys6[g.toy];
-    return `<section class="rv6">${header6('🐾 Fetch with ' + g.pet, 'Play together in the dog park.', 'v2petback')}${petSwitcher(g.busy)}<div class="rv6-row">${Object.entries(
+    return `<section class="rv6">${header6(g.relay ? 'Fetch Relay' : '🐾 Fetch with ' + g.pet, g.relay ? 'Match each toy to its assigned target.' : 'Play together in the dog park.', 'v2petback')}${relayCard(g)}${petSwitcher(g.busy)}<div class="rv6-row">${Object.entries(
       toys6,
     )
       .map(([k, v]) => b6(`<b>${v[0]}</b>${v[1]}`, 'r6toy:' + k, g.toy === k, g.busy))
@@ -251,11 +269,12 @@
       )}</div><div class="rv6-tip" role="status">${g.busy ? `Watch ${g.pet} run after the ${t[1].toLowerCase()} and bring it back!` : g.at ? `💗 ${g.pet} brought it back! Choose another toy or throw again.` : `Tap a target on the grass, tap Throw, or flick the toy toward the park.`}</div><div class="rv6-row">${btn('Throw ' + t[0], 'r6throw:mid', 'gold full', g.busy ? 'disabled' : '')}${btn('Back to garden', 'v2petback', 'secondary')}</div><div class="rv6-row spread"><strong>🐾 Fetches: ${g.at}</strong><span>${g.at >= 6 ? '🏅 Great team! Keep playing.' : 'No timer · no misses'}</span></div>${meter(Math.min(g.at, 6), 6)}</section>`;
   }
   pets = function () {
-    return game?.type === 'fetch6' ? fetchView6() : originalPets(petSwitcher(false));
+    return game?.type === 'fetch6' ? fetchView6() : petSalonView(petSwitcher(false));
   };
   function throw6(which) {
     let g = game;
     if (page !== 'pets' || g?.type !== 'fetch6' || g.busy) return;
+    if (g.relay && (!g.relay.started || g.relay.hits.length >= 3)) return;
     let loc = { near: [55, 70], mid: [72, 72], far: [86, 69] }[which];
     if (!loc) return;
     [g.land, g.landY] = loc;
@@ -269,6 +288,11 @@
       if (game !== g || page !== 'pets') return;
       g.busy = false;
       g.at++;
+      if (g.relay) {
+        const target = g.relay.plan[g.relay.hits.length];
+        g.relay.hits.push(target.lane === which && target.toy === g.toy);
+        if (g.relay.hits.length === 3) circuitRecord('relay', g.relay.hits.filter(Boolean).length);
+      }
       state.pets[g.pet].fun = 100;
       save();
       if (g.at % 6 === 0) {
@@ -324,8 +348,13 @@
       rerender();
       return;
     }
-    if (cmd === 'v2fetch' && page === 'pets') {
-      fetchGame6();
+    if ((cmd === 'v2fetch' || cmd === 'r6relay') && page === 'pets' && !game?.busy) {
+      fetchGame6(cmd === 'r6relay');
+      return;
+    }
+    if (cmd === 'r6relaystart' && page === 'pets' && game?.relay && !game.relay.started) {
+      game.relay.started = true;
+      rerender();
       return;
     }
     if (cmd === 'r6toy') {

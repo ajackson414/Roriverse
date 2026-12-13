@@ -675,7 +675,7 @@ p {
 }
 .memory {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
   gap: 9px;
   max-width: 480px;
   margin: 16px auto;
@@ -720,54 +720,6 @@ p {
 .seq.lit {
   background: #ffdf83;
   box-shadow: 0 0 14px #ffda75;
-}
-.beat-track {
-  height: 48px;
-  border-radius: 999px;
-  background: #eadef8;
-  position: relative;
-  overflow: hidden;
-  margin: 16px 0;
-}
-.beat-zone {
-  position: absolute;
-  left: 38%;
-  width: 24%;
-  top: 0;
-  bottom: 0;
-  background: #b7ebc3;
-  border: 2px solid #52a86b;
-  border-radius: 12px;
-}
-.beat-dot {
-  position: absolute;
-  top: 7px;
-  width: 34px;
-  height: 34px;
-  background: #b04fbe;
-  border: 3px solid white;
-  border-radius: 50%;
-  transform: translateX(-50%);
-  box-shadow: 0 2px 8px #78419755;
-}
-.bubblegame {
-  height: 290px;
-  position: relative;
-  border-radius: 20px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 50% 20%, #f6d4ff, #bce5fa 70%);
-}
-.pop {
-  position: absolute;
-  width: 66px;
-  height: 66px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 20%, #fff8, #f9a7e7b0 35%, #a36de1a0);
-  border: 2px solid white;
-  box-shadow: 0 5px 8px #9868a333;
-  font-size: 1.65rem;
-  display: grid;
-  place-items: center;
 }
 .itemlist {
   display: grid;

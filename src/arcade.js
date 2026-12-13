@@ -29,10 +29,7 @@
     round = null,
     token = 0,
     raf = 0,
-    clawX = 50,
-    clawBusy = false,
-    clawTarget = 2,
-    clawMsg = 'Choose a prize and line up the claw!';
+    claw = null;
   const heading = (title, desc, back = 'go:world') =>
     `<div class="a9head">${btn('‹ Back', back, 'secondary')}<div><h1>${title}</h1><p class="small">${desc}</p></div></div>`;
   const selection = () =>
@@ -132,22 +129,19 @@
     cancelAnimationFrame(raf);
     round = null;
     mode = '';
-    clawBusy = false;
+    claw = null;
   }
   function refresh() {
     rerender();
     if (mode === 'darts') dartAim();
+    if (mode === 'claw') playClawMeter(claw);
   }
   function enter(id) {
     stop();
     clearGame();
     arcadeChoice = '';
     mode = id;
-    if (id === 'claw') {
-      clawX = 50;
-      clawTarget = 2;
-      clawMsg = 'Choose a prize and line up the claw!';
-    }
+    if (id === 'claw') claw = clawRound(prizes);
     if (id === 'pool') initPool();
     if (id === 'darts') initDart();
     refresh();
@@ -178,48 +172,26 @@
     );
   };
   function clawView() {
-    return `<section class="a9">${heading('🕹️ Crystal Claw Machine', 'Collect five special wardrobe accessories!', 'a9back')}<div class="a9box"><div class="a9cab"><div class="a9marquee">✦ CRYSTAL PRIZES ✦</div><div class="a9glass" id="a9glass"><div class="a9rail"></div><div class="a9claw" id="a9claw" style="left:${clawX}%"><svg viewBox="0 0 55 70"><path d="M27 0V33" stroke="#645978" stroke-width="4"/><rect x="17" y="22" width="20" height="16" rx="5" fill="#fff1c3" stroke="#8b76a3" stroke-width="3"/><path d="M22 38L8 52L15 64M32 38L47 52L40 64" stroke="#645978" stroke-width="5" stroke-linecap="round" fill="none"/></svg><span class="grab" id="a9grab"></span></div><div class="a9prizes">${prizes.map(([k, e, n], i) => `<button class="${unlocked(k) ? 'got' : ''}" data-act="a9aim:${i}" aria-label="Aim for ${n}"><b>${e}</b>${unlocked(k) ? 'Won!' : n}</button>`).join('')}</div></div><div class="a9chute">🎁 PRIZE CHUTE</div></div><div class="a9status"><strong id="a9clawmsg">${clawMsg}</strong></div><div class="a9ctrl">${btn('◀', 'a9shift:-5', 'secondary')}${btn('DROP CLAW', 'a9drop', 'gold')}${btn('▶', 'a9shift:5', 'secondary')}</div><p class="small">Tap a prize to move close to it. Use the arrows to align the claw, then drop. You can keep trying for free!</p>${collection()}${btn('👗 Wear your prizes', 'go:fashion', 'secondary')}</div></section>`;
+    return `<section class="a9">${heading('Crystal Claw', 'Choose a target. Line up the claw and time the grip.', 'a9back')}
+      ${clawCabinet(claw)}<details class="a9box"><summary>Wardrobe prizes</summary>${collection()}${btn('Wear prizes', 'go:fashion', 'secondary')}</details></section>`;
   }
-  function aimClaw(x) {
-    clawX = clamp9(x, 6, 94);
-    $('#a9claw')?.style.setProperty('left', clawX + '%');
+  function moveClaw(x, y) {
+    clawMove(claw, x, y);
   }
   function drop() {
-    if (clawBusy) return;
-    clawBusy = true;
-    let t = token,
-      i = clamp9(Math.round((clawX - 10) / 20), 0, 4),
-      p = prizes[i],
-      hit = Math.abs(clawX - (10 + i * 20)) <= 6,
-      claw = $('#a9claw'),
-      msg = $('#a9clawmsg');
-    msg.textContent = 'Lowering the claw…';
-    claw.classList.add('down');
-    document.querySelectorAll('.a9box [data-act^="a9"]').forEach((b) => (b.disabled = true));
-    later(() => {
-      if (t !== token || mode !== 'claw') return;
-      if (hit) {
-        $('#a9grab').textContent = p[1];
-        claw.classList.add('caught');
-      }
-      claw.classList.remove('down');
-      msg.textContent = 'Lifting the claw…';
-      later(() => {
-        if (t !== token || mode !== 'claw') return;
-        clawBusy = false;
-        if (hit && !unlocked(p[0])) {
-          state.counts['prize9_' + p[0]] = 1;
-          save();
+    const active = claw;
+    if (!active || active.busy || !active.drops) return;
+    clawDrop(
+      active,
+      () => active === claw && mode === 'claw',
+      (prize) => {
+        if (!unlocked(prize.id)) {
+          state.counts['prize9_' + prize.id] = 1;
           reward(25, 15, 'claw9');
-          confetti();
-          clawMsg = '🎉 You won ' + p[2] + '! Find it in Fashion Studio.';
-        } else
-          clawMsg = hit
-            ? 'You caught it again! Try another prize.'
-            : 'Almost! Line the claw up closer and try again.';
-        refresh();
-      }, 720);
-    }, 680);
+        }
+      },
+      refresh,
+    );
   }
   const pockets = [
     [20, 20],
@@ -258,15 +230,48 @@
       msg: 'Tap the felt to aim. Set power and shoot.',
     };
   }
+  function poolGuide(g) {
+    const cue = g.balls[0];
+    const angle = Math.atan2(g.aim.y - cue.y, g.aim.x - cue.x);
+    const reflect = (x, y, dx, dy) => {
+      const tx = Math.abs(dx) > 0.00001 ? ((dx > 0 ? 570 : 30) - x) / dx : Infinity;
+      const ty = Math.abs(dy) > 0.00001 ? ((dy > 0 ? 290 : 30) - y) / dy : Infinity;
+      const wall = Math.min(tx, ty);
+      const approach = (centerX, centerY, radius) => {
+        const vx = centerX - x,
+          vy = centerY - y;
+        const along = vx * dx + vy * dy;
+        const offset = vx * dy - vy * dx;
+        return along > 0 && Math.abs(offset) < radius
+          ? along - Math.sqrt(radius * radius - offset * offset)
+          : Infinity;
+      };
+      const hits = g.balls
+        .slice(1)
+        .filter((ball) => ball.live)
+        .map((ball) => approach(ball.x, ball.y, 20));
+      const holes = pockets.map(([px, py]) => approach(px, py, 19));
+      const travel = Math.max(0, Math.min(wall, ...hits, ...holes));
+      return { x: x + travel * dx, y: y + travel * dy, wall: travel === wall, side: tx < ty };
+    };
+    const dx = Math.cos(angle),
+      dy = Math.sin(angle);
+    const first = reflect(cue.x, cue.y, dx, dy);
+    const second = first.wall
+      ? reflect(first.x, first.y, first.side ? -dx : dx, first.side ? dy : -dy)
+      : null;
+    return `<path id="a9line" d="M${cue.x} ${cue.y}L${first.x} ${first.y}${second ? `L${second.x} ${second.y}` : ''}" stroke="#f4ffe5" stroke-dasharray="5 6" stroke-width="2" fill="none"/><circle cx="${(second || first).x}" cy="${(second || first).y}" r="10" fill="none" stroke="#f4ffe5" opacity=".8"/>`;
+  }
+
   function poolSvg() {
     let g = round,
       b = g.balls[0],
       a = Math.atan2(g.aim.y - b.y, g.aim.x - b.x);
-    return `<svg class="a9pool" id="a9pool" viewBox="0 0 600 320"><defs><radialGradient id="a9felt"><stop stop-color="#49b394"/><stop offset="1" stop-color="#267f70"/></radialGradient></defs><rect width="600" height="320" rx="18" fill="#986443"/><rect x="9" y="9" width="582" height="302" rx="12" fill="#d3a177"/><rect x="20" y="20" width="560" height="280" rx="8" fill="url(#a9felt)" stroke="#225b4a" stroke-width="6"/>${pockets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#292231" stroke="#533c38" stroke-width="3"/>`).join('')}${g.balls.map((q, i) => `<g id="a9ball${i}" transform="translate(${q.x} ${q.y})" visibility="${q.live ? 'visible' : 'hidden'}"><circle cy="3" r="10.5" fill="#203e4855"/><circle r="10" fill="${q.c}" stroke="#35414e" stroke-width=".8"/><circle cx="-3" cy="-4" r="3" fill="#fff9"/>${i ? `<circle r="4.8" fill="#fffdf0"/><text y="2.6" font-size="7" text-anchor="middle" fill="#3e3654">${q.n}</text>` : ''}</g>`).join('')}<g id="a9cue" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}" transform="translate(${b.x} ${b.y}) rotate(${(a * 180) / Math.PI})"><path d="M10 0H300" stroke="#fff" stroke-dasharray="5 6" stroke-width="2" opacity=".7"/><path d="M-21 0H-102" stroke="#f7d8a4" stroke-width="5" stroke-linecap="round"/></g></svg>`;
+    return `<svg class="a9pool" id="a9pool" viewBox="0 0 600 320"><defs><radialGradient id="a9felt"><stop stop-color="#49b394"/><stop offset="1" stop-color="#267f70"/></radialGradient></defs><rect width="600" height="320" rx="18" fill="#986443"/><rect x="9" y="9" width="582" height="302" rx="12" fill="#d3a177"/><rect x="20" y="20" width="560" height="280" rx="8" fill="url(#a9felt)" stroke="#225b4a" stroke-width="6"/>${pockets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#292231" stroke="#533c38" stroke-width="3"/>`).join('')}${g.balls.map((q, i) => `<g id="a9ball${i}" transform="translate(${q.x} ${q.y})" visibility="${q.live ? 'visible' : 'hidden'}"><circle cy="3" r="10.5" fill="#203e4855"/><circle r="10" fill="${q.c}" stroke="#35414e" stroke-width=".8"/><circle cx="-3" cy="-4" r="3" fill="#fff9"/>${i ? `<circle r="4.8" fill="#fffdf0"/><text y="2.6" font-size="7" text-anchor="middle" fill="#3e3654">${q.n}</text>` : ''}</g>`).join('')}<g id="a9guide" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}">${poolGuide(g)}</g><g id="a9cue" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}" transform="translate(${b.x} ${b.y}) rotate(${(a * 180) / Math.PI})"><path d="M-21 0H-102" stroke="#f7d8a4" stroke-width="5" stroke-linecap="round"/></g></svg>`;
   }
   function poolView() {
     let g = round;
-    return `<section class="a9">${heading('🎱 Starlight Pool', 'Pocket the most colored balls in a friendly match.', 'a9back')}<div class="a9box">${scores(g)}${poolSvg()}<div class="a9status"><strong>${g.msg}</strong></div>${g.end ? btn('New match', 'a9play:pool', 'gold') : `<label>Shot power <strong id="a9powerlabel">${g.power}%</strong><input type="range" id="a9power" min="20" max="100" value="${g.power}" ${g.moving || g.turn ? 'disabled' : ''}></label>${btn('🎱 Shoot', 'a9shoot', 'gold full', g.moving || g.turn ? 'disabled' : '')}`}<p class="small">Alternate shots with ${opponent()}. Tap the felt to aim, adjust power, and pocket balls. A cue-ball scratch resets the white ball. Friendly points mode, not official 8-ball rules.</p></div></section>`;
+    return `<section class="a9">${heading('🎱 Starlight Pool', 'Read the guide, set power, and keep shooting while you pocket balls.', 'a9back')}<div class="a9box">${scores(g)}${poolSvg()}<div class="a9status"><strong>${g.msg}</strong></div>${g.end ? btn('New match', 'a9play:pool', 'gold') : `<label>Shot power <strong id="a9powerlabel">${g.power}%</strong><input type="range" id="a9power" min="20" max="100" value="${g.power}" ${g.moving || g.turn ? 'disabled' : ''}></label>${btn('🎱 Shoot', 'a9shoot', 'gold full', g.moving || g.turn ? 'disabled' : '')}`}<p class="small">One point per colored ball. Pocket one to keep your turn. A scratch resets the cue ball and passes the turn.</p></div></section>`;
   }
   function poolTick(g) {
     g.balls.forEach((b, i) => {
@@ -282,6 +287,7 @@
     if (!g || g.kind !== 'pool' || g.moving || g.end) return;
     let t = token,
       cue = g.balls[0];
+    const before = g.score[g.turn];
     g.moving = true;
     g.shots++;
     g.msg = g.turn ? opponent() + ' is shooting…' : 'Watch the balls roll!';
@@ -352,7 +358,8 @@
         b.vx = b.vy = 0;
       });
       g.moving = false;
-      if (!cue.live) {
+      const scratched = !cue.live;
+      if (scratched) {
         cue.live = true;
         cue.x = 145;
         cue.y = 160;
@@ -376,8 +383,15 @@
         refresh();
         return;
       }
-      g.turn = 1 - g.turn;
-      g.msg = g.turn ? opponent() + ' is lining up a shot.' : 'Your turn! Aim and shoot.';
+      const continues = !scratched && g.score[g.turn] > before;
+      if (!continues) g.turn = 1 - g.turn;
+      g.msg = scratched
+        ? 'Scratch. Cue ball reset and turn passed.'
+        : g.turn
+          ? opponent() + (continues ? ' pocketed a ball and shoots again.' : ' is lining up a shot.')
+          : continues
+            ? 'Ball down. Shoot again.'
+            : 'Your turn. Aim and shoot.';
       refresh();
       if (g.turn)
         later(() => {
@@ -400,6 +414,17 @@
     };
     raf = requestAnimationFrame(tick);
   }
+  const dartNumbers = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  const dartStep = Math.PI / 10;
+  const dartAngle = (index) => index * dartStep - Math.PI / 2;
+  function dartPosition(radius, angle) {
+    return [200 + radius * Math.cos(angle), 200 + radius * Math.sin(angle)];
+  }
+  function dartWedge(index, width = 168) {
+    const a = dartAngle(index) - dartStep / 2;
+    const b = a + dartStep;
+    return `M200 200L${dartPosition(width, a).join(' ')}A${width} ${width} 0 0 1 ${dartPosition(width, b).join(' ')}Z`;
+  }
   function initDart() {
     round = {
       kind: 'darts',
@@ -412,21 +437,22 @@
       cx: 200,
       cy: 200,
       end: false,
-      msg: 'Tap the board to aim. Throw as the crosshair passes the bullseye.',
+      targets: shuffle([20, 18, 13, 16, 14, 8]),
+      phase: performance.now(),
+      msg: 'Tap a sector to aim, then time your throw.',
     };
   }
   function dartView() {
     let g = round;
-    return `<section class="a9">${heading('🎯 Darts Challenge', 'Six darts each. Aim and time your throw.', 'a9back')}<div class="a9box">${scores(g)}<svg id="a9dart" class="a9dart" viewBox="0 0 400 400"><circle cx="200" cy="200" r="194" fill="#382a4b" stroke="#cba46a" stroke-width="5"/>${Array.from(
-      { length: 20 },
-      (_, i) => {
-        let a = (i * Math.PI) / 10,
-          b = a + Math.PI / 10;
-        return `<path d="M200 200L${200 + 168 * Math.cos(a)} ${200 + 168 * Math.sin(a)}A168 168 0 0 1 ${200 + 168 * Math.cos(b)} ${200 + 168 * Math.sin(b)}Z" fill="${i % 2 ? '#eadbb2' : '#65526b'}" stroke="#463b55" stroke-width=".7"/>`;
-      },
-    ).join(
-      '',
-    )}<circle cx="200" cy="200" r="146" fill="none" stroke="#79be92" stroke-width="14"/><circle cx="200" cy="200" r="89" fill="none" stroke="#d57793" stroke-width="12"/><circle cx="200" cy="200" r="27" fill="#68c09a" stroke="#f9eac2" stroke-width="2"/><circle cx="200" cy="200" r="12" fill="#ed5578" stroke="#ffedb0" stroke-width="2"/>${g.hits.map((h) => `<g transform="translate(${h.x} ${h.y})"><path d="M0 0L-15 -15" stroke="${h.p ? '#ffda77' : '#8be5ff'}" stroke-width="5" stroke-linecap="round"/><circle r="4" fill="${h.p ? '#fff1bd' : '#b7eeff'}"/></g>`).join('')}<g id="a9cross" visibility="${g.turn || g.end ? 'hidden' : 'visible'}" transform="translate(${g.cx} ${g.cy})" stroke="#fff" stroke-width="3" fill="none"><circle r="13"/><path d="M-20 0H20M0-20V20"/></g></svg><div class="a9status"><strong>${g.msg}</strong><span class="pill">${Math.ceil(g.n / 2)}/6 rounds</span></div>${g.end ? btn('New match', 'a9play:darts', 'gold') : btn('🎯 THROW', 'a9throw', 'gold full', g.turn ? 'disabled' : '')}<p class="small">Bullseye 50 · inner bull 25 · inner zone 20 · middle 10 · outer 5. Blue is Rori, gold is ${opponent()}.</p></div></section>`;
+    const target = g.targets[Math.floor(g.n / 2)];
+    return `<section class="a9">${heading('Darts Challenge', 'Six rounds. Aim for the featured sector or risk a multiplier.', 'a9back')}<div class="a9box">${scores(g)}${g.end ? '' : `<p class="a9status"><strong>Featured sector ${target}</strong><span>+15 points on a hit</span></p>`}<svg id="a9dart" class="a9dart" viewBox="0 0 400 400" aria-label="Numbered dartboard with a highlighted bonus sector"><circle cx="200" cy="200" r="194" fill="#352d42" stroke="#cba46a" stroke-width="5"/>${dartNumbers
+      .map((number, index) => {
+        const [tx, ty] = dartPosition(181, dartAngle(index));
+        return `<path d="${dartWedge(index)}" fill="${number === target ? '#c39955' : index % 2 ? '#efe5c9' : '#564e5f'}" stroke="#372f42" stroke-width="1"/><text x="${tx}" y="${ty}" fill="${number === target ? '#ffdd8d' : '#fff5e4'}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="15">${number}</text>`;
+      })
+      .join(
+        '',
+      )}<circle cx="200" cy="200" r="159" fill="none" stroke="#79be92" stroke-opacity=".83" stroke-width="14"/><circle cx="200" cy="200" r="98" fill="none" stroke="#d57793" stroke-opacity=".85" stroke-width="12"/><circle cx="200" cy="200" r="27" fill="#68c09a" stroke="#f9eac2" stroke-width="2"/><circle cx="200" cy="200" r="12" fill="#ed5578" stroke="#ffedb0" stroke-width="2"/>${g.hits.map((h) => `<g transform="translate(${h.x} ${h.y})"><path d="M0 0L-15 -15" stroke="${h.p ? '#ffda77' : '#8be5ff'}" stroke-width="5" stroke-linecap="round"/><circle r="4" fill="${h.p ? '#fff1bd' : '#b7eeff'}"/></g>`).join('')}<g id="a9cross" visibility="${g.turn || g.end ? 'hidden' : 'visible'}" transform="translate(${g.cx} ${g.cy})" stroke="#fff" stroke-width="3" fill="none"><circle r="13"/><path d="M-20 0H20M0-20V20"/></g></svg><div class="a9status"><strong>${g.msg}</strong><span class="pill">${Math.ceil(g.n / 2)}/6 rounds</span></div>${g.end ? btn('New match', 'a9play:darts', 'gold') : btn('🎯 THROW', 'a9throw', 'gold full', g.turn ? 'disabled' : '')}<p class="small">Outer ring doubles · inner ring triples · bull 25 or 50. The highlighted sector adds 15 points.</p></div></section>`;
   }
   function dartAim() {
     cancelAnimationFrame(raf);
@@ -435,23 +461,31 @@
     if (!g || g.kind !== 'darts' || g.turn || g.end) return;
     const tick = (now) => {
       if (t !== token || round !== g || g.turn || g.end || mode !== 'darts') return;
-      g.cx = clamp9(g.x + Math.sin(now / 480) * 45, 10, 390);
-      g.cy = clamp9(g.y + Math.sin(now / 610) * 38, 10, 390);
+      g.cx = clamp9(g.x + Math.sin((now - g.phase) / 230) * 27, 10, 390);
+      g.cy = clamp9(g.y + Math.sin((now - g.phase) / 294) * 22, 10, 390);
       $('#a9cross')?.setAttribute('transform', `translate(${g.cx} ${g.cy})`);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
   }
-  const dartScore = (x, y) => {
-    let r = Math.hypot(x - 200, y - 200);
-    return r <= 12 ? 50 : r <= 27 ? 25 : r <= 95 ? 20 : r <= 153 ? 10 : r <= 168 ? 5 : 0;
-  };
+  function dartScore(x, y, target) {
+    const radius = Math.hypot(x - 200, y - 200);
+    if (radius <= 12) return 50;
+    if (radius <= 27) return 25;
+    if (radius > 166) return 0;
+    const angle = Math.atan2(y - 200, x - 200) + Math.PI / 2;
+    const index = (Math.round(angle / dartStep) + 20) % 20;
+    const number = dartNumbers[index];
+    const multiplier = radius >= 152 ? 2 : radius >= 92 && radius <= 104 ? 3 : 1;
+    return number * multiplier + (number === target ? 15 : 0);
+  }
   function throwDart() {
     let g = round;
     if (!g || g.kind !== 'darts' || g.turn || g.end) return;
     cancelAnimationFrame(raf);
     let t = token,
-      s = dartScore(g.cx, g.cy);
+      target = g.targets[Math.floor(g.n / 2)],
+      s = dartScore(g.cx, g.cy, target);
     g.hits.push({ x: g.cx, y: g.cy, p: 0 });
     g.score[0] += s;
     g.n++;
@@ -461,11 +495,9 @@
     refresh();
     later(() => {
       if (t !== token || round !== g) return;
-      let a = Math.random() * Math.PI * 2,
-        r = 12 + Math.random() * 130,
-        x = 200 + Math.cos(a) * r,
-        y = 200 + Math.sin(a) * r,
-        s = dartScore(x, y);
+      const angle = dartAngle(dartNumbers.indexOf(target)) + (Math.random() - 0.5) * 0.56;
+      const [x, y] = dartPosition(72 + Math.random() * 79, angle);
+      const s = dartScore(x, y, target);
       g.hits.push({ x, y, p: 1 });
       g.score[1] += s;
       g.n++;
@@ -479,6 +511,7 @@
             : g.score[0] > g.score[1]
               ? '🎉 Rori wins!'
               : opponent() + ' wins!';
+        state.counts.dartsScore = Math.max(count('dartsScore'), g.score[0]);
         reward(35, 25, 'darts9');
         if (g.score[0] >= g.score[1]) confetti();
       }
@@ -501,12 +534,20 @@
       }
       return;
     }
+    if (mode === 'claw' && !e.target.closest('button')) {
+      const field = $('#claw-field');
+      if (field?.contains(e.target)) {
+        const rect = field.getBoundingClientRect();
+        moveClaw(((e.clientX - rect.left) / rect.width) * 100, ((e.clientY - rect.top) / rect.height) * 100);
+      }
+    }
     if (mode === 'pool' && round && !round.moving && !round.turn && !round.end) {
       let s = $('#a9pool');
       if (s?.contains(e.target)) {
         let p = svgPoint(e, s),
           b = round.balls[0];
         round.aim = { x: p.x, y: p.y };
+        $('#a9guide').innerHTML = poolGuide(round);
         $('#a9cue')?.setAttribute(
           'transform',
           `translate(${b.x} ${b.y}) rotate(${(Math.atan2(p.y - b.y, p.x - b.x) * 180) / Math.PI})`,
@@ -529,6 +570,13 @@
     }
   });
   document.addEventListener('keydown', (e) => {
+    if (page === 'arcade' && mode === 'claw' && claw && modal.hidden) {
+      const shift = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key];
+      if (shift) {
+        e.preventDefault();
+        moveClaw(claw.x + shift[0], claw.y + shift[1]);
+      }
+    }
     if (
       page === 'arcade' &&
       !mode &&
@@ -571,13 +619,9 @@
       }
       return;
     }
-    if (c === 'a9aim' && mode === 'claw' && !clawBusy) {
-      clawTarget = Number(x);
-      aimClaw(10 + 20 * clawTarget + (Math.random() < 0.5 ? -5 : 5));
-      return;
-    }
-    if (c === 'a9shift' && mode === 'claw' && !clawBusy) {
-      aimClaw(clawX + Number(x));
+    if (c === 'a9shift' && mode === 'claw' && claw) {
+      const [dx, dy] = x.split(',').map(Number);
+      moveClaw(claw.x + dx, claw.y + dy);
       return;
     }
     if (c === 'a9drop' && mode === 'claw') {

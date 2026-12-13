@@ -197,6 +197,125 @@ function cleanPlayhouseDolls(raw) {
   );
 }
 
+const playhouseFloors = {
+  auto: ['Original floor'],
+  oak: [
+    'Honey oak',
+    144,
+    44,
+    '<rect width="144" height="44" fill="#c8925e"/><path d="M0 0H144M0 22H144M45 0v22m50 0v22M18 22v22m56-22v22m49-22v22" stroke="#8c582f" stroke-width="2"/><path d="M4 9q30-6 62 0t75 0M3 32q35 5 70 0t65 0" fill="none" stroke="#f0c28d" opacity=".7"/>',
+  ],
+  walnut: [
+    'Dark walnut',
+    140,
+    40,
+    '<rect width="140" height="40" fill="#724a3a"/><path d="M0 0H140M0 20H140M48 0v20m61-20v20M19 20v20m63-20v20" stroke="#482c25" stroke-width="2"/><path d="M4 9q25 5 55 0t77 0M2 30q30-8 70 0t63-2" fill="none" stroke="#b37b5f" opacity=".7"/>',
+  ],
+  tile: [
+    'Checker tile',
+    94,
+    68,
+    '<rect width="94" height="68" fill="#e2e6ef"/><path d="M0 0h47v34H0zM47 34h47v34H47z" fill="#68819a"/><path d="M0 0H94M0 34H94M0 0v68m47-68v68" stroke="#f7f6f4" stroke-width="2"/>',
+  ],
+  carpet: [
+    'Sage carpet',
+    19,
+    13,
+    '<rect width="19" height="13" fill="#829d86"/><path d="M1 3l4 2m4 3 6 2m0-8 4 2M0 11l4-1" stroke="#c2d4b8" opacity=".56"/><path d="m5 8 3-2m7 7 4-2" stroke="#4a6958" opacity=".55"/>',
+  ],
+  stone: [
+    'Stone flags',
+    124,
+    52,
+    '<rect width="124" height="52" fill="#b6b6ad"/><path d="M0 0H124M0 28H124M45 0v28m57-28v28M23 28v24m54-24v24" stroke="#747974" stroke-width="3"/><path d="m10 14 13 1 7-3m33 29 16 1 12-3" fill="none" stroke="#e2e0d8"/>',
+  ],
+  terrazzo: [
+    'Terrazzo',
+    86,
+    55,
+    '<rect width="86" height="55" fill="#e6dace"/><path d="m11 8 8-1 5 6-8 5zM72 27l9-6 3 11-9 2z" fill="#4e8282"/><path d="m43 4 13 4-4 7-7 1zM27 35l7 7-2 8-11-2z" fill="#bf7d6d"/><path d="m58 31 10 7-3 6-10-3zM3 33l8 4-4 7-5-3z" fill="#a592b6"/>',
+  ],
+};
+const playhousePaints = {
+  auto: ['Original paint', '#eed8ec'],
+  linen: ['Warm linen', '#f4eadc'],
+  sage: ['Sage', '#a9c4ae'],
+  sea: ['Ocean blue', '#87aecd'],
+  plum: ['Dusty plum', '#be9db7'],
+  clay: ['Terracotta', '#d8a18d'],
+  ink: ['Ink blue', '#526986'],
+  lemon: ['Soft lemon', '#e8d988'],
+  blush: ['Blush', '#e8bcc1'],
+};
+const playhouseWallpapers = {
+  auto: ['Room original'],
+  plain: ['No wallpaper'],
+  stripe: [
+    'Pinstripes',
+    31,
+    40,
+    '<path d="M4 0v40m8-40v40" stroke="#fff" stroke-opacity=".48" stroke-width="3"/><path d="M16 0v40" stroke="#23364c" opacity=".15"/>',
+  ],
+  fern: [
+    'Botanical',
+    60,
+    70,
+    '<path d="M28 62q-7-20 5-49" fill="none" stroke="#3a6855" stroke-width="2"/><path d="M30 24q-18 1-18-14 15 0 18 14m-2 14q18-14 22-5-10 12-22 5m-1 13q-18-1-18-14 16 2 18 14" fill="#3a6855" opacity=".55"/>',
+  ],
+  deco: [
+    'Art Deco',
+    52,
+    52,
+    '<path d="M0 52Q26 1 52 52M0 26Q26-25 52 26M7 52Q26 14 45 52M7 26Q26-12 45 26" stroke="#a17643" stroke-width="2" stroke-opacity=".62" fill="none"/>',
+  ],
+  grid: [
+    'Windowpane',
+    54,
+    54,
+    '<path d="M0 0H54M0 0v54" stroke="#fff" stroke-width="8" opacity=".34"/><path d="M0 27H54M27 0v54" stroke="#283a53" opacity=".28"/>',
+  ],
+  stars: [
+    'Night sky',
+    58,
+    56,
+    '<path d="M17 4l2 10 10 2-10 2-2 10-2-10-10-2 10-2zm25 25 1 6 6 1-6 1-1 6-1-6-6-1 6-1z" fill="#fff6c2" opacity=".85"/><circle cx="44" cy="13" r="1.5" fill="#fff"/>',
+  ],
+};
+const playhousePictures = {
+  none: ['No picture'],
+  coast: [
+    'Coastline',
+    '<rect width="100" height="70" fill="#a6d4e3"/><circle cx="73" cy="16" r="10" fill="#f5d58d"/><path d="M0 34Q19 29 39 35T100 35V70H0z" fill="#5ca7af"/><path d="M0 70q26-32 68-7l32 7z" fill="#e6c69b"/><path d="M35 43h20m18 8h18" stroke="#d9f5ee" stroke-width="2"/>',
+  ],
+  summit: [
+    'Mountain print',
+    '<rect width="100" height="70" fill="#cadcf0"/><path d="M0 70L28 27l17 20L68 12l32 58z" fill="#6d82a2"/><path d="M54 34l14-22 16 25-17-7z" fill="#f5f2eb"/><path d="M0 70q43-23 75-8l25 8z" fill="#445c74"/>',
+  ],
+  orbit: [
+    'Planet poster',
+    '<rect width="100" height="70" fill="#253056"/><path d="M21 12v8m-4-4h8m54 38v8m-4-4h8" stroke="#f2dcaf"/><circle cx="51" cy="35" r="22" fill="#b8a1dd"/><ellipse cx="51" cy="35" rx="36" ry="7" transform="rotate(-16 51 35)" fill="none" stroke="#f6d5a2" stroke-width="3"/>',
+  ],
+  leaves: [
+    'Pressed leaves',
+    '<rect width="100" height="70" fill="#ebdec5"/><path d="M49 64q-3-20 9-53" fill="none" stroke="#365c4e" stroke-width="3"/><path d="M55 28q-22-19-27-6 7 13 27 6m-5 15q25-14 27-2-7 13-27 2m-1 11q-22-13-28-5 9 12 28 5" fill="#608671"/>',
+  ],
+  shapes: [
+    'Modern shapes',
+    '<rect width="100" height="70" fill="#e9cfac"/><circle cx="32" cy="33" r="22" fill="#b87973"/><path d="M48 58V27q22-24 44 0v31z" fill="#465f77"/><path d="M42 58H15L28 37z" fill="#f3e4cc"/>',
+  ],
+  city: [
+    'City at dusk',
+    '<rect width="100" height="70" fill="#b09cb8"/><circle cx="70" cy="25" r="16" fill="#ecc5a1"/><path d="M0 70V43h18v-9h19v17h15V29h16v13h18v-9h14v37z" fill="#434965"/><path d="M26 40v3m29-8v4m27 10v4m9-13v4m-68 8v4" stroke="#edd2a9" stroke-width="3"/>',
+  ],
+};
+const playhouseFinishOptions = {
+  floor: ['Flooring', playhouseFloors, 'auto'],
+  paint: ['Paint', playhousePaints, 'auto'],
+  paper: ['Wallpaper', playhouseWallpapers, 'auto'],
+  left: ['Left picture', playhousePictures, 'none'],
+  right: ['Right picture', playhousePictures, 'none'],
+};
+
 // src/save.js
 const KEY = 'roriverse-v1';
 const fresh = () => ({
@@ -210,7 +329,10 @@ const fresh = () => ({
   accessory: 'none',
   shoes: 'sneakers',
   room: ['bed', 'plant'],
-  pets: { Lily: { food: 65, fun: 60, clean: 70 }, Thor: { food: 65, fun: 60, clean: 70 } },
+  pets: {
+    Lily: { food: 65, water: 65, fun: 60, clean: 70 },
+    Thor: { food: 65, water: 65, fun: 60, clean: 70 },
+  },
   island: Array(9).fill(''),
   awards: [],
   counts: {},
@@ -258,7 +380,7 @@ function normalize(v) {
     if (typeof s[k] === 'string') d[k] = s[k].slice(0, 80);
   d.pin = /^\d{4,8}$/.test(s.pin) ? s.pin : '';
   for (const p of ['Lily', 'Thor'])
-    for (const k of ['food', 'fun', 'clean']) d.pets[p][k] = num(obj(obj(s.pets)[p])[k], 65, 100);
+    for (const k of ['food', 'water', 'fun', 'clean']) d.pets[p][k] = num(obj(obj(s.pets)[p])[k], 65, 100);
   d.island = Array.from({ length: 9 }, (_, i) => String(arr(s.island)[i] || '').slice(0, 30));
   d.counts = Object.fromEntries(
     Object.entries(obj(s.counts))
@@ -281,6 +403,7 @@ function normalize(v) {
     .map((x) => ({ id: String(x.id).slice(0, 80), text: x.text.slice(0, 400) }));
   d.studio3 = cleanStudio3(s.studio3);
   d.cooking51 = cleanCook51(s.cooking51);
+  d.freeArt = cleanFreeArt(s.freeArt);
   return d;
 }
 let state = fresh(),
@@ -365,7 +488,7 @@ const navs = [
   ['arcade', '🎮', 'Play'],
   ['house', '🏡', 'Home'],
   ['fashion', '👗', 'Dress up'],
-  ['surprises', '🎁', 'Gifts'],
+  ['circuit', '◆', 'Circuit'],
 ];
 const catalog = {
   rainbow: ['👚', 'Rainbow adventure top', 0, 'outfit'],
@@ -538,8 +661,11 @@ function render() {
   for (const hook of beforeRenderHooks) hook();
   syncDay();
   document.body.classList.toggle('home', page === 'world');
+  document.body.classList.toggle('circuit-page', page === 'circuit');
+  document.body.dataset.destination = page;
   let views = {
     world,
+    circuit: circuitView,
     house,
     pets,
     gym,
@@ -561,7 +687,10 @@ function render() {
   app.innerHTML =
     header() +
     (page === 'world' ? '' : '<div class="page">') +
-    (views[page] || world)() +
+    circuitBrief(page) +
+    (game?.type === 'circuitPuzzle' && ['island', 'mystery'].includes(page)
+      ? circuitPuzzleView()
+      : (views[page] || world)() + circuitDestination(page)) +
     (page === 'world' ? '' : '</div>');
   navRender();
   updateHUD();
@@ -763,12 +892,14 @@ function quests() {
   let complete = state.stars.length >= 3,
     claimed = state.dailyClaim === day();
   return (
-    head('🔎 Secret Missions', 'A new star hunt each day, plus secret missions from Mom.') +
-    panel(speech('Thor', 'I hid three golden stars! Check the house, pet garden and bakery.')) +
+    head('Secret Missions', 'Daily contracts, hidden stars and missions from Mom.') +
+    panel(
+      `<div class="minihead"><div><h2>Daily contract</h2><p>${circuitChallenges[circuitDaily()].name}</p></div>${go('Open challenge board', 'circuit')}</div>`,
+    ) +
     panel(
       `<div class="minihead"><h2>Thor’s hidden stars</h2><span class="score">${state.stars.length}/3</span></div><div class="progress"><i style="width:${(state.stars.length / 3) * 100}%"></i></div><div class="choicegrid">${[
         ['house', '🏡', 'My House'],
-        ['pets', '🐾', 'Pet Resort'],
+        ['pets', '🐾', 'Dog Salon'],
         ['bakery', '🧁', 'Bakery'],
       ]
         .map(
@@ -810,7 +941,7 @@ function arcade() {
       `<div class="tiles">${[
         ['memory', '🧠', 'Memory Match', 'Find the matching pairs'],
         ['bubble', '🫧', 'Bubble Pop', 'Pop colorful bubbles'],
-        ['rhythm', '🎵', 'Rhythm Stars', 'Tap when the star reaches green'],
+        ['rhythm', '🎵', 'Rhythm Stars', 'Hit falling notes on four lanes'],
       ]
         .map(
           ([id, e, n, d]) =>
@@ -905,9 +1036,12 @@ function inventory() {
 }
 function awards() {
   return (
-    head('🏆 Awards', 'Celebrate every little achievement.') +
+    head('Awards & Records', 'Review personal bests, Circuit progress, and earned awards.') +
     panel(
-      `<div class="minihead"><h2>Level ${level()}</h2><span class="small">${state.xp % 100}/100 XP</span></div><div class="progress"><i style="width:${state.xp % 100}%"></i></div><div class="choicegrid">${trophies.map(([id, e, n, d]) => `<div class="choice ${state.awards.includes(id) ? 'chosen' : ''}"><span class="big" style="${state.awards.includes(id) ? '' : 'filter:grayscale(1);opacity:.55'}">${e}</span>${n}<span class="small">${state.awards.includes(id) ? 'Earned!' : d}</span></div>`).join('')}</div><h2>Arcade records</h2><p>🧠 Memory: ${count('memoryBest') || '—'} moves · 🫧 Bubbles: ${count('bubbleBest')} · 🎵 Rhythm: ${count('rhythmBest')}/8</p>`,
+      `<div class="minihead"><div><h2>${circuitRank()}</h2><p>${circuitTotal()} of ${circuitKeys.length} challenges cleared</p></div>${go('Open challenge board', 'circuit')}</div>`,
+    ) +
+    panel(
+      `<div class="minihead"><h2>Level ${level()}</h2><span class="small">${state.xp % 100}/100 XP</span></div><div class="progress"><i style="width:${state.xp % 100}%"></i></div><div class="choicegrid">${trophies.map(([id, e, n, d]) => `<div class="choice ${state.awards.includes(id) ? 'chosen' : ''}"><span class="big" style="${state.awards.includes(id) ? '' : 'filter:grayscale(1);opacity:.55'}">${e}</span>${n}<span class="small">${state.awards.includes(id) ? 'Earned!' : d}</span></div>`).join('')}</div><h2>Arcade records</h2><p>🧠 Memory:  ${count('memoryMoves_8') || '—'} moves (8 pairs) · 🫧 Bubbles: ${count('bubbleBest')} · 🎵 Pulse: ${rhythmRecord('pulse').toLocaleString()} · Syncopation: ${rhythmRecord('syncopation').toLocaleString()}</p>`,
     )
   );
 }
@@ -930,12 +1064,12 @@ function messages() {
 function messageView() {
   let list = messages();
   return (
-    head('💌 Messages', 'Notes from your adventure team. No public chat.') +
+    head('Messages', 'Notes from the crew and family.') +
     panel(
       list
         .map(
           (m) =>
-            `<div class="item" style="margin:9px 0;align-items:flex-start">${img(m.from, 'avatar')}<div class="info"><strong>${m.from} ${state.read.includes(m.id) ? '' : ' · New!'}</strong><p style="font-size:.95rem;color:var(--ink)">${safeText(m.text)}</p>${state.read.includes(m.id) ? '' : btn('Read ♥', 'read:' + encodeURIComponent(m.id), 'secondary')}</div></div>`,
+            `<div class="item" style="margin:9px 0;align-items:flex-start">${img(m.from, 'avatar')}<div class="info"><strong>${m.from} ${state.read.includes(m.id) ? '' : ' · New!'}</strong><p style="font-size:.95rem;color:var(--ink)">${safeText(m.text)}</p>${state.read.includes(m.id) ? '' : btn('Mark as read', 'read:' + encodeURIComponent(m.id), 'secondary')}</div></div>`,
         )
         .join(''),
     )
@@ -944,9 +1078,9 @@ function messageView() {
 function surprises() {
   let done = state.lastGift === day();
   return (
-    head('🎁 Surprises', 'A little gift for each day you visit.') +
+    head('Surprises', 'Collect today’s supply drop.') +
     panel(
-      `<div style="text-align:center;padding:22px"><div style="font-size:7rem">${done ? '💝' : '🎁'}</div><h2>${done ? 'Today’s gift is opened!' : 'Your daily surprise is here!'}</h2><p class="small">Come back another day for a new gift. No streaks to worry about.</p>${btn(done ? 'See you next time!' : 'Open surprise', 'gift', 'gold full', done ? 'disabled' : '')}</div>`,
+      `<div class="supply-card"><div><h2>${done ? 'Supply drop collected' : 'Daily supply drop'}</h2><p class="small">${done ? 'A new drop is available tomorrow.' : 'Claim 45 coins and 20 XP.'}</p></div>${btn(done ? 'Collected' : 'Collect reward', 'gift', 'gold full', done ? 'disabled' : '')}</div>`,
     ) +
     panel(
       `<h2>More adventures</h2><div class="row">${go('🔎 Missions', 'quests')}${go('💞 Best Friends Club', 'club')}${go('🔮 Mystery World', 'mystery')}</div>`,
@@ -1186,14 +1320,8 @@ function handle(a, el) {
     flip(Number(x));
     return;
   }
-  if (cmd === 'pop' && game?.type === 'bubble' && el.isConnected) {
-    game.score++;
-    el.remove();
-    $('#bubscore').textContent = `${game.score} pops · ${game.remaining}s`;
-    return;
-  }
-  if (cmd === 'rhythmtap') {
-    rhythmTap();
+  if (cmd === 'pop' && game?.type === 'bubble') {
+    game.pop(x, el);
     return;
   }
   if (cmd === 'buddy' && ['Ryah', 'Ivy', 'Aisy'].includes(x)) {
@@ -1429,139 +1557,406 @@ document.addEventListener('change', async (e) => {
 // src/classic-arcade.js
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {
-    let j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(Math.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
 }
-function memoryStart() {
+
+const memoryDeck = ['🌈', '🐾', '🦋', '⭐', '🍓', '💎', '⚡', '🌙', '👑', '🎧'];
+function memoryStart(expert = false) {
   clearGame();
+  const pairs = expert ? 10 : 8;
+  const cards = memoryDeck.slice(0, pairs);
   game = {
     type: 'memory',
-    cards: shuffle(['🌈', '🐾', '🦋', '⭐', '🍓', '💎', '🌈', '🐾', '🦋', '⭐', '🍓', '💎']),
+    cards: shuffle([...cards, ...cards]),
+    pairs,
+    par: expert ? 14 : 12,
     open: [],
     matched: [],
     moves: 0,
     locked: false,
+    preview: false,
+    peekUsed: false,
   };
   memoryDraw();
 }
 function memoryDraw() {
-  let g = game;
-  if (!g || g.type !== 'memory') return;
-  $('#arcgame').innerHTML =
-    `<div class="minihead"><h2>Memory Match</h2><span class="pill">${g.matched.length / 2}/6 pairs · ${g.moves} moves</span></div><div class="memory">${g.cards
-      .map((c, i) => {
-        let m = g.matched.includes(i),
-          o = g.open.includes(i);
-        return `<button data-act="flip:${i}" class="${m ? 'matched' : o ? 'open' : ''}" aria-label="${m || o ? c : 'Hidden card ' + (i + 1)}" ${m || o || g.locked ? 'disabled' : ''}>${m || o ? c : '✦'}</button>`;
+  const g = game;
+  if (g?.type !== 'memory') return;
+  const complete = g.matched.length === g.cards.length;
+  $('#arcgame').innerHTML = `<section class="arcade-skill">
+    <div class="minihead"><h2>Memory Match</h2><span class="pill">${g.matched.length / 2}/${g.pairs} pairs · ${g.moves} moves</span></div>
+    <div class="arcade-skill-controls">${btn('8 pairs', 'k10deck:8', g.pairs === 8 ? 'gold' : 'secondary')}${btn('10 pairs', 'k10deck:10', g.pairs === 10 ? 'gold' : 'secondary')}${btn('Peek', 'k10peek', 'secondary', g.peekUsed || g.locked || g.open.length || complete ? 'disabled' : '')}</div>
+    <div class="memory" style="--columns:${g.pairs === 10 ? 5 : 4}">${g.cards
+      .map((card, index) => {
+        const matched = g.matched.includes(index),
+          visible = matched || g.open.includes(index) || g.preview;
+        return `<button data-act="flip:${index}" class="${matched ? 'matched' : visible ? 'open' : ''}" aria-label="${visible ? card : 'Hidden card ' + (index + 1)}" ${visible || g.locked ? 'disabled' : ''}>${visible ? card : '◇'}</button>`;
       })
-      .join(
-        '',
-      )}</div>${g.matched.length === 12 ? `<div class="notice success">You matched them all! ${btn('Play again', 'arc:memory', 'secondary')}</div>` : ''}`;
+      .join('')}</div>
+    <p role="status">${complete ? (g.moves <= g.par && !g.peekUsed ? 'Board cleared under par without a peek.' : 'Board cleared.') : 'Par ' + g.par + ' moves. One peek reveals the board for two seconds.'}</p>
+    ${complete ? btn('Deal again', 'k10deck:' + g.pairs, 'secondary') : ''}
+  </section>`;
 }
-function flip(i) {
-  let g = game;
-  if (!g || g.type !== 'memory' || g.locked || g.open.includes(i) || g.matched.includes(i) || !g.cards[i])
+function flip(index) {
+  const g = game;
+  if (
+    g?.type !== 'memory' ||
+    g.locked ||
+    g.open.includes(index) ||
+    g.matched.includes(index) ||
+    !g.cards[index]
+  )
     return;
-  g.open.push(i);
+  g.open.push(index);
   if (g.open.length === 2) {
     g.moves++;
     g.locked = true;
-    memoryDraw();
     later(() => {
       if (game !== g) return;
       if (g.cards[g.open[0]] === g.cards[g.open[1]]) g.matched.push(...g.open);
       g.open = [];
       g.locked = false;
-      if (g.matched.length === 12) {
+      if (g.matched.length === g.cards.length) {
+        const record = 'memoryMoves_' + g.pairs;
+        state.counts[record] = Math.min(count(record) || g.moves, g.moves);
+        if (g.pairs === 10 && !g.peekUsed) circuitRecord('memory', Math.max(0, 20 - g.moves));
         reward(55, 40, 'memory');
-        state.counts.memoryBest = Math.min(count('memoryBest') || g.moves, g.moves);
-        save();
         confetti();
       }
       memoryDraw();
     }, 650);
-  } else memoryDraw();
+  }
+  memoryDraw();
+}
+registerActivityActions('k10', (action) => {
+  const [command, value] = action.split(':');
+  if (game?.type !== 'memory') return;
+  if (command === 'k10deck') memoryStart(value === '10');
+  if (command === 'k10peek') {
+    const g = game;
+    if (g.locked || g.peekUsed || g.open.length || g.matched.length === g.cards.length) return;
+    g.locked = g.preview = g.peekUsed = true;
+    memoryDraw();
+    later(() => {
+      if (game !== g) return;
+      g.locked = g.preview = false;
+      memoryDraw();
+    }, 2000);
+  }
+});
+
+const bubbleColors = [
+  ['blue', '●', 'Blue'],
+  ['coral', '▲', 'Coral'],
+  ['mint', '■', 'Mint'],
+];
+const bubbleSpecial = [
+  ['wild', '✦', 'Wild'],
+  ['trap', '×', 'Trap'],
+];
+function bubbleMark(color) {
+  const [, symbol] = [...bubbleColors, ...bubbleSpecial].find(([id]) => id === color);
+  return `<span class="bubble-mark ${color}">${symbol}</span>`;
+}
+function bubbleUpdate(g) {
+  $('#bubscore').textContent = `${g.score} pts · ${g.combo} combo · ${g.remaining}s`;
+  $('#bubble-target').innerHTML = g.sequence.slice(0, 3).map(bubbleMark).join('');
 }
 function bubbleStart() {
   clearGame();
-  game = { type: 'bubble', score: 0, remaining: 20, ends: Date.now() + 20000, used: false };
-  let g = game;
-  $('#arcgame').innerHTML =
-    `<div class="minihead"><h2>Bubble Pop</h2><span class="pill" id="bubscore">0 pops · 20s</span></div><div class="bubblegame" id="bubblefield"></div><p class="small">Tap the bubbles before they float away!</p>`;
+  const g = {
+    type: 'bubble',
+    score: 0,
+    pops: 0,
+    combo: 0,
+    best: 0,
+    remaining: 24,
+    ends: Date.now() + 24000,
+    sequence: [],
+  };
+  game = g;
+  function addColors() {
+    if (g.sequence.length <= 3) g.sequence.push(...shuffle(bubbleColors.map(([id]) => id)));
+  }
+  addColors();
+  $('#arcgame').innerHTML = `<section class="arcade-skill">
+    <div class="minihead"><h2>Bubble Pop</h2><span class="pill" id="bubscore"></span></div>
+    <div class="bubble-queue"><strong>Next pops</strong><div id="bubble-target"></div></div>
+    <div class="bubblegame" id="bubblefield"></div>
+    <p id="bubble-feedback" role="status">Match the symbols in order. Gold stars are wild. Traps break the combo.</p>
+  </section>`;
   function spawn() {
-    if (game !== g) return;
-    let field = $('#bubblefield');
-    if (!field) return;
-    field.innerHTML = '';
-    for (let i = 0; i < 4; i++) {
-      let b = document.createElement('button');
-      b.className = 'pop';
-      b.style.left = 5 + ((i * 23 + Math.random() * 12) % 78) + '%';
-      b.style.top = 5 + Math.random() * 64 + '%';
-      b.dataset.act = 'pop';
-      b.setAttribute('aria-label', 'Pop bubble');
-      b.textContent = ['⭐', '💗', '🌈', '🦋'][i];
-      field.append(b);
-    }
+    const field = $('#bubblefield');
+    if (game !== g || !field) return;
+    const layout = shuffle([...bubbleColors, Math.random() < 0.3 ? bubbleSpecial[0] : bubbleSpecial[1]]);
+    field.innerHTML = layout
+      .map(
+        ([id, , label], slot) =>
+          `<button class="pop" data-act="pop:${id}" style="--lane:${slot};--float:${Math.round(Math.random() * 45)}px" aria-label="${label} bubble">${bubbleMark(id)}</button>`,
+      )
+      .join('');
   }
   spawn();
-  intervals.push(setInterval(spawn, 1250));
+  bubbleUpdate(g);
+  intervals.push(setInterval(spawn, 1450));
   intervals.push(
     setInterval(() => {
-      if (game !== g) return;
+      if (game !== g || !$('#bubscore')) return;
       g.remaining = Math.max(0, Math.ceil((g.ends - Date.now()) / 1000));
-      $('#bubscore').textContent = `${g.score} pops · ${g.remaining}s`;
+      bubbleUpdate(g);
       if (!g.remaining) {
-        let score = g.score;
         clearGame();
-        reward(Math.min(65, score * 3), 20, score >= 10 ? 'bubble' : null);
-        state.counts.bubbleBest = Math.max(count('bubbleBest'), score);
-        save();
+        state.counts.bubbleScore = Math.max(count('bubbleScore'), g.score);
+        state.counts.bubbleBest = Math.max(count('bubbleBest'), g.pops);
+        circuitRecord('bubble', g.best);
+        if (g.pops) reward(Math.min(85, g.pops * 3), 20, g.pops >= 10 ? 'bubble' : null);
         $('#arcgame').innerHTML =
-          `<div class="notice success">🫧 You popped ${score} bubbles!</div>${btn('Play again', 'arc:bubble')}`;
+          `<section class="arcade-skill"><h2>Round complete</h2><p>${g.score} points · Best combo ${g.best} · Record ${count('bubbleScore')}</p>${btn('Play again', 'v2arc:bubble', 'gold')}</section>`;
       }
     }, 200),
   );
+
+  g.pop = (color, button) => {
+    if (!button.isConnected || game !== g || Date.now() >= g.ends) return;
+    button.remove();
+    if (color === 'wild' || color === g.sequence[0]) {
+      g.combo++;
+      g.best = Math.max(g.best, g.combo);
+      g.score += 10 + Math.min(g.combo - 1, 10) * 2;
+      g.pops++;
+      g.sequence.shift();
+      addColors();
+      $('#bubble-feedback').textContent = color === 'wild' ? 'Wild hit. Next symbol!' : `Combo ×${g.combo}`;
+      sound(610 + (g.combo % 8) * 45);
+    } else {
+      g.combo = 0;
+      $('#bubble-feedback').textContent =
+        color === 'trap'
+          ? 'Trap hit. Build a new combo.'
+          : 'Wrong symbol. Start with the first symbol in the queue.';
+    }
+    bubbleUpdate(g);
+  };
 }
-function rhythmStart() {
+
+// src/rhythm.js
+const rhythmKeys = ['D', 'F', 'J', 'K'];
+const rhythmPitch = [392, 494, 587, 784];
+const rhythmCharts = {
+  pulse: {
+    name: 'Pulse',
+    beat: 575,
+    window: 155,
+    notes: [
+      [0, 1],
+      [1, 2],
+      [2, 1],
+      [3, 0],
+      [4, 2],
+      [5, 3],
+      [6, 2],
+      [7, 1],
+      [8, 0],
+      [9, 2],
+      [10, 3],
+      [11, 1],
+    ],
+  },
+  syncopation: {
+    name: 'Syncopation',
+    beat: 480,
+    window: 108,
+    notes: [
+      [0, 0],
+      [1, 3],
+      [1.5, 1],
+      [2, 2],
+      [3, 0],
+      [3.75, 2],
+      [4.5, 3],
+      [5, 1],
+      [6, 2],
+      [6.5, 0],
+      [7, 3],
+      [7.75, 1],
+      [8.5, 0],
+      [9, 2],
+      [10, 1],
+      [10.5, 3],
+    ],
+  },
+};
+const rhythmTravel = 1100;
+const rhythmFirstBeat = 1500;
+const rhythmTarget = 80;
+const rhythmRecord = (id) => count('rhythmScore_' + id);
+
+function rhythmStart(selected = 'pulse') {
   clearGame();
-  game = { type: 'rhythm', start: performance.now(), tries: 0, hits: 0, pos: 0 };
-  let g = game;
-  $('#arcgame').innerHTML =
-    `<div class="minihead"><h2>Rhythm Stars</h2><span class="pill" id="rhscore">0/8 stars</span></div><div class="beat-track"><div class="beat-zone"></div><div class="beat-dot" id="beatdot"></div></div>${btn('Tap the star!', 'rhythmtap', 'full')}<p id="rhnotice" class="notice">Tap when the moving dot reaches the green zone.</p>`;
-  intervals.push(
-    setInterval(() => {
-      if (game !== g) return;
-      let t = ((performance.now() - g.start) % 2400) / 1200;
-      g.pos = (t <= 1 ? t : 2 - t) * 100;
-      $('#beatdot').style.left = g.pos + '%';
-    }, 30),
-  );
+  const box = $('#arcgame');
+  if (!box) return;
+  box.innerHTML = `<section class="rhythm-stage">
+    <div class="minihead"><div><h2>Rhythm Stars</h2><p>Hit the matching lane as its star crosses the line.</p></div></div>
+    <div class="rhythm-results">
+      ${Object.entries(rhythmCharts)
+        .map(
+          ([id, chart]) =>
+            `<div ${id === selected ? 'class="rhythm-selected"' : ''}><strong>${chart.name}</strong><small>${chart.notes.length} notes · ${Math.round(60000 / chart.beat)} BPM</small><small>Best ${rhythmRecord(id).toLocaleString()}</small>${btn('Play ' + chart.name, 'r10play:' + id, id === selected ? 'gold' : 'secondary')}</div>`,
+        )
+        .join('')}
+    </div><p class="small">Tap the lanes or use D, F, J, K.</p></section>`;
 }
-function rhythmTap() {
-  let g = game;
-  if (!g || g.type !== 'rhythm' || g.cool) return;
-  g.cool = true;
-  later(() => {
-    if (game === g) g.cool = false;
-  }, 350);
-  g.tries++;
-  let hit = g.pos >= 38 && g.pos <= 62;
-  if (hit) g.hits++;
-  $('#rhscore').textContent = `${g.hits} stars · ${g.tries}/8 taps`;
-  $('#rhnotice').textContent = hit ? '⭐ Great timing!' : 'Keep trying!';
-  if (g.tries === 8) {
-    let h = g.hits;
-    clearGame();
-    reward(15 + h * 5, 25, 'rhythm');
-    state.counts.rhythmBest = Math.max(count('rhythmBest'), h);
-    save();
-    $('#arcgame').innerHTML =
-      `<div class="notice success">🎵 ${h} of 8 stars! Great work.</div>${btn('Play again', 'arc:rhythm')}`;
+
+function rhythmPlay(id) {
+  const box = $('#arcgame');
+  const chart = rhythmCharts[id];
+  if (!box?.isConnected || page !== 'arcade' || !Object.hasOwn(rhythmCharts, id)) return;
+  clearGame();
+  const g = {
+    type: 'rhythm',
+    id,
+    chart,
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    hits: 0,
+    judged: 0,
+    flashLane: -1,
+    flashUntil: 0,
+  };
+  game = g;
+  box.innerHTML = `<section class="rhythm-stage">
+    <div class="minihead"><h2>${chart.name}</h2><span class="pill" id="rhscore">0 pts · 0 combo</span></div>
+    <div class="rhythm-feedback"><strong id="rhnotice" role="status">Get ready</strong><span id="rhcount">0 / ${chart.notes.length}</span></div>
+    <div class="rhythm-field" aria-label="Rhythm lanes">
+      ${rhythmKeys.map((key, lane) => `<button class="rhythm-lane" data-act="r10tap:${lane}" aria-label="Hit lane ${lane + 1} (${key})"><i class="rhythm-line" aria-hidden="true"></i><kbd>${key}</kbd></button>`).join('')}
+    </div>
+    <div class="rhythm-foot"><span>Tap a lane or use D · F · J · K.</span>${btn('Change track', 'r10lobby:' + id, 'secondary')}</div>
+  </section>`;
+  g.pads = [...box.querySelectorAll('.rhythm-lane')];
+  g.notice = $('#rhnotice');
+  g.points = $('#rhscore');
+  g.counter = $('#rhcount');
+  g.notes = chart.notes.map(([beat, lane]) => {
+    const star = document.createElement('span');
+    star.className = 'rhythm-note';
+    star.setAttribute('aria-hidden', 'true');
+    star.textContent = '★';
+    star.hidden = true;
+    g.pads[lane].append(star);
+    return { time: rhythmFirstBeat + beat * chart.beat, lane, star, judged: false };
+  });
+  g.start = performance.now();
+  box.scrollIntoView({ block: 'start' });
+  g.pads[0].focus({ preventScroll: true });
+
+  const tick = () => {
+    if (game !== g || !box.isConnected || !g.pads[0].isConnected) return;
+    rhythmAdvance(g, performance.now() - g.start);
+    if (game === g) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+function rhythmAdvance(g, now) {
+  for (const note of g.notes) {
+    if (note.judged) continue;
+    const remaining = note.time - now;
+    if (remaining < -g.chart.window) {
+      rhythmJudge(g, note, 'Miss', now);
+    } else if (remaining <= rhythmTravel) {
+      note.star.hidden = false;
+      note.star.style.top = `${rhythmTarget * (1 - remaining / rhythmTravel)}%`;
+      note.star.classList.toggle('in-window', Math.abs(remaining) <= g.chart.window);
+    }
   }
+  if (g.flashUntil && g.flashUntil < now) {
+    g.pads[g.flashLane].removeAttribute('data-grade');
+    g.flashUntil = 0;
+  }
+  if (g.judged === g.notes.length && now >= g.notes.at(-1).time + 450) rhythmFinish(g);
 }
+
+function rhythmJudge(g, note, grade, now, lane = note.lane) {
+  if (g.flashUntil) g.pads[g.flashLane].removeAttribute('data-grade');
+  const hit = grade === 'Perfect' || grade === 'Good';
+  if (note) {
+    note.judged = true;
+    note.star.remove();
+    g.judged++;
+  }
+  if (hit) {
+    g.hits++;
+    g.combo++;
+    g.bestCombo = Math.max(g.combo, g.bestCombo);
+    g.score += (grade === 'Perfect' ? 100 : 65) + (g.combo - 1) * 5;
+    sound(rhythmPitch[lane]);
+  } else {
+    g.combo = 0;
+  }
+  g.pads[lane].dataset.grade = hit ? 'hit' : 'miss';
+  g.flashLane = lane;
+  g.flashUntil = now + 160;
+  g.notice.textContent = grade;
+  g.notice.dataset.grade = hit ? 'hit' : 'miss';
+  g.points.textContent = `${g.score.toLocaleString()} pts · ${g.combo} combo`;
+  g.counter.textContent = `${g.judged} / ${g.notes.length}`;
+}
+
+function rhythmTap(lane) {
+  const g = game;
+  if (g?.type !== 'rhythm' || !g.pads[lane]) return;
+  const now = performance.now() - g.start;
+  rhythmAdvance(g, now);
+  if (game !== g) return;
+  const note = g.notes.find((candidate) => !candidate.judged);
+  if (!note || now < rhythmFirstBeat - rhythmTravel) return;
+  const delta = Math.abs(note.time - now);
+  if (delta > g.chart.window) rhythmJudge(g, null, 'Early', now, lane);
+  else if (note.lane !== lane) rhythmJudge(g, note, 'Wrong lane', now, lane);
+  else rhythmJudge(g, note, delta <= g.chart.window * 0.42 ? 'Perfect' : 'Good', now);
+}
+
+function rhythmFinish(g) {
+  clearGame();
+  const key = 'rhythmScore_' + g.id;
+  const medal =
+    g.hits === g.notes.length ? 'Full clear' : g.hits >= g.notes.length * 0.75 ? 'Clear' : 'Track complete';
+  state.counts[key] = Math.max(rhythmRecord(g.id), g.score);
+  if (g.hits) reward(g.hits * 5, 20, 'rhythm');
+  if (g.id === 'syncopation') circuitRecord('rhythm', g.bestCombo);
+  save();
+  $('#arcgame').innerHTML = `<section class="rhythm-stage">
+    <h2>${medal}</h2><p>${g.chart.name} · ${g.score.toLocaleString()} points</p>
+    <div class="rhythm-results"><div><strong>${g.hits}/${g.notes.length}</strong><small>Notes hit</small></div><div><strong>${g.bestCombo}</strong><small>Best combo</small></div><div><strong>${rhythmRecord(g.id).toLocaleString()}</strong><small>Personal best</small></div></div>
+    <div class="rhythm-foot">${btn('Replay ' + g.chart.name, 'r10play:' + g.id, 'gold')}${btn('Change track', 'r10lobby:' + g.id, 'secondary')}</div>
+  </section>`;
+}
+
+registerActivityActions('r10', (action) => {
+  const [command, value] = action.split(':');
+  if (command === 'r10play') rhythmPlay(value);
+  if (command === 'r10lobby') rhythmStart(value);
+  if (command === 'r10tap') rhythmTap(Number(value));
+});
+document.addEventListener('keydown', (event) => {
+  if (
+    game?.type !== 'rhythm' ||
+    event.repeat ||
+    !modal.hidden ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  )
+    return;
+  const lane = rhythmKeys.indexOf(event.key.toUpperCase());
+  if (lane < 0) return;
+  event.preventDefault();
+  rhythmTap(lane);
+});
 
 // src/activities.js
 const card = (id, arr, a = 'go:' + id) =>
@@ -1660,7 +2055,7 @@ const games2 = {
   trail: ['🗝️', 'Treasure Trails', 'Explore and collect treasure', 'green', 'NEW'],
   memory: ['🃏', 'Memory Match', 'Find all the matching pairs', 'pink', ''],
   bubble: ['🫧', 'Bubble Pop', 'Pop colorful bubbles', 'blue', ''],
-  rhythm: ['🎵', 'Rhythm Stars', 'Tap to the beat', 'gold', ''],
+  rhythm: ['🎵', 'Rhythm Stars', 'Four lanes. Stay on beat.', 'gold', ''],
 };
 arcade = function () {
   if (arcadeChoice)
@@ -1774,13 +2169,16 @@ function gemDrop(b, matched) {
   }
   return a;
 }
-function gemStart() {
+function gemStart(limited = false) {
   clearGame();
   game = {
     type: 'gem2',
+    movesLeft: limited ? 10 : null,
     board: gemBoard(),
     selected: -1,
     score: 0,
+    chain: 0,
+    bestChain: 0,
     busy: false,
     hit: [],
     hint: [],
@@ -1792,12 +2190,28 @@ function gemDraw() {
   let g = game;
   if (g?.type !== 'gem2' || !zone()) return;
   zone().innerHTML =
-    bar('💎 Gem Garden') +
-    `<div class="row spread"><strong>${Math.min(g.score, 36)} / 36 gems</strong><span class="pill">No timer!</span></div>${meter(g.score, 36)}<div class="gem-board">${g.board.map((v, i) => `<button class="gem ${g.selected === i ? 'sel' : ''} ${g.hit.includes(i) ? 'hit' : ''} ${g.hint.includes(i) ? 'hint' : ''}" data-act="v2gem:${i}" aria-label="${gemIcons[v]} row ${Math.floor(i / 6) + 1} column ${(i % 6) + 1}" ${g.busy ? 'disabled' : ''}>${gemIcons[v]}</button>`).join('')}</div><p class="play-info" role="status">${g.message}</p><div class="big-controls">${btn('💡 Hint', 'v2gemhint', 'secondary')}${btn('↻ New board', 'v2gemnew', 'secondary')}</div>`;
+    bar(g.movesLeft === null ? '💎 Gem Garden' : 'Gem Move Limit') +
+    `<div class="row spread"><strong>${Math.min(g.score, 36)} / 36 gems</strong><span class="pill">${g.movesLeft === null ? 'Free play' : g.movesLeft + ' swaps left'}</span></div><p class="small">Longest cascade ${g.bestChain} · Set up matches below other gems to chain clears.</p>${meter(g.score, 36)}<div class="gem-board">${g.board.map((v, i) => `<button class="gem ${g.selected === i ? 'sel' : ''} ${g.hit.includes(i) ? 'hit' : ''} ${g.hint.includes(i) ? 'hint' : ''}" data-act="v2gem:${i}" aria-label="${gemIcons[v]} row ${Math.floor(i / 6) + 1} column ${(i % 6) + 1}" ${g.busy ? 'disabled' : ''}>${gemIcons[v]}</button>`).join('')}</div><p class="play-info" role="status">${g.message}</p><div class="big-controls">${g.movesLeft === null ? btn('Hint', 'v2gemhint', 'secondary') : ''}${btn('↻ New board', 'v2gemnew', 'secondary')}</div>`;
 }
+function finishGemLimit(g) {
+  const won = g.score >= 36;
+  circuitRecord('gem', g.score);
+  clearGame();
+  if (won) endV2('gemgarden', 90, 45);
+  zone().innerHTML =
+    bar('Gem Move Limit') +
+    win(
+      won ? '💎' : '◇',
+      won ? 'Move limit cleared' : 'Out of swaps',
+      `${g.score} gems cleared. The goal is 36 in 10 swaps.`,
+      'c8gems',
+    );
+}
+
 function gemResolve(g) {
   let m = findMatches(g.board);
   if (!m.length) {
+    if (g.movesLeft === 0) return finishGemLimit(g);
     g.busy = false;
     g.hit = [];
     g.hint = [];
@@ -1811,12 +2225,15 @@ function gemResolve(g) {
   g.busy = true;
   g.hit = m;
   g.score += m.length;
-  g.message = '✨ ' + m.length + ' gems matched!';
+  g.chain++;
+  g.bestChain = Math.max(g.bestChain, g.chain);
+  g.message = g.chain > 1 ? `Cascade ×${g.chain} · ${m.length} more gems` : `${m.length} gems matched`;
   sound(680);
   gemDraw();
   later(() => {
     if (game !== g) return;
     if (g.score >= 36) {
+      if (g.movesLeft !== null) return finishGemLimit(g);
       state.counts.gemBest = Math.max(count('gemBest'), g.score);
       clearGame();
       endV2('gemgarden', 90, 45);
@@ -1846,42 +2263,61 @@ function gemTap(i) {
   }
   let a = g.selected;
   g.selected = -1;
+  if (g.movesLeft !== null) g.movesLeft--;
   swapAt(g.board, a, i);
   if (!findMatches(g.board).length) {
     swapAt(g.board, a, i);
-    g.message = 'Try a different swap, or tap Hint.';
+    if (g.movesLeft === 0) return finishGemLimit(g);
+    g.message =
+      g.movesLeft === null
+        ? 'Try a different swap, or tap Hint.'
+        : 'That swap used a move. Look for a chain.';
     gemDraw();
     return;
   }
+  g.chain = 0;
   gemResolve(g);
 }
-// Sky Dash: steering, collecting, forgiving misses, and a finish line.
+// Sky Dash: read incoming lanes to build a streak and steer around storms.
 function dashLobby() {
   clearGame();
   zone().innerHTML =
     bar('🚀 Sky Dash') +
-    `<div class="play-win"><span class="big">🌈☁️</span><h2>Ready to fly?</h2><p>Switch lanes to catch stars. Clouds are just for fun!</p><div class="big-controls">${btn('🌤️ Relaxed', 'v2dash:1200')}${btn('🚀 Zoom!', 'v2dash:750', 'gold')}</div></div>`;
+    `<div class="play-win"><span class="big">🌈☁️</span><h2>Ready to fly?</h2><p>Collect stars and build streaks. Storm run adds lightning and shields.</p><div class="big-controls">${btn('Clear skies', 'v2dash:1200')}${btn('Storm run', 'v2dash:750', 'gold')}</div></div>`;
 }
 function dashStart(speed) {
   clearGame();
   dashSpeed = speed === 750 ? 750 : 1200;
-  game = { type: 'dash2', lane: 1, rows: [], tick: 0, score: 0, paused: false };
-  for (let i = 0; i < 5; i++) game.rows.push(dashRow(i));
+  game = {
+    type: 'dash2',
+    lane: 1,
+    rows: [],
+    tick: 0,
+    score: 0,
+    paused: false,
+    storm: dashSpeed === 750,
+    shield: false,
+    streak: 0,
+    strikes: 0,
+    message: 'Read the incoming lanes.',
+  };
+  for (let i = 0; i < 5; i++) game.rows.unshift(dashRow(i, game.storm));
   let g = game;
   zone().innerHTML =
     bar('🚀 Sky Dash') +
-    `<div class="row spread"><strong id="dashscore">⭐ 0</strong><span id="dashprogress" class="pill">Ready!</span></div><div id="dashmeter"></div><div class="dash-board" id="dashboard"></div><div class="dash-controls">${['⬅ Left', '⬆ Middle', 'Right ➡'].map((n, i) => btn(n, 'v2lane:' + i, 'secondary')).join('')}</div><div class="big-controls">${btn('Pause', 'v2pause', 'secondary')}</div><p class="play-info">Tap a lane or use the arrow keys. Collect stars until you reach the rainbow!</p>`;
+    `<div class="row spread"><strong id="dashscore">⭐ 0</strong><span id="dashprogress" class="pill">Ready!</span></div><p id="dashstatus" class="small"></p><div id="dashmeter"></div><div class="dash-board" id="dashboard"></div><div class="dash-controls">${['⬅ Left', '⬆ Middle', 'Right ➡'].map((n, i) => btn(n, 'v2lane:' + i, 'secondary')).join('')}</div><div class="big-controls">${btn('Pause', 'v2pause', 'secondary')}</div><p class="play-info">Use the lane buttons or arrow keys. Every third pickup in a streak adds a bonus. Shields block one lightning strike.</p>`;
   dashDraw();
   intervals.push(setInterval(() => dashTick(g), dashSpeed));
 }
-function dashRow(n) {
-  let lane = Math.floor(Math.random() * 3),
-    row = ['', '', ''];
+function dashRow(n, storm) {
+  const lane = Math.floor(Math.random() * 3);
+  const row = ['', '', ''];
   row[lane] = '⭐';
-  if (n % 3 === 1) row[(lane + 1) % 3] = '☁️';
-  if (n % 5 === 0) row[(lane + 2) % 3] = '💗';
+  if (storm && n % 3 !== 2) row[(lane + (n % 2) + 1) % 3] = '⚡';
+  if (n % 5 === 2) row[row.indexOf('')] = storm ? '🛡️' : '💗';
   return row;
 }
+const dashLabels = { '⭐': 'star', '⚡': 'lightning', '🛡️': 'shield', '💗': 'bonus' };
 function dashDraw() {
   let g = game;
   if (g?.type !== 'dash2') return;
@@ -1893,7 +2329,7 @@ function dashDraw() {
         r
           .map(
             (v, x) =>
-              `<button class="dash-cell" aria-label="Fly in lane ${x + 1}" data-act="v2lane:${x}">${v}</button>`,
+              `<button class="dash-cell" data-sky="${dashLabels[v] || 'clear'}" aria-label="Lane ${x + 1}, ${dashLabels[v] || 'clear'}" data-act="v2lane:${x}">${v}</button>`,
           )
           .join(''),
       )
@@ -1905,116 +2341,228 @@ function dashDraw() {
       )
       .join('');
   $('#dashscore').textContent = '⭐ ' + g.score + ' stars';
-  $('#dashprogress').textContent = 24 - g.tick + ' steps to finish';
+  $('#dashprogress').textContent = 24 - g.tick + ' gates left';
+  $('#dashstatus').textContent =
+    `${g.streak} streak · Shield ${g.shield ? 'active' : 'empty'} · ${g.message}`;
   $('#dashmeter').innerHTML = meter(g.tick, 24);
 }
 function dashTick(g) {
   if (game !== g || g.paused || document.hidden) return;
-  let row = g.rows.pop(),
-    v = row[g.lane];
-  if (v === '⭐' || v === '💗') {
-    g.score += v === '💗' ? 2 : 1;
+  const item = g.rows.pop()[g.lane];
+  if (item === '⭐' || item === '💗') {
+    g.streak++;
+    g.score += item === '💗' ? 2 : 1;
+    if (g.streak % 3 === 0) g.score++;
+    g.message = g.streak % 3 === 0 ? 'Streak bonus.' : 'Star collected.';
     sound(730);
+  } else if (item === '🛡️') {
+    g.shield = true;
+    g.message = 'Shield charged.';
+  } else if (item === '⚡' && g.shield) {
+    g.shield = false;
+    g.message = 'Shield absorbed lightning.';
+  } else {
+    g.streak = 0;
+    g.message = item === '⚡' ? 'Lightning strike. Streak lost.' : 'Star missed.';
+    if (item === '⚡') {
+      g.strikes++;
+      g.score = Math.max(0, g.score - 2);
+      sound(255);
+    }
   }
-  g.rows.unshift(dashRow(g.tick));
+  g.rows.unshift(dashRow(g.tick + 5, g.storm));
   g.tick++;
   if (g.tick >= 24) {
     state.counts.dashBest = Math.max(count('dashBest'), g.score);
     clearGame();
     endV2('skydash', 30 + g.score * 4, 40);
+    if (dashSpeed === 750) circuitRecord('dash', g.score);
     zone().innerHTML =
       bar('🚀 Sky Dash') +
-      win('🌈', 'You reached the rainbow!', `You collected ${g.score} stars. Great flying!`, 'v2arc:dash');
+      win(
+        '🌈',
+        'You reached the rainbow!',
+        `${g.score} stars · ${g.strikes} lightning ${g.strikes === 1 ? 'strike' : 'strikes'}`,
+        'v2arc:dash',
+      );
     return;
   }
   dashDraw();
 }
-// Procedurally carved connected maze, with three distinct treasure cells.
-function mazeMake() {
-  let cells = Array(49).fill(false),
-    stack = [8];
-  cells[8] = true;
+// Generate a connected maze with side routes, distant caches, and a concealed exit.
+function mazeMake(size) {
+  const start = size + 1;
+  const exit = size * (size - 2) + size - 2;
+  const cells = Array(size * size).fill(false);
+  const stack = [start];
+  cells[start] = true;
   while (stack.length) {
-    let p = stack.at(-1),
-      r = Math.floor(p / 7),
-      c = p % 7,
-      ns = shuffle(
-        [
-          [r - 2, c],
-          [r + 2, c],
-          [r, c - 2],
-          [r, c + 2],
-        ].filter(([y, x]) => y > 0 && y < 6 && x > 0 && x < 6 && !cells[y * 7 + x]),
-      );
-    if (!ns.length) {
+    const at = stack.at(-1);
+    const row = Math.floor(at / size);
+    const col = at % size;
+    const choices = shuffle(
+      [
+        [row - 2, col],
+        [row + 2, col],
+        [row, col - 2],
+        [row, col + 2],
+      ].filter(([y, x]) => y > 0 && y < size - 1 && x > 0 && x < size - 1 && !cells[y * size + x]),
+    );
+    if (!choices.length) {
       stack.pop();
       continue;
     }
-    let [y, x] = ns[0],
-      q = y * 7 + x;
-    cells[(p + q) / 2] = true;
-    cells[q] = true;
-    stack.push(q);
+    const [rowNext, colNext] = choices[0];
+    const next = rowNext * size + colNext;
+    cells[(at + next) / 2] = true;
+    cells[next] = true;
+    stack.push(next);
   }
-  let picks = shuffle(cells.map((v, i) => (v && i !== 8 && i !== 40 ? i : -1)).filter((i) => i >= 0)).slice(
+  const shortcuts = [];
+  for (let y = 1; y < size - 1; y++) {
+    for (let x = 1; x < size - 1; x++) {
+      const at = y * size + x;
+      if (cells[at]) continue;
+      if (
+        (y % 2 === 1 && x % 2 === 0 && cells[at - 1] && cells[at + 1]) ||
+        (y % 2 === 0 && x % 2 === 1 && cells[at - size] && cells[at + size])
+      )
+        shortcuts.push(at);
+    }
+  }
+  for (const at of shuffle(shortcuts).slice(0, size === 11 ? 3 : 2)) cells[at] = true;
+  const rooms = cells.flatMap((open, i) => {
+    const x = i % size;
+    const y = Math.floor(i / size);
+    return open && x % 2 && y % 2 && x + y >= 6 && i !== exit ? [i] : [];
+  });
+  const deadEnds = rooms.filter(
+    (i) => [i - size, i + size, i - 1, i + 1].filter((j) => cells[j]).length === 1,
+  );
+  const treasures = [...shuffle(deadEnds), ...shuffle(rooms.filter((i) => !deadEnds.includes(i)))].slice(
     0,
     3,
   );
-  return { cells, treasures: picks };
+  return { size, cells, treasures, start, exit };
 }
-function mazeStart(mode) {
+
+let forestReplay = null;
+
+function revealMaze(g) {
+  g.seen.add(g.pos);
+  for (const delta of [-g.size, g.size, -1, 1]) {
+    let at = g.pos;
+    for (let distance = 0; distance < 2; distance++) {
+      const next = at + delta;
+      if (!near(at, next, g.size)) break;
+      g.seen.add(next);
+      if (!g.cells[next]) break;
+      at = next;
+    }
+  }
+}
+
+function mazeStart(mode, replay = null) {
   clearGame();
-  let m = mazeMake();
-  game = { type: 'maze2', mode, cells: m.cells, treasures: m.treasures, got: [], pos: 8, steps: 0 };
+  const map = replay || mazeMake(mode === 'mystery' ? 11 : 9);
+  game = {
+    type: 'maze2',
+    mode,
+    ...map,
+    got: [],
+    pos: map.start,
+    steps: 0,
+    seen: new Set(replay?.seen),
+    surveyed: false,
+    par: mode === 'mystery' ? shortestCacheRoute(map.cells, map.treasures, map.size, map.start, map.exit) : 0,
+  };
+  revealMaze(game);
   mazeDraw();
 }
-function mazeDraw() {
-  let g = game;
-  if (g?.type !== 'maze2' || !zone()) return;
-  let back = g.mode === 'arcade' ? 'v2arcback' : g.mode === 'club' ? 'v2clubback' : 'v2forestback';
-  zone().innerHTML =
-    bar(g.mode === 'mystery' ? '🔮 Enchanted Forest' : '🗝️ Treasure Trail', back) +
-    `<div class="row spread"><strong>Treasure ${g.got.length}/3</strong><span class="pill">No timer</span></div>${meter(g.got.length, 3)}<div class="maze-board">${g.cells
-      .map((open, i) => {
-        let t = g.treasures.indexOf(i),
-          found = t >= 0 && !g.got.includes(i);
-        return `<button class="maze-cell ${open ? '' : 'wall'} ${g.pos === i ? 'player' : ''} ${near(g.pos, i, 7) && open ? 'next' : ''}" data-act="v2maze:${i}" aria-label="${!open ? 'Hedge' : g.pos === i ? 'Your position' : found ? 'Treasure' : i === 40 ? 'Exit' : 'Path'}" ${!open ? 'disabled' : ''}>${g.pos === i ? img(g.mode === 'club' ? state.buddy : 'Rori') : found ? ['💎', '🗝️', '⭐'][t] : i === 40 ? (g.got.length === 3 ? '🌈' : '🚪') : open ? '·' : '🌿'}</button>`;
-      })
-      .join(
-        '',
-      )}</div><div class="maze-arrows"><span></span>${btn('↑', 'v2dir:up', 'secondary')}<span></span>${btn('←', 'v2dir:left', 'secondary')}${btn('↓', 'v2dir:down', 'secondary')}${btn('→', 'v2dir:right', 'secondary')}</div><p class="play-info">Move one path square at a time. Find all three treasures, then go to the rainbow door.</p>`;
+
+function mazeCell(g, i) {
+  if (!g.seen.has(i))
+    return `<button class="maze-cell fog" data-act="v2maze:${i}" aria-label="Unexplored" disabled>·</button>`;
+  if (!g.cells[i])
+    return `<button class="maze-cell wall" data-act="v2maze:${i}" aria-label="Wall" disabled></button>`;
+  const player = g.pos === i;
+  const next = near(g.pos, i, g.size);
+  const exit = i === g.exit;
+  const cache = g.treasures.includes(i) && !g.got.includes(i);
+  const label = player ? 'Your position' : cache ? 'Treasure' : exit ? 'Exit' : 'Path';
+  return `<button class="maze-cell ${player ? 'player' : ''} ${next ? 'next' : ''}" data-act="v2maze:${i}" aria-label="${label}" ${next ? '' : 'disabled'}>
+    ${player ? img(g.mode === 'club' ? state.buddy : 'Rori') : cache ? '◆' : exit ? (g.got.length === 3 ? '▰' : '▣') : ''}
+  </button>`;
 }
+
+function mazeDraw() {
+  const g = game;
+  if (g?.type !== 'maze2' || !zone()) return;
+  const back = g.mode === 'arcade' ? 'v2arcback' : g.mode === 'club' ? 'v2clubback' : 'v2forestback';
+  const title = g.mode === 'mystery' ? 'Enchanted Forest' : 'Treasure Trail';
+  const status =
+    g.got.length === 3
+      ? 'All caches collected. Locate the exit.'
+      : 'Walk one square at a time. Your light reveals only nearby passages.';
+  zone().innerHTML =
+    bar(title, back) +
+    `<div class="trail-hud"><strong>Caches ${g.got.length}/3</strong>
+    <span>${g.steps} moves${g.par ? ' · Par ' + g.par : ''}</span></div>
+    <div class="maze-board trail-board" style="--maze-size:${g.size}" role="group" aria-label="Maze with unexplored areas">
+      ${g.cells.map((_, i) => mazeCell(g, i)).join('')}
+    </div>
+    <div class="maze-arrows"><span></span>${btn('↑', 'v2dir:up', 'secondary', 'aria-label="Move north"')}<span></span>${btn('←', 'v2dir:left', 'secondary', 'aria-label="Move west"')}${btn('↓', 'v2dir:down', 'secondary', 'aria-label="Move south"')}${btn('→', 'v2dir:right', 'secondary', 'aria-label="Move east"')}</div>
+    <p class="play-info">${status}</p>`;
+}
+
 function mazeMove(i) {
-  let g = game;
-  if (g?.type !== 'maze2' || !near(g.pos, i, 7) || !g.cells[i]) return;
+  const g = game;
+  if (g?.type !== 'maze2' || !near(g.pos, i, g.size) || !g.cells[i] || !g.seen.has(i)) return;
+  const focus = document.activeElement?.dataset.act;
   g.pos = i;
   g.steps++;
+  revealMaze(g);
   if (g.treasures.includes(i) && !g.got.includes(i)) {
     g.got.push(i);
     sound(820);
-    toast('✨ Treasure found!');
+    toast('Cache recovered · ' + g.got.length + '/3');
   }
-  if (i === 40 && g.got.length === 3) {
-    let mode = g.mode;
-    state.counts.trailBest = Math.min(count('trailBest') || g.steps, g.steps);
+  if (i === g.exit && g.got.length === 3) {
+    const mode = g.mode;
+    const record = 'trailBest_' + mode;
+    state.counts[record] = Math.min(count(record) || g.steps, g.steps);
     if (mode !== 'arcade') state.counts[mode] = count(mode) + 1;
+    if (mode === 'mystery') {
+      forestReplay = {
+        size: g.size,
+        cells: g.cells,
+        treasures: g.treasures,
+        start: g.start,
+        exit: g.exit,
+        seen: [...g.seen],
+      };
+    }
     clearGame();
     endV2('treasure', 100, 50);
-    let again = mode === 'arcade' ? 'v2arc:trail' : mode === 'club' ? 'v2club:trail' : 'v2forest:start',
-      back = mode === 'arcade' ? 'v2arcback' : mode === 'club' ? 'v2clubback' : 'v2forestback';
+    if (mode === 'mystery' && g.par)
+      circuitRecord('route', Math.min(100, Math.round((g.par * 100) / g.steps)));
+    const again = mode === 'arcade' ? 'v2arc:trail' : mode === 'club' ? 'v2club:trail' : 'v2forestreplay';
+    const back = mode === 'arcade' ? 'v2arcback' : mode === 'club' ? 'v2clubback' : 'v2forestback';
     zone().innerHTML =
-      bar('🗝️ Treasure Trail', back) +
+      bar('Treasure Trail', back) +
       win(
         '🏆',
-        'All treasures found!',
-        `You opened the secret door in ${g.steps} steps! +100 coins.`,
+        'Route complete',
+        `All caches recovered in ${g.steps} moves.${g.par ? ' Shortest route: ' + g.par + ' moves. Replay with your surveyed map.' : ''}`,
         again,
         back,
       );
     return;
   }
-  if (i === 40) toast('Find the other treasures first!');
+  if (i === g.exit) toast('Exit locked · ' + (3 - g.got.length) + ' caches remaining');
   mazeDraw();
+  if (focus?.startsWith('v2dir:'))
+    document.querySelector(`[data-act="${focus}"]`)?.focus({ preventScroll: true });
 }
 // Open-ended art, with durable per-cell saving and palette.
 const artColors = [
@@ -2044,6 +2592,7 @@ function artDraw() {
     `<p class="play-info">Pick a color and tap squares. Make anything you like!</p><div class="artboard">${g.pixels.map((v, i) => `<button data-act="v2paint:${i}" style="background:${artColors[v]}" aria-label="Paint square ${i + 1}"></button>`).join('')}</div><div class="palette">${artColors.map((c, i) => `<button class="${artColor === i ? 'selected' : ''}" style="background:${c}" data-act="v2color:${i}" aria-label="${i === 0 ? 'Eraser' : 'Color ' + i}">${i === 0 ? '🧽' : ''}</button>`).join('')}</div><div class="big-controls">${btn('💾 Save my art', 'v2artsave')}${btn('Clear canvas', 'v2artclear', 'secondary')}</div>`;
 }
 club = function () {
+  if (game?.type === 'freeArt') return freeDrawView();
   let buddy = ['Ryah', 'Ivy', 'Aisy'].includes(state.buddy) ? state.buddy : 'Ryah';
   return (
     head('💞 Best Friends Club', 'Create, explore and play together.') +
@@ -2052,7 +2601,7 @@ club = function () {
     ) +
     (clubMode
       ? `<div class="v2-panel" id="playzone"></div>`
-      : `<div class="play-grid">${card('trail', ['🗝️', 'Treasure Trail', 'Explore a maze together', 'green', 'PLAY'], 'v2club:trail')}${card('art', ['🎨', 'Art Studio', 'Paint & save your own picture', 'pink', 'CREATE'], 'v2club:art')}</div>`)
+      : `<div class="play-grid">${card('trail', ['🗝️', 'Treasure Trail', 'Explore a hidden maze and track down three caches', 'green', 'PLAY'], 'v2club:trail')}${card('draw', ['✎', 'Drawing Studio', 'Sketch with pens, markers and an eraser', 'purple', ''], 'c9open')}${card('art', ['▦', 'Pixel Art', 'Build a design one square at a time', 'pink', ''], 'v2club:art')}</div>`)
   );
 };
 function openClub(mode) {
@@ -2069,7 +2618,7 @@ mystery = function () {
     (forestOpen
       ? `<div id="playzone" class="v2-panel"></div>`
       : panel(
-          `<div class="play-win"><span class="big">🌳🔮🌈</span><h2>A secret door has appeared!</h2><p>Find three treasures and unlock the rainbow gate. Anyone can explore.</p>${btn('Enter the forest', 'v2forest:start', 'gold full')}</div>`,
+          `<div class="play-win"><span class="big">🌳🔮🌈</span><h2>A secret door has appeared!</h2><p>Uncover passages, recover three caches and find the exit. Anyone can explore.</p>${btn('Enter the forest', 'v2forest:start', 'gold full')}</div>`,
         ))
   );
 };
@@ -2374,7 +2923,7 @@ awards = function () {
   return (
     oldAwards() +
     panel(
-      `<h2>Play records</h2><p>💎 Gem Garden: ${count('gemBest')} gems · 🚀 Sky Dash: ${count('dashBest')} stars · 🗝️ Treasure trail: ${count('trailBest') || '—'} steps</p>`,
+      `<h2>Play records</h2><p>💎 Gem Garden: ${count('gemBest')} gems · 🚀 Sky Dash: ${count('dashBest')} stars · 🗝️ Forest route: ${count('trailBest_mystery') || count('trailBest') || '—'} moves</p>`,
     )
   );
 };
@@ -2402,7 +2951,7 @@ handle = function (a, el) {
     return;
   }
   if (cmd === 'v2gemnew') {
-    gemStart();
+    gemStart(game?.type === 'gem2' && game.movesLeft !== null);
     return;
   }
   if (cmd === 'v2gemhint' && game?.type === 'gem2' && !game.busy) {
@@ -2430,8 +2979,9 @@ handle = function (a, el) {
     return;
   }
   if (cmd === 'v2dir' && game?.type === 'maze2') {
-    let offsets = { up: -7, down: 7, left: -1, right: 1 };
-    if (x in offsets) mazeMove(game.pos + offsets[x]);
+    if (game?.type !== 'maze2') return;
+    const offsets = { up: -game.size, down: game.size, left: -1, right: 1 };
+    if (Object.hasOwn(offsets, x)) mazeMove(game.pos + offsets[x]);
     return;
   }
   if (cmd === 'v2club') {
@@ -2460,6 +3010,10 @@ handle = function (a, el) {
     mazeStart('mystery');
     return;
   }
+  if (cmd === 'v2forestreplay' && page === 'mystery' && forestReplay) {
+    mazeStart('mystery', forestReplay);
+    return;
+  }
   if (cmd === 'v2forestback') {
     navigate('mystery');
     return;
@@ -2480,7 +3034,10 @@ handle = function (a, el) {
     game.pixels.forEach((v, j) => (state.counts['artcell' + j] = v));
     state.counts.club = count('club') + 1;
     endV2('artist', 25, 20);
-    toast('🎨 Your artwork is saved!');
+    toast('Artwork saved.');
+    const colors = new Set(game.pixels.filter(Boolean));
+    const mirrored = game.pixels.every((value, i) => value === game.pixels[i + 7 - 2 * (i % 8)]);
+    circuitSubmit('pixel', [game.pixels.filter(Boolean).length >= 16, colors.size >= 3, mirrored]);
     return;
   }
   if (cmd === 'v2artclear' && game?.type === 'art2') {
@@ -2640,7 +3197,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (game?.type === 'maze2') {
     e.preventDefault();
-    let d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -game.size, ArrowDown: game.size };
     mazeMove(game.pos + d[e.key]);
   }
 });
@@ -2749,6 +3306,7 @@ function cleanStudio3(raw) {
       let seen = new Set();
       out.rooms[k] = {
         theme: Math.floor(clip(r.theme, 0, 3, 0)),
+        finishes: cleanPlayhouseFinishes(r.finishes),
         items: r.items
           .slice(0, 60)
           .filter((i) => i && things.includes(i.id))
@@ -2791,9 +3349,7 @@ const oldHouse3 = house,
   oldBakery3 = bakery,
   oldArcade3 = arcade,
   oldHandle3 = handle,
-  oldGemStart3 = gemStart,
-  oldMazeDraw3 = mazeDraw,
-  oldMazeMove3 = mazeMove;
+  oldGemStart3 = gemStart;
 const c3 = [
   '#fff7e5',
   '#f5c782',
@@ -3179,7 +3735,7 @@ function furnitureSVG3(id) {
   }
   return `<svg viewBox="0 0 120 90" aria-hidden="true">${sh}</svg>`;
 }
-function roomBackdrop3(k, theme) {
+function roomBackdrop3(k, theme, finishes = {}) {
   let palettes = [
       ['#f1d1ef', '#f2cba8'],
       ['#c9e5f9', '#efcfb0'],
@@ -3191,7 +3747,7 @@ function roomBackdrop3(k, theme) {
         ((theme || 0) + ({ bathroom: 1, artroom: 2, playroom: 3, musicroom: 1 }[k] || 0)) % palettes.length
       ],
     g = k === 'garden';
-  return `<svg class="room-bg" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rv3wall" x2="0" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="#fff6ee"/></linearGradient><linearGradient id="rv3floor" x2="0" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="#f5dec7"/></linearGradient></defs>${g ? `<rect width="800" height="300" fill="#b9e8fa"/><circle cx="670" cy="82" r="43" fill="#ffefab"/><g fill="#fff9"><ellipse cx="110" cy="65" rx="65" ry="23"/><ellipse cx="155" cy="52" rx="40" ry="29"/><ellipse cx="450" cy="85" rx="62" ry="20"/></g><path d="M0 265Q130 140 270 252T520 230T800 248V500H0Z" fill="#a0d7a5"/><path d="M0 332Q220 260 420 332T800 308V500H0Z" fill="#bde5ab"/><path d="M320 500Q400 370 420 325Q495 375 560 500Z" fill="#f6dfb5"/><g fill="#86c896"><circle cx="46" cy="215" r="65"/><circle cx="755" cy="206" r="70"/></g><path d="M45 230v99M755 225v100" stroke="#c39a79" stroke-width="15" stroke-linecap="round"/>` : `<rect width="800" height="320" fill="url(#rv3wall)"/><path d="M0 320H800V500H0Z" fill="url(#rv3floor)"/><path d="M0 318H800" stroke="#fff9" stroke-width="9"/><g stroke="#bb977f" stroke-width="2" opacity=".24"><path d="M0 370H800M0 432H800M120 320L0 500M250 320L190 500M400 320V500M550 320L610 500M680 320L800 500"/></g>${playhouseWallArt(k)}<rect x="286" y="32" width="228" height="156" rx="20" fill="#fff8ea" stroke="#c8a5d7" stroke-width="6"/><rect x="299" y="46" width="202" height="130" rx="13" fill="#b5def5"/><path d="M299 131Q355 76 402 135T501 118V176H299Z" fill="#a1d1a2"/><circle cx="465" cy="74" r="19" fill="#fff1ac"/><path d="M400 46V176M299 111H501" stroke="#fff8ea" stroke-width="7"/><path d="M279 30Q247 112 277 191L316 191Q290 106 319 30M481 30Q510 106 484 191L523 191Q553 112 521 30" fill="#efb6d8" stroke="#d3a2d0" stroke-width="3"/><rect x="710" y="132" width="60" height="180" rx="13" fill="#f0d9bc" stroke="#d0b493" stroke-width="3"/><circle cx="721" cy="230" r="5" fill="#bd987c"/>`}</svg>`;
+  return `<svg class="room-bg" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rv3wall" x2="0" y2="1"><stop stop-color="${p[0]}"/><stop offset="1" stop-color="#fff6ee"/></linearGradient><linearGradient id="rv3floor" x2="0" y2="1"><stop stop-color="${p[1]}"/><stop offset="1" stop-color="#f5dec7"/></linearGradient></defs>${g ? `<rect width="800" height="300" fill="#b9e8fa"/><circle cx="670" cy="82" r="43" fill="#ffefab"/><g fill="#fff9"><ellipse cx="110" cy="65" rx="65" ry="23"/><ellipse cx="155" cy="52" rx="40" ry="29"/><ellipse cx="450" cy="85" rx="62" ry="20"/></g><path d="M0 265Q130 140 270 252T520 230T800 248V500H0Z" fill="#a0d7a5"/><path d="M0 332Q220 260 420 332T800 308V500H0Z" fill="#bde5ab"/><path d="M320 500Q400 370 420 325Q495 375 560 500Z" fill="#f6dfb5"/><g fill="#86c896"><circle cx="46" cy="215" r="65"/><circle cx="755" cy="206" r="70"/></g><path d="M45 230v99M755 225v100" stroke="#c39a79" stroke-width="15" stroke-linecap="round"/>` : `${playhouseFinishLayers(finishes, k)}<rect x="286" y="32" width="228" height="156" rx="20" fill="#fff8ea" stroke="#c8a5d7" stroke-width="6"/><rect x="299" y="46" width="202" height="130" rx="13" fill="#b5def5"/><path d="M299 131Q355 76 402 135T501 118V176H299Z" fill="#a1d1a2"/><circle cx="465" cy="74" r="19" fill="#fff1ac"/><path d="M400 46V176M299 111H501" stroke="#fff8ea" stroke-width="7"/><path d="M279 30Q247 112 277 191L316 191Q290 106 319 30M481 30Q510 106 484 191L523 191Q553 112 521 30" fill="#efb6d8" stroke="#d3a2d0" stroke-width="3"/><rect x="710" y="132" width="60" height="180" rx="13" fill="#f0d9bc" stroke="#d0b493" stroke-width="3"/><circle cx="721" cy="230" r="5" fill="#bd987c"/>`}</svg>`;
 }
 const size3 = (id) =>
   playhousePieces[id]?.[2] ||
@@ -3357,7 +3913,7 @@ house = function () {
       .map(([k, n]) => `<button class="${st.room === k ? 'on' : ''}" data-act="v3room:${k}">${n}</button>`)
       .join(
         '',
-      )}</div><div class="rv3-tabs"><button class="${roomMode3 === 'decorate' ? 'on' : ''}" data-act="v3mode:decorate">🪑 Decorate</button><button class="${roomMode3 === 'play' ? 'on' : ''}" data-act="v3mode:play">💗 Play with friends</button></div><div class="rv3-tip" id="roomtip3"><b>👆</b><span>${roomMode3 === 'decorate' ? 'Tap furniture in the shop to add it. <strong>Drag it anywhere in your room.</strong>' : 'Choose a friend below, then tap a bed, toy or snack to play!'}</span></div><div class="rv3-room" id="room3" aria-label="Interactive dollhouse room">${roomBackdrop3(st.room, r.theme)}${renderObjects3()}</div><div class="rv3-room-action">${btn('🎨 Change walls', 'v3wall', 'secondary')}${btn('📦 Put away selected', 'v3putaway', 'secondary', roomSel3 ? '' : 'disabled')}${state.stars.includes('house') ? '' : btn('⭐ Find star', 'star:house', 'gold')}</div><div class="rv3-subhead"><h3>Friends & family</h3><span class="small">Tap to bring them in →</span></div><div class="rv3-tray">${people3.map((n) => `<button class="${r.people[n] ? 'on' : ''}" data-act="v3cast:${n}"><img src="${ART[n] || ART.Rori}" alt="">${n}<small>${r.people[n] ? 'In room' : 'Invite'}</small></button>`).join('')}</div><div class="rv3-subhead"><h3>Furniture shop</h3><span class="small">Tap to add · drag to move</span></div><div class="rv3-tabs">${[
+      )}</div><div class="rv3-tabs"><button class="${roomMode3 === 'decorate' ? 'on' : ''}" data-act="v3mode:decorate">🪑 Decorate</button><button class="${roomMode3 === 'play' ? 'on' : ''}" data-act="v3mode:play">💗 Play with friends</button></div><div class="rv3-tip" id="roomtip3"><b>👆</b><span>${roomMode3 === 'decorate' ? 'Tap furniture in the shop to add it. <strong>Drag it anywhere in your room.</strong>' : 'Choose a friend below, then tap a bed, toy or snack to play!'}</span></div><div class="rv3-room" id="room3" aria-label="Interactive dollhouse room">${roomBackdrop3(st.room, r.theme, r.finishes)}${renderObjects3()}</div><div class="rv3-room-action">${btn('🎨 Change walls', 'v3wall', 'secondary')}${btn('📦 Put away selected', 'v3putaway', 'secondary', roomSel3 ? '' : 'disabled')}${state.stars.includes('house') ? '' : btn('⭐ Find star', 'star:house', 'gold')}</div><div class="rv3-subhead"><h3>Friends & family</h3><span class="small">Tap to bring them in →</span></div><div class="rv3-tray">${people3.map((n) => `<button class="${r.people[n] ? 'on' : ''}" data-act="v3cast:${n}"><img src="${ART[n] || ART.Rori}" alt="">${n}<small>${r.people[n] ? 'In room' : 'Invite'}</small></button>`).join('')}</div><div class="rv3-subhead"><h3>Furniture shop</h3><span class="small">Tap to add · drag to move</span></div><div class="rv3-tabs">${[
       ['all', 'All'],
       ['furniture', 'Furniture'],
       ['kitchen', 'Kitchen'],
@@ -3713,45 +4269,45 @@ const teach3 = {
     steps: [
       ['⬇️', 'Watch the stars move down toward Rori.'],
       ['👆', 'Tap Left, Middle or Right to move into that lane.'],
-      ['🌈', 'Catch stars until you reach the rainbow.'],
+      ['🌈', 'Build streaks for bonus stars. In Storm run, collect shields and avoid lightning.'],
     ],
-    brief: 'Tap one of the three lanes to catch the falling stars. There is no penalty for a miss.',
+    brief: 'Steer across three lanes. Watch the next gate before switching.',
   },
   trail: {
     demo: '👧　·　💎　🚪',
     steps: [
-      ['💎', 'Tap a treasure or a path square to walk there.'],
+      ['💎', 'Explore one square at a time to reveal nearby passages.'],
       ['🗝️', 'Collect all three treasures.'],
-      ['🌈', 'Tap the rainbow door to finish.'],
+      ['🌈', 'Reach the exit after recovering all the caches.'],
     ],
-    brief: 'Tap a path square or treasure and Rori will walk there. Find all three, then go to the door.',
+    brief: 'Explore one step at a time. Recover the three caches to unlock the exit.',
   },
   memory: {
     demo: '🌈　❔　🌈',
     steps: [
       ['👆', 'Tap one card to turn it over.'],
       ['👆', 'Tap another card. Find two pictures that match.'],
-      ['🏆', 'Remember the pictures and find all six pairs.'],
+      ['🏆', 'Remember the pictures and try to clear the 8- or 10-pair board within par.'],
     ],
-    brief: 'Turn over two cards at a time. Match all six pairs.',
+    brief: 'Turn over two cards at a time. Match the board within par.',
   },
   bubble: {
     demo: '🫧　🫧　🫧',
     steps: [
       ['👀', 'Look for the bubbles in the play area.'],
-      ['👆', 'Tap a bubble to pop it. More appear!'],
-      ['⭐', 'Pop as many as you want in 20 seconds.'],
+      ['👆', 'Pop the symbols in order. Gold stars can stand in for any symbol.'],
+      ['⭐', 'Keep the combo going for 24 seconds. Avoid the trap.'],
     ],
-    brief: 'Tap the floating bubbles! The clock starts only when you press Play.',
+    brief: 'Pop the next symbol in the queue.',
   },
   rhythm: {
-    demo: '🟣　🟩　⭐',
+    demo: 'D　 F　 J　 K',
     steps: [
-      ['👀', 'Watch the dot move along the bar.'],
-      ['👆', 'Tap the big button when the dot is inside the green area.'],
-      ['🎵', 'Try eight times and collect your stars.'],
+      ['👀', 'Watch for stars falling down the four lanes.'],
+      ['👆', 'Tap that lane as its star reaches the line. Use D, F, J, K on a keyboard.'],
+      ['🎵', 'Build a combo with consecutive hits. Try Syncopation for faster offbeat notes.'],
     ],
-    brief: 'Tap the button when the moving dot reaches the green area.',
+    brief: 'Hit each falling star at the line.',
   },
 };
 function lesson3(id) {
@@ -3777,64 +4333,18 @@ arcade = function () {
     );
   return out;
 };
-gemStart = function () {
-  oldGemStart3();
-  if (game?.type === 'gem2') {
+gemStart = function (limited = false) {
+  oldGemStart3(limited);
+  if (!limited && game?.type === 'gem2') {
     game.hint = gemHint(game.board) || [];
     game.message = 'First move: tap the two glowing gems, one after the other.';
     gemDraw();
   }
 };
-function route3(g, target) {
-  let seen = new Set([g.pos]),
-    q = [[g.pos]];
-  while (q.length) {
-    let p = q.shift(),
-      at = p.at(-1);
-    if (at === target) return p.slice(1);
-    for (let k of [at - 7, at + 7, at - 1, at + 1])
-      if (near(at, k, 7) && g.cells[k] && !seen.has(k)) {
-        seen.add(k);
-        q.push([...p, k]);
-      }
-  }
-  return [];
-}
-let walk3 = 0;
-mazeMove = function (i) {
-  let g = game;
-  if (g?.type !== 'maze2' || !Number.isInteger(i) || !g.cells[i] || i === g.pos) return;
-  let seq = route3(g, i);
-  if (!seq.length) return;
-  let token = ++walk3;
-  function step() {
-    if (game !== g || walk3 !== token || !seq.length) return;
-    oldMazeMove3(seq.shift());
-    if (seq.length && game === g) later(step, 125);
-  }
-  step();
-};
-mazeDraw = function () {
-  oldMazeDraw3();
-  let g = game,
-    z = zone();
-  if (g?.type !== 'maze2' || !z) return;
-  let text =
-    g.got.length === 3
-      ? 'All treasures found! Tap the rainbow door.'
-      : 'Tap a treasure, or any path square, and your friend will walk there.';
-  let msg = z.querySelector('.play-info');
-  if (msg) msg.textContent = text;
-  z.insertAdjacentHTML(
-    'beforeend',
-    `<div class="big-controls">${btn('💡 Show next step', 'v3mazehint', 'secondary')}</div>`,
-  );
-};
 navigationHooks.unshift((p) => {
   if (page !== p) {
     drag3 = null;
     paint3 = null;
-    walk3++;
     if (p === 'bakery') bakeryMode3 = 'design';
     if (p === 'house') roomSel3 = '';
   }
@@ -3853,13 +4363,6 @@ handle = function (a, el) {
   }
   if (cmd === 'v3start' && teach3[x]) {
     oldHandle3('v2arc:' + x, el);
-    return;
-  }
-  if (cmd === 'v3mazehint' && game?.type === 'maze2') {
-    let g = game,
-      t = g.treasures.find((p) => !g.got.includes(p)) ?? 40,
-      steps = route3(g, t);
-    if (steps.length) mazeMove(steps[0]);
     return;
   }
   if (cmd === 'v3room') {
@@ -4301,7 +4804,7 @@ function scene4() {
     r = room4(),
     [e, n] = roomTitle4[st.room];
   return (
-    roomBackdrop3(st.room, r.theme) +
+    roomBackdrop3(st.room, r.theme, r.finishes) +
     `<span class="rv4-scene-badge">${e} ${n}</span>${objects4()}${state.stars.includes('house') ? '' : `<button class="rv4-star" data-act="star:house" aria-label="Find Thor’s hidden star">⭐</button>`}`
   );
 }
@@ -4323,7 +4826,9 @@ function refreshRoom4() {
   let tray = $('#rv4tray'),
     x = tray?.scrollLeft || 0,
     y = tray?.scrollTop || 0;
+  const finishesOpen = $('#playhouse-finishes')?.open;
   rerender();
+  if (finishesOpen && $('#playhouse-finishes')) $('#playhouse-finishes').open = true;
   let nt = $('#rv4tray');
   if (nt) {
     nt.scrollLeft = x;
@@ -4511,8 +5016,8 @@ function tray4() {
     .join('');
 }
 house = function () {
-  let st = studio3();
-  room4();
+  const st = studio3(),
+    r = room4();
   const editId = selected4.startsWith('p_') ? selected4.slice(2) : '';
   return `<section class="rv4-studio playhouse-expanded"><div class="rv4-roomhead"><button class="btn secondary" data-act="go:world" aria-label="Back to world">‹ World</button><div><h1>Rori’s Playhouse</h1></div>${btn(focus4 ? 'Exit large view' : '⛶ Large view', 'v4focus', 'secondary')}</div><div class="rv4-rooms">${Object.entries(
     roomTitle4,
@@ -4523,7 +5028,7 @@ house = function () {
     )
     .join(
       '',
-    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button data-act="v4wall">🎨 Room color</button><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button></div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div></div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
+    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button>${st.room === 'musicroom' ? '<button data-act="c8loft">Submit soundstage</button>' : ''}</div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div>${st.room === 'garden' ? '' : playhouseFinishes(r)}</div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
     cat4,
   )
     .map(
@@ -4907,14 +5412,6 @@ handle = function (a, el) {
     undoRoom4();
     return;
   }
-  if (cmd === 'v4wall') {
-    snapshot4();
-    room4().theme = (room4().theme + 1) % 4;
-    persist4();
-    sceneRefresh4();
-    tip4('New room colors!');
-    return;
-  }
   if (cmd === 'v4store') {
     if (selected4 && remove4(selected4)) {
       refreshRoom4();
@@ -5249,6 +5746,121 @@ registerActivityActions('h5', (action) => {
   if (command === 'h5edit') dollEditor(id);
 });
 
+// src/playhouse-finishes.js
+let finishTab = 'floor';
+
+function cleanPlayhouseFinishes(raw) {
+  const finishes = {};
+  for (const [part, [, choices]] of Object.entries(playhouseFinishOptions)) {
+    const value = raw?.[part];
+    if (typeof value !== 'string') continue;
+    if (Object.hasOwn(choices, value) || (part === 'paint' && /^#[a-f0-9]{6}$/i.test(value)))
+      finishes[part] = value;
+  }
+  return finishes;
+}
+
+function finishPattern(id, option) {
+  const [, width, height, art] = option;
+  return art
+    ? `<pattern id="${id}" width="${width}" height="${height}" patternUnits="userSpaceOnUse">${art}</pattern>`
+    : '';
+}
+
+function playhouseFinishLayers(finish, room) {
+  const floor = playhouseFloors[finish.floor] || playhouseFloors.auto;
+  const paper = playhouseWallpapers[finish.paper] || playhouseWallpapers.auto;
+  const paint = playhousePaints[finish.paint]?.[1];
+  const wall = finish.paint && finish.paint !== 'auto' ? paint || finish.paint : 'url(#rv3wall)';
+  const floorSurface = floor[3] ? 'url(#room-material)' : 'url(#rv3floor)';
+  return `<defs>${finishPattern('room-material', floor)}${finishPattern('room-paper', paper)}</defs>
+    <rect width="800" height="320" fill="${wall}" data-finish-part="paint"/>
+    ${paper[3] ? '<rect width="800" height="320" fill="url(#room-paper)" data-finish-part="paper"/>' : paper === playhouseWallpapers.auto ? playhouseWallArt(room) : ''}
+    <rect y="320" width="800" height="180" fill="${floorSurface}" data-finish-part="floor"/>
+    ${floor[3] ? '' : '<path d="M0 370H800M0 432H800M120 320L0 500M250 320L190 500M400 320V500M550 320L610 500M680 320L800 500" fill="none" stroke="#bb977f" stroke-width="2" opacity=".24"/>'}
+    <path d="M0 318H800" stroke="#fff9" stroke-width="9"/>
+    ${['left', 'right']
+      .map((side, index) => {
+        const picture = playhousePictures[finish[side]];
+        return picture?.[1]
+          ? `<g data-finish-part="${side}" transform="translate(${index ? 552 : 95} 119)"><rect x="-8" y="-8" width="116" height="86" rx="3" fill="#533d43" stroke="#dab99b" stroke-width="2"/><rect x="-3" y="-3" width="106" height="76" fill="#fff7e5"/>${picture[1]}</g>`
+          : '';
+      })
+      .join('')}`;
+}
+
+function playhouseFinishSwatch(part, id, choice) {
+  const preview = 'finish-' + part + '-' + id;
+  if (part === 'left' || part === 'right')
+    return choice[1] ? `<svg viewBox="0 0 100 70" aria-hidden="true">${choice[1]}</svg>` : '';
+  if (part === 'paint') return `<span class="finish-solid" style="background:${choice[1]}"></span>`;
+  return choice[3]
+    ? `<svg viewBox="0 0 100 44" aria-hidden="true"><defs>${finishPattern(preview, choice)}</defs><rect width="100" height="44" fill="#d5dcd7"/><rect width="100" height="44" fill="url(#${preview})"/></svg>`
+    : '';
+}
+
+function finishChoices(finish) {
+  const [label, choices, fallback] = playhouseFinishOptions[finishTab];
+  const selected = finish[finishTab] || fallback;
+  return `<div class="finish-options" role="group" aria-label="${label}">
+    ${Object.entries(choices)
+      .map(
+        ([id, option]) =>
+          `<button class="finish-swatch" data-act="h6finish:${finishTab}:${id}" aria-pressed="${selected === id}">${playhouseFinishSwatch(finishTab, id, option)}<span>${option[0]}</span></button>`,
+      )
+      .join('')}
+    ${finishTab === 'paint' ? `<label class="finish-custom">Custom paint <input id="finish-custom-paint" type="color" value="${playhousePaints[selected]?.[1] || selected}"></label>` : ''}
+  </div>`;
+}
+
+function playhouseFinishes(room) {
+  return `<details class="playhouse-finishes" id="playhouse-finishes"><summary>Floor, walls & pictures</summary>
+    <div class="finish-tabs" role="group" aria-label="Room finishes">${Object.entries(playhouseFinishOptions)
+      .map(
+        ([id, [label]]) =>
+          `<button data-act="h6tab:${id}" aria-pressed="${finishTab === id}">${label}</button>`,
+      )
+      .join('')}</div>
+    <div id="finish-choices">${finishChoices(room.finishes || {})}</div>
+  </details>`;
+}
+
+function applyPlayhouseFinish(part, value) {
+  const room = room4();
+  const next = cleanPlayhouseFinishes({ [part]: value });
+  if (!Object.hasOwn(next, part) || room.finishes?.[part] === value) return;
+  snapshot4();
+  room.finishes = { ...room.finishes, ...next };
+  persist4();
+  sceneRefresh4();
+  document.querySelectorAll('.finish-swatch').forEach((element) => {
+    element.setAttribute('aria-pressed', String(element.dataset.act === `h6finish:${part}:${value}`));
+  });
+  tip4(playhouseFinishOptions[part][0] + ' updated.');
+}
+
+registerActivityActions('h6', (action) => {
+  const [command, part, value] = action.split(':');
+  if (page !== 'house' || studio3().room === 'garden' || !Object.hasOwn(playhouseFinishOptions, part)) return;
+  if (command === 'h6finish' && part === finishTab && Object.hasOwn(playhouseFinishOptions[part][1], value)) {
+    applyPlayhouseFinish(part, value);
+    if (part === 'paint') $('#finish-custom-paint').value = playhousePaints[value][1];
+  }
+  if (command === 'h6tab') {
+    finishTab = part;
+    document.querySelectorAll('.finish-tabs button').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.act === action));
+    });
+    $('#finish-choices').innerHTML = finishChoices(room4().finishes || {});
+  }
+});
+
+document.addEventListener('change', (event) => {
+  if (event.target.id === 'finish-custom-paint' && page === 'house' && studio3().room !== 'garden') {
+    applyPlayhouseFinish('paint', event.target.value);
+  }
+});
+
 // src/bakery.js
 function book51() {
   return {
@@ -5403,16 +6015,21 @@ function advance51(a) {
 function serve51() {
   let b = cook51();
   if (b.step !== 'decorate' || studio3().type !== rec51()?.[1]) return false;
+  const dessert = draft3();
+  const stamps = new Set(dessert.marks.filter((mark) => mark.t === 'stamp').map((mark) => mark.kind));
+  const colors = new Set(dessert.marks.map((mark) => mark.c));
+  if (dessert.iced) colors.add(dessert.icing);
   saveDessert3();
   b.step = 'served';
   save();
   reward(60, 35, 'bakery');
+  circuitSubmit('bakery', [dessert.iced, stamps.size >= 2, colors.size >= 3]);
   return true;
 }
 const svg51 = (v, c) =>
   `<svg viewBox="${v}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${c}</svg>`;
 function bg51() {
-  return `<svg class="c51bg" viewBox="0 0 900 470" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile51" width="65" height="42" patternUnits="userSpaceOnUse"><rect width="65" height="42" fill="#fff5e7"/><path d="M0 0H65V42H0Z" fill="none" stroke="#e9cdd1" stroke-width="2"/></pattern><linearGradient id="wall51" x2="0" y2="1"><stop stop-color="#edbad0"/><stop offset="1" stop-color="#fff0e3"/></linearGradient></defs><rect width="900" height="470" fill="url(#wall51)"/><rect y="167" width="900" height="178" fill="url(#tile51)"/><rect x="18" y="15" width="252" height="148" rx="13" fill="#b8dfec" stroke="#fff6e6" stroke-width="8"/><path d="M22 119Q91 70 147 119T265 103V160H22Z" fill="#a5cfa6"/><circle cx="221" cy="48" r="18" fill="#fff1aa"/><path d="M144 18V161M20 89H269" stroke="#fff9ef" stroke-width="7"/><path d="M10 9H280V39Q266 60 253 39Q239 60 226 39Q212 60 199 39Q185 60 172 39Q158 60 145 39Q131 60 118 39Q104 60 91 39Q77 60 64 39Q50 60 37 39Q23 60 10 39Z" fill="#e093b6"/><path d="M37 10H64V39Q50 60 37 39ZM91 10H118V39Q104 60 91 39ZM145 10H172V39Q158 60 145 39ZM199 10H226V39Q212 60 199 39ZM253 10H280V39Q266 60 253 39Z" fill="#fff0dc"/><rect x="302" y="15" width="303" height="62" rx="19" fill="#ad6d96" stroke="#fff9e7" stroke-width="4"/><text x="453" y="42" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="25" fill="#fff8ed">Rori’s Bakery</text><text x="453" y="61" text-anchor="middle" font-family="sans-serif" font-size="10" letter-spacing="3" fill="#fff0e3">FRESHLY BAKED WITH LOVE</text>${Array.from({ length: 6 }, (_, i) => `<g transform="translate(${320 + i * 45} 94)"><rect y="8" width="33" height="49" rx="8" fill="${['#fff2d3', '#acd9e2', '#eab8ce', '#b8ddb8', '#f8d68d', '#d8c3ec'][i]}" stroke="#bb96a8" stroke-width="2"/><rect x="2" width="29" height="13" rx="5" fill="#a892b5"/><rect x="5" y="27" width="23" height="14" rx="4" fill="#fffaf0"/></g>`).join('')}<rect x="303" y="150" width="306" height="14" rx="5" fill="#bb8e80"/><rect x="303" y="230" width="306" height="13" rx="5" fill="#bb8e80"/><path d="M325 187h85q-8 42-42 42t-43-42M427 187h85q-8 42-42 42t-43-42" fill="#c3add9" stroke="#a486b4" stroke-width="3"/><path d="M535 172v46m28-46v46m27-46v46" stroke="#ac899b" stroke-width="7" stroke-linecap="round"/><rect x="635" y="20" width="244" height="300" rx="15" fill="#b2d6ce" stroke="#84b8b2" stroke-width="5"/><rect x="646" y="34" width="106" height="116" rx="8" fill="#c9e7df" stroke="#fff5e5" stroke-width="3"/><rect x="762" y="34" width="106" height="116" rx="8" fill="#c9e7df" stroke="#fff5e5" stroke-width="3"/><path d="M734 79v24m43-24v24" stroke="#b58ca5" stroke-width="6" stroke-linecap="round"/><rect x="647" y="168" width="218" height="132" rx="11" fill="#f2dfdc" stroke="#ad9bab" stroke-width="4"/><rect x="661" y="188" width="190" height="92" rx="10" fill="#78667d"/><rect x="674" y="199" width="164" height="69" rx="7" fill="#a0b9bf"/><path d="M687 219h137m-137 24h137" stroke="#eaf4f0" stroke-width="3"/><rect x="17" y="183" width="257" height="158" rx="15" fill="#d8eef0" stroke="#b8a0b7" stroke-width="5"/><rect x="28" y="195" width="235" height="132" rx="9" fill="#fff" opacity=".46"/><path d="M28 279H263" stroke="#bba1b5" stroke-width="3"/>${[0, 1, 2, 3, 4].map((i) => `<g transform="translate(${40 + i * 43} 226)"><path d="M0 13H30L24 34H6Z" fill="#c6a8d8"/><path d="M0 15Q-7 3 6 2Q8-11 15-10Q24-7 24 2Q37 6 30 15Z" fill="${['#e9a4c2', '#fff2d1', '#bfa8e3', '#a3d3c0', '#f7d18a'][i]}"/><circle cx="15" cy="-11" r="4" fill="#d85d79"/></g>`).join('')}<g fill="#dcb17e" stroke="#b88e71" stroke-width="2"><ellipse cx="68" cy="302" rx="27" ry="12"/><ellipse cx="141" cy="302" rx="27" ry="12"/><ellipse cx="216" cy="302" rx="27" ry="12"/></g><rect y="345" width="900" height="125" fill="#c58ba7"/>${[20, 240, 460, 680].map((x) => `<rect x="${x}" y="362" width="200" height="102" rx="11" fill="#e0adc6" stroke="#b67b9e" stroke-width="3"/><path d="M${x + 64} 381h72" stroke="#fff0df" stroke-width="6" stroke-linecap="round"/>`).join('')}<rect y="314" width="900" height="39" rx="7" fill="#e9c3a4" stroke="#fff3df" stroke-width="4"/></svg>`;
+  return `<svg class="c51bg" viewBox="0 0 900 470" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile51" width="65" height="42" patternUnits="userSpaceOnUse"><rect width="65" height="42" fill="#fff5e7"/><path d="M0 0H65V42H0Z" fill="none" stroke="#e9cdd1" stroke-width="2"/></pattern><linearGradient id="wall51" x2="0" y2="1"><stop stop-color="#edbad0"/><stop offset="1" stop-color="#fff0e3"/></linearGradient></defs><rect width="900" height="470" fill="url(#wall51)"/><rect y="167" width="900" height="178" fill="url(#tile51)"/><rect x="18" y="15" width="252" height="148" rx="13" fill="#b8dfec" stroke="#fff6e6" stroke-width="8"/><path d="M22 119Q91 70 147 119T265 103V160H22Z" fill="#a5cfa6"/><circle cx="221" cy="48" r="18" fill="#fff1aa"/><path d="M144 18V161M20 89H269" stroke="#fff9ef" stroke-width="7"/><path d="M10 9H280V39Q266 60 253 39Q239 60 226 39Q212 60 199 39Q185 60 172 39Q158 60 145 39Q131 60 118 39Q104 60 91 39Q77 60 64 39Q50 60 37 39Q23 60 10 39Z" fill="#e093b6"/><path d="M37 10H64V39Q50 60 37 39ZM91 10H118V39Q104 60 91 39ZM145 10H172V39Q158 60 145 39ZM199 10H226V39Q212 60 199 39ZM253 10H280V39Q266 60 253 39Z" fill="#fff0dc"/><rect x="302" y="15" width="303" height="62" rx="19" fill="#ad6d96" stroke="#fff9e7" stroke-width="4"/><text x="453" y="42" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="25" fill="#fff8ed">Rori’s Bakery</text><text x="453" y="61" text-anchor="middle" font-family="sans-serif" font-size="10" letter-spacing="3" fill="#fff0e3">TEST KITCHEN</text>${Array.from({ length: 6 }, (_, i) => `<g transform="translate(${320 + i * 45} 94)"><rect y="8" width="33" height="49" rx="8" fill="${['#fff2d3', '#acd9e2', '#eab8ce', '#b8ddb8', '#f8d68d', '#d8c3ec'][i]}" stroke="#bb96a8" stroke-width="2"/><rect x="2" width="29" height="13" rx="5" fill="#a892b5"/><rect x="5" y="27" width="23" height="14" rx="4" fill="#fffaf0"/></g>`).join('')}<rect x="303" y="150" width="306" height="14" rx="5" fill="#bb8e80"/><rect x="303" y="230" width="306" height="13" rx="5" fill="#bb8e80"/><path d="M325 187h85q-8 42-42 42t-43-42M427 187h85q-8 42-42 42t-43-42" fill="#c3add9" stroke="#a486b4" stroke-width="3"/><path d="M535 172v46m28-46v46m27-46v46" stroke="#ac899b" stroke-width="7" stroke-linecap="round"/><rect x="635" y="20" width="244" height="300" rx="15" fill="#b2d6ce" stroke="#84b8b2" stroke-width="5"/><rect x="646" y="34" width="106" height="116" rx="8" fill="#c9e7df" stroke="#fff5e5" stroke-width="3"/><rect x="762" y="34" width="106" height="116" rx="8" fill="#c9e7df" stroke="#fff5e5" stroke-width="3"/><path d="M734 79v24m43-24v24" stroke="#b58ca5" stroke-width="6" stroke-linecap="round"/><rect x="647" y="168" width="218" height="132" rx="11" fill="#f2dfdc" stroke="#ad9bab" stroke-width="4"/><rect x="661" y="188" width="190" height="92" rx="10" fill="#78667d"/><rect x="674" y="199" width="164" height="69" rx="7" fill="#a0b9bf"/><path d="M687 219h137m-137 24h137" stroke="#eaf4f0" stroke-width="3"/><rect x="17" y="183" width="257" height="158" rx="15" fill="#d8eef0" stroke="#b8a0b7" stroke-width="5"/><rect x="28" y="195" width="235" height="132" rx="9" fill="#fff" opacity=".46"/><path d="M28 279H263" stroke="#bba1b5" stroke-width="3"/>${[0, 1, 2, 3, 4].map((i) => `<g transform="translate(${40 + i * 43} 226)"><path d="M0 13H30L24 34H6Z" fill="#c6a8d8"/><path d="M0 15Q-7 3 6 2Q8-11 15-10Q24-7 24 2Q37 6 30 15Z" fill="${['#e9a4c2', '#fff2d1', '#bfa8e3', '#a3d3c0', '#f7d18a'][i]}"/><circle cx="15" cy="-11" r="4" fill="#d85d79"/></g>`).join('')}<g fill="#dcb17e" stroke="#b88e71" stroke-width="2"><ellipse cx="68" cy="302" rx="27" ry="12"/><ellipse cx="141" cy="302" rx="27" ry="12"/><ellipse cx="216" cy="302" rx="27" ry="12"/></g><rect y="345" width="900" height="125" fill="#c58ba7"/>${[20, 240, 460, 680].map((x) => `<rect x="${x}" y="362" width="200" height="102" rx="11" fill="#e0adc6" stroke="#b67b9e" stroke-width="3"/><path d="M${x + 64} 381h72" stroke="#fff0df" stroke-width="6" stroke-linecap="round"/>`).join('')}<rect y="314" width="900" height="39" rx="7" fill="#e9c3a4" stroke="#fff3df" stroke-width="4"/></svg>`;
 }
 function ingredient51(id) {
   let [n, , c, a] = ing51[id];
@@ -5508,7 +6125,7 @@ function view51() {
     o = '',
     c = '';
   if (s === 'choose')
-    return `<section class="c51">${top51('Everything is free', state.stars.includes('bakery') ? '' : btn('⭐ Star', 'star:bakery', 'gold'))}<div class="c51scene" style="height:clamp(170px,28dvh,280px)">${bg51()}</div>${tip51('Noni', 'Pick a recipe! We’ll bake from scratch together.')}<h2>Recipe book</h2><div class="c51recipes">${Object.entries(
+    return `<section class="c51">${top51('Recipe selection', state.stars.includes('bakery') ? '' : btn('⭐ Star', 'star:bakery', 'gold'))}<div class="c51scene" style="height:clamp(170px,28dvh,280px)">${bg51()}</div>${tip51('Noni', 'Pick a recipe! We’ll bake from scratch together.')}<h2>Recipe book</h2><div class="c51recipes">${Object.entries(
       bk51,
     )
       .map(
@@ -6988,8 +7605,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
 // src/gym-and-pets.js
 (function installAdventure6() {
   // RoriVerse 6.0 — original illustrated activity scenes. All rewards are optional; no fees.
-  const originalPets = pets,
-    originalIsland = island,
+  const originalIsland = island,
     originalHandle = handle;
   people.Aisy = ['Cousin', 'Let’s explore, bake and play together!'];
   if (!people3.includes('Aisy')) people3.push('Aisy');
@@ -7211,15 +7827,34 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     let coat = n === 'Lily' ? '#39353e' : '#4b423d';
     return `<div class="rv6-dog-art"><svg viewBox="0 0 190 122" aria-hidden="true"><g fill="none" stroke="${coat}" stroke-linecap="round"><path class="rv6-tail" d="M43 56Q8 51 15 20" stroke-width="12"/><path class="rv6-dog-leg one" d="M56 83L47 109H34" stroke-width="13"/><path class="rv6-dog-leg two" d="M77 84L80 111H94" stroke-width="13"/><path class="rv6-dog-leg three" d="M119 81L112 111H100" stroke-width="13"/><path class="rv6-dog-leg four" d="M137 78L145 108H159" stroke-width="13"/></g><ellipse cx="94" cy="68" rx="58" ry="28" fill="${coat}"/><ellipse cx="124" cy="65" rx="15" ry="26" fill="${n === 'Lily' ? '#fff6e9' : '#b39479'}" opacity=".65"/><path d="M134 52L142 82" stroke="${n === 'Lily' ? '#d78cae' : '#81b6de'}" stroke-width="8" stroke-linecap="round"/></svg><img src="${ART[n]}" alt="" draggable="false"><span class="rv6-carry">${toys6[toy][0]}</span></div>`;
   }
-  function fetchGame6() {
+  function fetchGame6(relay = false) {
     clearGame();
     game = { type: 'fetch6', pet, toy: 'ball', at: 0, busy: false, land: 72, landY: 72 };
+    if (relay) {
+      const toys = shuffle(Object.keys(toys6));
+      game.relay = {
+        plan: shuffle(['near', 'mid', 'far']).map((lane, i) => ({ lane, toy: toys[i] })),
+        hits: [],
+        started: false,
+      };
+    }
     rerender();
+  }
+  function relayCard(g) {
+    const relay = g.relay;
+    if (!relay) return '';
+    if (!relay.started)
+      return `<section class="circuit-relay">
+      <h2>Memorize the play</h2><ol>${relay.plan.map(({ lane, toy }) => `<li>${toys6[toy][1]} → ${lane === 'mid' ? 'Middle' : lane}</li>`).join('')}</ol>
+      ${btn('Hide play and start', 'r6relaystart', 'gold')}</section>`;
+    return `<section class="circuit-relay" role="status"><h2>${relay.hits.length === 3 ? 'Relay complete' : 'Throw ' + (relay.hits.length + 1) + ' of 3'}</h2>
+      <p>${relay.hits.filter(Boolean).length} correct${relay.hits.length ? (relay.hits.at(-1) ? ' · Last throw on target' : ' · Last throw missed') : ''}</p>
+      ${relay.hits.length === 3 ? btn('Run a new play', 'r6relay', 'gold') : ''}</section>`;
   }
   function fetchView6() {
     let g = game,
       t = toys6[g.toy];
-    return `<section class="rv6">${header6('🐾 Fetch with ' + g.pet, 'Play together in the dog park.', 'v2petback')}${petSwitcher(g.busy)}<div class="rv6-row">${Object.entries(
+    return `<section class="rv6">${header6(g.relay ? 'Fetch Relay' : '🐾 Fetch with ' + g.pet, g.relay ? 'Match each toy to its assigned target.' : 'Play together in the dog park.', 'v2petback')}${relayCard(g)}${petSwitcher(g.busy)}<div class="rv6-row">${Object.entries(
       toys6,
     )
       .map(([k, v]) => b6(`<b>${v[0]}</b>${v[1]}`, 'r6toy:' + k, g.toy === k, g.busy))
@@ -7239,11 +7874,12 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       )}</div><div class="rv6-tip" role="status">${g.busy ? `Watch ${g.pet} run after the ${t[1].toLowerCase()} and bring it back!` : g.at ? `💗 ${g.pet} brought it back! Choose another toy or throw again.` : `Tap a target on the grass, tap Throw, or flick the toy toward the park.`}</div><div class="rv6-row">${btn('Throw ' + t[0], 'r6throw:mid', 'gold full', g.busy ? 'disabled' : '')}${btn('Back to garden', 'v2petback', 'secondary')}</div><div class="rv6-row spread"><strong>🐾 Fetches: ${g.at}</strong><span>${g.at >= 6 ? '🏅 Great team! Keep playing.' : 'No timer · no misses'}</span></div>${meter(Math.min(g.at, 6), 6)}</section>`;
   }
   pets = function () {
-    return game?.type === 'fetch6' ? fetchView6() : originalPets(petSwitcher(false));
+    return game?.type === 'fetch6' ? fetchView6() : petSalonView(petSwitcher(false));
   };
   function throw6(which) {
     let g = game;
     if (page !== 'pets' || g?.type !== 'fetch6' || g.busy) return;
+    if (g.relay && (!g.relay.started || g.relay.hits.length >= 3)) return;
     let loc = { near: [55, 70], mid: [72, 72], far: [86, 69] }[which];
     if (!loc) return;
     [g.land, g.landY] = loc;
@@ -7257,6 +7893,11 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       if (game !== g || page !== 'pets') return;
       g.busy = false;
       g.at++;
+      if (g.relay) {
+        const target = g.relay.plan[g.relay.hits.length];
+        g.relay.hits.push(target.lane === which && target.toy === g.toy);
+        if (g.relay.hits.length === 3) circuitRecord('relay', g.relay.hits.filter(Boolean).length);
+      }
       state.pets[g.pet].fun = 100;
       save();
       if (g.at % 6 === 0) {
@@ -7312,8 +7953,13 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       rerender();
       return;
     }
-    if (cmd === 'v2fetch' && page === 'pets') {
-      fetchGame6();
+    if ((cmd === 'v2fetch' || cmd === 'r6relay') && page === 'pets' && !game?.busy) {
+      fetchGame6(cmd === 'r6relay');
+      return;
+    }
+    if (cmd === 'r6relaystart' && page === 'pets' && game?.relay && !game.relay.started) {
+      game.relay.started = true;
+      rerender();
       return;
     }
     if (cmd === 'r6toy') {
@@ -8123,6 +8769,10 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     g.meet.result = { ...medal(score), record };
     g.complete = true;
     endV2('gym', 25 + Math.floor(score / 10), 30);
+    circuitRecord(
+      'gym',
+      Object.keys(stations).filter((station) => count('gymMeetBest_' + station) >= 195).length,
+    );
     redraw();
     $('[data-act="g1meet"]')?.focus({ preventScroll: true });
   }
@@ -9021,7 +9671,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
   }
   fashion = function () {
     let a = look();
-    return `<section class="f7studio"><div class="f7header">${btn('‹ World', 'go:world', 'secondary')}<div><h1>👗 Rori’s Fashion Studio</h1><p class="small">Dress up, mix and match, and walk the runway.</p></div></div>${characterSwitcher(fashionCast(), 'Dress up', 'f7cast')}<div class="f7main"><div class="f7preview"><div class="f7stage ${show ? 'f7show' : ''}" id="f7stage">${roomArt()}${model(a)}<div class="f7spot"></div></div><button class="f7browse" data-act="f7browse">Wardrobe ↓</button><div class="f7viewbuttons" aria-label="Avatar view">${[
+    return `<section class="f7studio"><div class="f7header">${btn('‹ World', 'go:world', 'secondary')}<div><h1>👗 Rori’s Fashion Studio</h1><p class="small">Build a look, save it, or submit it to the runway brief.</p></div></div>${characterSwitcher(fashionCast(), 'Dress up', 'f7cast')}<div class="f7main"><div class="f7preview"><div class="f7stage ${show ? 'f7show' : ''}" id="f7stage">${roomArt()}${model(a)}<div class="f7spot"></div></div><button class="f7browse" data-act="f7browse">Wardrobe ↓</button><div class="f7viewbuttons" aria-label="Avatar view">${[
       ['full', '👗 Full body'],
       ['face', '🎀 Face & hair'],
       ['hands', '👐 Hands'],
@@ -9035,7 +9685,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       )
       .join(
         '',
-      )}</div><div class="f7look"><strong>${D[a.outfit][0]}</strong><span class="small">${fashionCast()}’s look · saved automatically</span></div><div class="f7controls">${btn('✨ Runway show', 'f7show', 'gold')}${btn('↻ New look', 'f7reset', 'secondary')}</div><div class="f7tip">Choose clothes to wear them. Put a crown or clip in her hair, a purse in her hand, and jewelry where it belongs. Mix pieces to make your own outfit.</div></div><div class="f7drawer"><div class="f7tabs">${tabs.map(([k, e, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="f7tab:${k}" aria-pressed="${tab === k}"><b>${e}</b>${n}</button>`).join('')}</div><div class="f7look"><strong>${tabs.find((t) => t[0] === tab)[2]}</strong><span class="small">${items(tab).filter(arcUnlocked7).length} choices</span></div><div class="f7tray">${tray(a)}</div><div class="f7look"><strong>💗 My favorite looks</strong><span class="small">Save up to 3</span></div><div class="f7save">${[1, 2, 3].map((n) => `<button data-act="f7save:${n}" class="${count(savedPrefix() + n) ? 'filled' : ''}">${count(savedPrefix() + n) ? '↻ Save over' : '＋ Save'} look ${n}</button>`).join('')}${[1, 2, 3].map((n) => `<button data-act="f7load:${n}" ${count(savedPrefix() + n) ? '' : 'disabled'}>👗 Wear look ${n}</button>`).join('')}</div><p class="small">All choices are free. Your outfit and saved looks are part of your existing RoriVerse backup.</p></div></div></section>`;
+      )}</div><div class="f7look"><strong>${D[a.outfit][0]}</strong><span class="small">${fashionCast()}’s look · saved automatically</span></div><div class="f7controls">${btn('✨ Runway show', 'f7show', 'gold')}${btn('↻ New look', 'f7reset', 'secondary')}</div><div class="f7tip">Select a category, then tap or drag pieces onto the model. Tops and bottoms can be styled separately.</div></div><div class="f7drawer"><div class="f7tabs">${tabs.map(([k, e, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="f7tab:${k}" aria-pressed="${tab === k}"><b>${e}</b>${n}</button>`).join('')}</div><div class="f7look"><strong>${tabs.find((t) => t[0] === tab)[2]}</strong><span class="small">${items(tab).filter(arcUnlocked7).length} choices</span></div><div class="f7tray">${tray(a)}</div><div class="f7look"><strong>💗 My favorite looks</strong><span class="small">Save up to 3</span></div><div class="f7save">${[1, 2, 3].map((n) => `<button data-act="f7save:${n}" class="${count(savedPrefix() + n) ? 'filled' : ''}">${count(savedPrefix() + n) ? '↻ Save over' : '＋ Save'} look ${n}</button>`).join('')}${[1, 2, 3].map((n) => `<button data-act="f7load:${n}" ${count(savedPrefix() + n) ? '' : 'disabled'}>👗 Wear look ${n}</button>`).join('')}</div><p class="small">All choices are free. Your outfit and saved looks are part of your existing RoriVerse backup.</p></div></div></section>`;
   };
   function resetLook() {
     for (let k of keys) delete state.counts[lookPrefix() + k];
@@ -9164,7 +9814,13 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       previewLook();
       sound(810);
       confetti();
-      toast('✨ Beautiful runway look!');
+      const submitted = look();
+      const accessories = ['hair', 'bag', 'neck', 'eyes', 'ring', 'wrist'];
+      circuitSubmit('fashion', [
+        submitted.outfit === 'custom',
+        submitted.outer !== 'none',
+        accessories.filter((slot) => submitted[slot] && submitted[slot] !== 'none').length >= 2,
+      ]);
       later(() => {
         if (page === 'fashion') {
           show = false;
@@ -9192,6 +9848,167 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     if (p === 'fashion' && page !== p) zoom7 = 'full';
   });
 })();
+
+// src/claw.js
+function clawRound(prizes) {
+  const places = shuffle([
+    [19, 22],
+    [50, 24],
+    [81, 23],
+    [20, 50],
+    [82, 49],
+    [18, 77],
+    [51, 76],
+    [82, 78],
+  ]);
+  const stock = [...prizes, ['', '🪨', 'Decoy'], ['', '🪨', 'Decoy'], ['', '🪨', 'Decoy']];
+  return {
+    prizes: stock.map(([id, icon, name], i) => {
+      const [x, y] = places[i];
+      return { id, icon, name, x, y, range: i < 2 ? 9 : 6, value: 100 + 25 * i, removed: false };
+    }),
+    x: 50,
+    y: 51,
+    drops: 5,
+    score: 0,
+    busy: false,
+    grip: 0,
+    message: 'Aim the crosshair over a prize.',
+  };
+}
+
+function clawCabinet(g) {
+  const arrows = [
+    ['←', '-3,0', 'left'],
+    ['↑', '0,-3', 'back'],
+    ['↓', '0,3', 'forward'],
+    ['→', '3,0', 'right'],
+  ];
+  return `<section class="claw-cabinet">
+    <div class="claw-display"><strong>${g.drops} ${g.drops === 1 ? 'drop' : 'drops'} left</strong><span>${g.score} pts · Best ${count('clawScore')}</span></div>
+    <div class="claw-field" id="claw-field" role="img" aria-label="Prize floor. Aim by tapping the floor or using the arrow keys.">
+      ${g.prizes
+        .filter((prize) => !prize.removed)
+        .map(
+          (prize) =>
+            `<div class="claw-prize${prize.id ? '' : ' decoy'}" data-prize="${prize.id}" style="left:${prize.x}%;top:${prize.y}%"><b>${prize.icon}</b><span>${prize.id ? prize.value + ' pts' : 'Decoy'}</span></div>`,
+        )
+        .join('')}
+      <div class="claw-head" id="claw-head" aria-hidden="true" style="left:${g.x}%;top:${g.y}%"><span id="claw-grab"></span><svg viewBox="0 0 48 44"><rect x="18" y="2" width="12" height="12" rx="3"/><path d="M19 13L7 23l5 13 6-6M29 13l12 10-5 13-6-6"/></svg></div>
+      <div class="claw-chute" id="claw-chute">${g.lastIcon || 'Chute'}</div>
+    </div>
+    <div class="claw-grip">
+      <span>Grip timing</span><div class="claw-gauge" id="claw-gauge"><i></i><b></b></div><strong id="claw-aim" aria-live="polite"></strong>
+    </div>
+    <div class="claw-controls">
+      ${g.drops ? `${arrows.map(([icon, delta, direction]) => `<button class="secondary" data-act="a9shift:${delta}" aria-label="Move ${direction}">${icon}</button>`).join('')}${btn('Drop claw', 'a9drop', 'gold')}` : btn('New round', 'a9play:claw', 'gold')}
+    </div>
+    <strong class="claw-message" id="claw-message" role="status">${g.message}</strong>
+    <p class="small">Tap the floor or use the arrows. Drop when the marker is inside the lit band. Higher point prizes have tighter grips.</p>
+  </section>`;
+}
+
+function clawTarget(g) {
+  return g.prizes.find((prize) => !prize.removed && Math.hypot(g.x - prize.x, g.y - prize.y) <= prize.range);
+}
+
+function clawMove(g, x, y) {
+  if (!g || g.busy || !g.drops || !Number.isFinite(x) || !Number.isFinite(y)) return;
+  g.x = Math.max(6, Math.min(94, x));
+  g.y = Math.max(9, Math.min(89, y));
+  const head = $('#claw-head');
+  head.style.left = g.x + '%';
+  head.style.top = g.y + '%';
+  updateClawTarget(g);
+}
+
+function updateClawTarget(g) {
+  const target = clawTarget(g);
+  const range = target?.id && target.value > 125 ? 11 : 19;
+  const gauge = $('#claw-gauge');
+  gauge.style.setProperty('--band', `${range * 2}%`);
+  gauge.dataset.aim = target?.id ? 'ready' : '';
+  $('#claw-head').dataset.aim = target?.id ? 'ready' : '';
+  const label = target?.name || 'No prize aligned';
+  if ($('#claw-aim').textContent !== label) $('#claw-aim').textContent = label;
+}
+
+function playClawMeter(g) {
+  const gauge = $('#claw-gauge');
+  if (!g || !gauge) return;
+  updateClawTarget(g);
+  if (!g.drops) return;
+  const start = performance.now();
+  const tick = (now) => {
+    if (!gauge.isConnected || g.busy) return;
+    const cycle = ((now - start) % 1500) / 750;
+    g.grip = (cycle < 1 ? cycle : 2 - cycle) * 100;
+    gauge.style.setProperty('--grip', g.grip + '%');
+    requestAnimationFrame(tick);
+  };
+  g.grip = 0;
+  gauge.style.setProperty('--grip', '0%');
+  requestAnimationFrame(tick);
+}
+
+function clawDrop(g, stillPlaying, unlock, refresh) {
+  g.busy = true;
+  g.drops--;
+  const target = clawTarget(g);
+  const range = target?.value > 125 ? 11 : 19;
+  const caught = target?.id && Math.abs(g.grip - 50) <= range;
+  const precision = Math.abs(g.grip - 50) <= 4 ? 25 : 0;
+  const head = $('#claw-head');
+  const message = $('#claw-message');
+  const chute = $('#claw-chute');
+  const payload = $('#claw-grab');
+  document.querySelectorAll('.claw-controls button').forEach((button) => (button.disabled = true));
+  head.dataset.motion = 'lowering';
+  message.textContent = 'Lowering…';
+  later(() => {
+    if (!stillPlaying()) return;
+    head.dataset.motion = 'lifting';
+    if (caught) {
+      target.removed = true;
+      payload.textContent = target.icon;
+      $('#claw-field [data-prize="' + target.id + '"]').hidden = true;
+      message.textContent = 'Prize secured. Moving to chute…';
+      sound(520);
+    }
+    later(() => {
+      if (!stillPlaying()) return;
+      if (caught) {
+        head.style.left = '50%';
+        head.style.top = '94%';
+      }
+      later(() => {
+        if (!stillPlaying()) return;
+        if (caught) {
+          chute.textContent = target.icon;
+          g.lastIcon = target.icon;
+          g.score += target.value + precision;
+          g.message = `${target.name} secured · +${target.value + precision} pts`;
+          unlock(target);
+          sound(780);
+        } else {
+          g.message = !target
+            ? 'Missed the prize. Center the crosshair.'
+            : !target.id
+              ? 'That was a decoy.'
+              : 'The prize slipped. Drop inside the grip band.';
+          sound(260);
+        }
+        if (!g.drops) {
+          state.counts.clawScore = Math.max(count('clawScore'), g.score);
+          circuitRecord('claw', g.score);
+          g.message += ' · Round complete';
+        }
+        g.busy = false;
+        refresh();
+      }, 350);
+    }, 300);
+  }, 350);
+}
 
 // src/arcade.js
 (function installArcade9() {
@@ -9225,10 +10042,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     round = null,
     token = 0,
     raf = 0,
-    clawX = 50,
-    clawBusy = false,
-    clawTarget = 2,
-    clawMsg = 'Choose a prize and line up the claw!';
+    claw = null;
   const heading = (title, desc, back = 'go:world') =>
     `<div class="a9head">${btn('‹ Back', back, 'secondary')}<div><h1>${title}</h1><p class="small">${desc}</p></div></div>`;
   const selection = () =>
@@ -9328,22 +10142,19 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     cancelAnimationFrame(raf);
     round = null;
     mode = '';
-    clawBusy = false;
+    claw = null;
   }
   function refresh() {
     rerender();
     if (mode === 'darts') dartAim();
+    if (mode === 'claw') playClawMeter(claw);
   }
   function enter(id) {
     stop();
     clearGame();
     arcadeChoice = '';
     mode = id;
-    if (id === 'claw') {
-      clawX = 50;
-      clawTarget = 2;
-      clawMsg = 'Choose a prize and line up the claw!';
-    }
+    if (id === 'claw') claw = clawRound(prizes);
     if (id === 'pool') initPool();
     if (id === 'darts') initDart();
     refresh();
@@ -9374,48 +10185,26 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     );
   };
   function clawView() {
-    return `<section class="a9">${heading('🕹️ Crystal Claw Machine', 'Collect five special wardrobe accessories!', 'a9back')}<div class="a9box"><div class="a9cab"><div class="a9marquee">✦ CRYSTAL PRIZES ✦</div><div class="a9glass" id="a9glass"><div class="a9rail"></div><div class="a9claw" id="a9claw" style="left:${clawX}%"><svg viewBox="0 0 55 70"><path d="M27 0V33" stroke="#645978" stroke-width="4"/><rect x="17" y="22" width="20" height="16" rx="5" fill="#fff1c3" stroke="#8b76a3" stroke-width="3"/><path d="M22 38L8 52L15 64M32 38L47 52L40 64" stroke="#645978" stroke-width="5" stroke-linecap="round" fill="none"/></svg><span class="grab" id="a9grab"></span></div><div class="a9prizes">${prizes.map(([k, e, n], i) => `<button class="${unlocked(k) ? 'got' : ''}" data-act="a9aim:${i}" aria-label="Aim for ${n}"><b>${e}</b>${unlocked(k) ? 'Won!' : n}</button>`).join('')}</div></div><div class="a9chute">🎁 PRIZE CHUTE</div></div><div class="a9status"><strong id="a9clawmsg">${clawMsg}</strong></div><div class="a9ctrl">${btn('◀', 'a9shift:-5', 'secondary')}${btn('DROP CLAW', 'a9drop', 'gold')}${btn('▶', 'a9shift:5', 'secondary')}</div><p class="small">Tap a prize to move close to it. Use the arrows to align the claw, then drop. You can keep trying for free!</p>${collection()}${btn('👗 Wear your prizes', 'go:fashion', 'secondary')}</div></section>`;
+    return `<section class="a9">${heading('Crystal Claw', 'Choose a target. Line up the claw and time the grip.', 'a9back')}
+      ${clawCabinet(claw)}<details class="a9box"><summary>Wardrobe prizes</summary>${collection()}${btn('Wear prizes', 'go:fashion', 'secondary')}</details></section>`;
   }
-  function aimClaw(x) {
-    clawX = clamp9(x, 6, 94);
-    $('#a9claw')?.style.setProperty('left', clawX + '%');
+  function moveClaw(x, y) {
+    clawMove(claw, x, y);
   }
   function drop() {
-    if (clawBusy) return;
-    clawBusy = true;
-    let t = token,
-      i = clamp9(Math.round((clawX - 10) / 20), 0, 4),
-      p = prizes[i],
-      hit = Math.abs(clawX - (10 + i * 20)) <= 6,
-      claw = $('#a9claw'),
-      msg = $('#a9clawmsg');
-    msg.textContent = 'Lowering the claw…';
-    claw.classList.add('down');
-    document.querySelectorAll('.a9box [data-act^="a9"]').forEach((b) => (b.disabled = true));
-    later(() => {
-      if (t !== token || mode !== 'claw') return;
-      if (hit) {
-        $('#a9grab').textContent = p[1];
-        claw.classList.add('caught');
-      }
-      claw.classList.remove('down');
-      msg.textContent = 'Lifting the claw…';
-      later(() => {
-        if (t !== token || mode !== 'claw') return;
-        clawBusy = false;
-        if (hit && !unlocked(p[0])) {
-          state.counts['prize9_' + p[0]] = 1;
-          save();
+    const active = claw;
+    if (!active || active.busy || !active.drops) return;
+    clawDrop(
+      active,
+      () => active === claw && mode === 'claw',
+      (prize) => {
+        if (!unlocked(prize.id)) {
+          state.counts['prize9_' + prize.id] = 1;
           reward(25, 15, 'claw9');
-          confetti();
-          clawMsg = '🎉 You won ' + p[2] + '! Find it in Fashion Studio.';
-        } else
-          clawMsg = hit
-            ? 'You caught it again! Try another prize.'
-            : 'Almost! Line the claw up closer and try again.';
-        refresh();
-      }, 720);
-    }, 680);
+        }
+      },
+      refresh,
+    );
   }
   const pockets = [
     [20, 20],
@@ -9454,15 +10243,48 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       msg: 'Tap the felt to aim. Set power and shoot.',
     };
   }
+  function poolGuide(g) {
+    const cue = g.balls[0];
+    const angle = Math.atan2(g.aim.y - cue.y, g.aim.x - cue.x);
+    const reflect = (x, y, dx, dy) => {
+      const tx = Math.abs(dx) > 0.00001 ? ((dx > 0 ? 570 : 30) - x) / dx : Infinity;
+      const ty = Math.abs(dy) > 0.00001 ? ((dy > 0 ? 290 : 30) - y) / dy : Infinity;
+      const wall = Math.min(tx, ty);
+      const approach = (centerX, centerY, radius) => {
+        const vx = centerX - x,
+          vy = centerY - y;
+        const along = vx * dx + vy * dy;
+        const offset = vx * dy - vy * dx;
+        return along > 0 && Math.abs(offset) < radius
+          ? along - Math.sqrt(radius * radius - offset * offset)
+          : Infinity;
+      };
+      const hits = g.balls
+        .slice(1)
+        .filter((ball) => ball.live)
+        .map((ball) => approach(ball.x, ball.y, 20));
+      const holes = pockets.map(([px, py]) => approach(px, py, 19));
+      const travel = Math.max(0, Math.min(wall, ...hits, ...holes));
+      return { x: x + travel * dx, y: y + travel * dy, wall: travel === wall, side: tx < ty };
+    };
+    const dx = Math.cos(angle),
+      dy = Math.sin(angle);
+    const first = reflect(cue.x, cue.y, dx, dy);
+    const second = first.wall
+      ? reflect(first.x, first.y, first.side ? -dx : dx, first.side ? dy : -dy)
+      : null;
+    return `<path id="a9line" d="M${cue.x} ${cue.y}L${first.x} ${first.y}${second ? `L${second.x} ${second.y}` : ''}" stroke="#f4ffe5" stroke-dasharray="5 6" stroke-width="2" fill="none"/><circle cx="${(second || first).x}" cy="${(second || first).y}" r="10" fill="none" stroke="#f4ffe5" opacity=".8"/>`;
+  }
+
   function poolSvg() {
     let g = round,
       b = g.balls[0],
       a = Math.atan2(g.aim.y - b.y, g.aim.x - b.x);
-    return `<svg class="a9pool" id="a9pool" viewBox="0 0 600 320"><defs><radialGradient id="a9felt"><stop stop-color="#49b394"/><stop offset="1" stop-color="#267f70"/></radialGradient></defs><rect width="600" height="320" rx="18" fill="#986443"/><rect x="9" y="9" width="582" height="302" rx="12" fill="#d3a177"/><rect x="20" y="20" width="560" height="280" rx="8" fill="url(#a9felt)" stroke="#225b4a" stroke-width="6"/>${pockets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#292231" stroke="#533c38" stroke-width="3"/>`).join('')}${g.balls.map((q, i) => `<g id="a9ball${i}" transform="translate(${q.x} ${q.y})" visibility="${q.live ? 'visible' : 'hidden'}"><circle cy="3" r="10.5" fill="#203e4855"/><circle r="10" fill="${q.c}" stroke="#35414e" stroke-width=".8"/><circle cx="-3" cy="-4" r="3" fill="#fff9"/>${i ? `<circle r="4.8" fill="#fffdf0"/><text y="2.6" font-size="7" text-anchor="middle" fill="#3e3654">${q.n}</text>` : ''}</g>`).join('')}<g id="a9cue" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}" transform="translate(${b.x} ${b.y}) rotate(${(a * 180) / Math.PI})"><path d="M10 0H300" stroke="#fff" stroke-dasharray="5 6" stroke-width="2" opacity=".7"/><path d="M-21 0H-102" stroke="#f7d8a4" stroke-width="5" stroke-linecap="round"/></g></svg>`;
+    return `<svg class="a9pool" id="a9pool" viewBox="0 0 600 320"><defs><radialGradient id="a9felt"><stop stop-color="#49b394"/><stop offset="1" stop-color="#267f70"/></radialGradient></defs><rect width="600" height="320" rx="18" fill="#986443"/><rect x="9" y="9" width="582" height="302" rx="12" fill="#d3a177"/><rect x="20" y="20" width="560" height="280" rx="8" fill="url(#a9felt)" stroke="#225b4a" stroke-width="6"/>${pockets.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#292231" stroke="#533c38" stroke-width="3"/>`).join('')}${g.balls.map((q, i) => `<g id="a9ball${i}" transform="translate(${q.x} ${q.y})" visibility="${q.live ? 'visible' : 'hidden'}"><circle cy="3" r="10.5" fill="#203e4855"/><circle r="10" fill="${q.c}" stroke="#35414e" stroke-width=".8"/><circle cx="-3" cy="-4" r="3" fill="#fff9"/>${i ? `<circle r="4.8" fill="#fffdf0"/><text y="2.6" font-size="7" text-anchor="middle" fill="#3e3654">${q.n}</text>` : ''}</g>`).join('')}<g id="a9guide" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}">${poolGuide(g)}</g><g id="a9cue" visibility="${g.turn || g.moving || g.end ? 'hidden' : 'visible'}" transform="translate(${b.x} ${b.y}) rotate(${(a * 180) / Math.PI})"><path d="M-21 0H-102" stroke="#f7d8a4" stroke-width="5" stroke-linecap="round"/></g></svg>`;
   }
   function poolView() {
     let g = round;
-    return `<section class="a9">${heading('🎱 Starlight Pool', 'Pocket the most colored balls in a friendly match.', 'a9back')}<div class="a9box">${scores(g)}${poolSvg()}<div class="a9status"><strong>${g.msg}</strong></div>${g.end ? btn('New match', 'a9play:pool', 'gold') : `<label>Shot power <strong id="a9powerlabel">${g.power}%</strong><input type="range" id="a9power" min="20" max="100" value="${g.power}" ${g.moving || g.turn ? 'disabled' : ''}></label>${btn('🎱 Shoot', 'a9shoot', 'gold full', g.moving || g.turn ? 'disabled' : '')}`}<p class="small">Alternate shots with ${opponent()}. Tap the felt to aim, adjust power, and pocket balls. A cue-ball scratch resets the white ball. Friendly points mode, not official 8-ball rules.</p></div></section>`;
+    return `<section class="a9">${heading('🎱 Starlight Pool', 'Read the guide, set power, and keep shooting while you pocket balls.', 'a9back')}<div class="a9box">${scores(g)}${poolSvg()}<div class="a9status"><strong>${g.msg}</strong></div>${g.end ? btn('New match', 'a9play:pool', 'gold') : `<label>Shot power <strong id="a9powerlabel">${g.power}%</strong><input type="range" id="a9power" min="20" max="100" value="${g.power}" ${g.moving || g.turn ? 'disabled' : ''}></label>${btn('🎱 Shoot', 'a9shoot', 'gold full', g.moving || g.turn ? 'disabled' : '')}`}<p class="small">One point per colored ball. Pocket one to keep your turn. A scratch resets the cue ball and passes the turn.</p></div></section>`;
   }
   function poolTick(g) {
     g.balls.forEach((b, i) => {
@@ -9478,6 +10300,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     if (!g || g.kind !== 'pool' || g.moving || g.end) return;
     let t = token,
       cue = g.balls[0];
+    const before = g.score[g.turn];
     g.moving = true;
     g.shots++;
     g.msg = g.turn ? opponent() + ' is shooting…' : 'Watch the balls roll!';
@@ -9548,7 +10371,8 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
         b.vx = b.vy = 0;
       });
       g.moving = false;
-      if (!cue.live) {
+      const scratched = !cue.live;
+      if (scratched) {
         cue.live = true;
         cue.x = 145;
         cue.y = 160;
@@ -9572,8 +10396,15 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
         refresh();
         return;
       }
-      g.turn = 1 - g.turn;
-      g.msg = g.turn ? opponent() + ' is lining up a shot.' : 'Your turn! Aim and shoot.';
+      const continues = !scratched && g.score[g.turn] > before;
+      if (!continues) g.turn = 1 - g.turn;
+      g.msg = scratched
+        ? 'Scratch. Cue ball reset and turn passed.'
+        : g.turn
+          ? opponent() + (continues ? ' pocketed a ball and shoots again.' : ' is lining up a shot.')
+          : continues
+            ? 'Ball down. Shoot again.'
+            : 'Your turn. Aim and shoot.';
       refresh();
       if (g.turn)
         later(() => {
@@ -9596,6 +10427,17 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     };
     raf = requestAnimationFrame(tick);
   }
+  const dartNumbers = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  const dartStep = Math.PI / 10;
+  const dartAngle = (index) => index * dartStep - Math.PI / 2;
+  function dartPosition(radius, angle) {
+    return [200 + radius * Math.cos(angle), 200 + radius * Math.sin(angle)];
+  }
+  function dartWedge(index, width = 168) {
+    const a = dartAngle(index) - dartStep / 2;
+    const b = a + dartStep;
+    return `M200 200L${dartPosition(width, a).join(' ')}A${width} ${width} 0 0 1 ${dartPosition(width, b).join(' ')}Z`;
+  }
   function initDart() {
     round = {
       kind: 'darts',
@@ -9608,21 +10450,22 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       cx: 200,
       cy: 200,
       end: false,
-      msg: 'Tap the board to aim. Throw as the crosshair passes the bullseye.',
+      targets: shuffle([20, 18, 13, 16, 14, 8]),
+      phase: performance.now(),
+      msg: 'Tap a sector to aim, then time your throw.',
     };
   }
   function dartView() {
     let g = round;
-    return `<section class="a9">${heading('🎯 Darts Challenge', 'Six darts each. Aim and time your throw.', 'a9back')}<div class="a9box">${scores(g)}<svg id="a9dart" class="a9dart" viewBox="0 0 400 400"><circle cx="200" cy="200" r="194" fill="#382a4b" stroke="#cba46a" stroke-width="5"/>${Array.from(
-      { length: 20 },
-      (_, i) => {
-        let a = (i * Math.PI) / 10,
-          b = a + Math.PI / 10;
-        return `<path d="M200 200L${200 + 168 * Math.cos(a)} ${200 + 168 * Math.sin(a)}A168 168 0 0 1 ${200 + 168 * Math.cos(b)} ${200 + 168 * Math.sin(b)}Z" fill="${i % 2 ? '#eadbb2' : '#65526b'}" stroke="#463b55" stroke-width=".7"/>`;
-      },
-    ).join(
-      '',
-    )}<circle cx="200" cy="200" r="146" fill="none" stroke="#79be92" stroke-width="14"/><circle cx="200" cy="200" r="89" fill="none" stroke="#d57793" stroke-width="12"/><circle cx="200" cy="200" r="27" fill="#68c09a" stroke="#f9eac2" stroke-width="2"/><circle cx="200" cy="200" r="12" fill="#ed5578" stroke="#ffedb0" stroke-width="2"/>${g.hits.map((h) => `<g transform="translate(${h.x} ${h.y})"><path d="M0 0L-15 -15" stroke="${h.p ? '#ffda77' : '#8be5ff'}" stroke-width="5" stroke-linecap="round"/><circle r="4" fill="${h.p ? '#fff1bd' : '#b7eeff'}"/></g>`).join('')}<g id="a9cross" visibility="${g.turn || g.end ? 'hidden' : 'visible'}" transform="translate(${g.cx} ${g.cy})" stroke="#fff" stroke-width="3" fill="none"><circle r="13"/><path d="M-20 0H20M0-20V20"/></g></svg><div class="a9status"><strong>${g.msg}</strong><span class="pill">${Math.ceil(g.n / 2)}/6 rounds</span></div>${g.end ? btn('New match', 'a9play:darts', 'gold') : btn('🎯 THROW', 'a9throw', 'gold full', g.turn ? 'disabled' : '')}<p class="small">Bullseye 50 · inner bull 25 · inner zone 20 · middle 10 · outer 5. Blue is Rori, gold is ${opponent()}.</p></div></section>`;
+    const target = g.targets[Math.floor(g.n / 2)];
+    return `<section class="a9">${heading('Darts Challenge', 'Six rounds. Aim for the featured sector or risk a multiplier.', 'a9back')}<div class="a9box">${scores(g)}${g.end ? '' : `<p class="a9status"><strong>Featured sector ${target}</strong><span>+15 points on a hit</span></p>`}<svg id="a9dart" class="a9dart" viewBox="0 0 400 400" aria-label="Numbered dartboard with a highlighted bonus sector"><circle cx="200" cy="200" r="194" fill="#352d42" stroke="#cba46a" stroke-width="5"/>${dartNumbers
+      .map((number, index) => {
+        const [tx, ty] = dartPosition(181, dartAngle(index));
+        return `<path d="${dartWedge(index)}" fill="${number === target ? '#c39955' : index % 2 ? '#efe5c9' : '#564e5f'}" stroke="#372f42" stroke-width="1"/><text x="${tx}" y="${ty}" fill="${number === target ? '#ffdd8d' : '#fff5e4'}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="15">${number}</text>`;
+      })
+      .join(
+        '',
+      )}<circle cx="200" cy="200" r="159" fill="none" stroke="#79be92" stroke-opacity=".83" stroke-width="14"/><circle cx="200" cy="200" r="98" fill="none" stroke="#d57793" stroke-opacity=".85" stroke-width="12"/><circle cx="200" cy="200" r="27" fill="#68c09a" stroke="#f9eac2" stroke-width="2"/><circle cx="200" cy="200" r="12" fill="#ed5578" stroke="#ffedb0" stroke-width="2"/>${g.hits.map((h) => `<g transform="translate(${h.x} ${h.y})"><path d="M0 0L-15 -15" stroke="${h.p ? '#ffda77' : '#8be5ff'}" stroke-width="5" stroke-linecap="round"/><circle r="4" fill="${h.p ? '#fff1bd' : '#b7eeff'}"/></g>`).join('')}<g id="a9cross" visibility="${g.turn || g.end ? 'hidden' : 'visible'}" transform="translate(${g.cx} ${g.cy})" stroke="#fff" stroke-width="3" fill="none"><circle r="13"/><path d="M-20 0H20M0-20V20"/></g></svg><div class="a9status"><strong>${g.msg}</strong><span class="pill">${Math.ceil(g.n / 2)}/6 rounds</span></div>${g.end ? btn('New match', 'a9play:darts', 'gold') : btn('🎯 THROW', 'a9throw', 'gold full', g.turn ? 'disabled' : '')}<p class="small">Outer ring doubles · inner ring triples · bull 25 or 50. The highlighted sector adds 15 points.</p></div></section>`;
   }
   function dartAim() {
     cancelAnimationFrame(raf);
@@ -9631,23 +10474,31 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     if (!g || g.kind !== 'darts' || g.turn || g.end) return;
     const tick = (now) => {
       if (t !== token || round !== g || g.turn || g.end || mode !== 'darts') return;
-      g.cx = clamp9(g.x + Math.sin(now / 480) * 45, 10, 390);
-      g.cy = clamp9(g.y + Math.sin(now / 610) * 38, 10, 390);
+      g.cx = clamp9(g.x + Math.sin((now - g.phase) / 230) * 27, 10, 390);
+      g.cy = clamp9(g.y + Math.sin((now - g.phase) / 294) * 22, 10, 390);
       $('#a9cross')?.setAttribute('transform', `translate(${g.cx} ${g.cy})`);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
   }
-  const dartScore = (x, y) => {
-    let r = Math.hypot(x - 200, y - 200);
-    return r <= 12 ? 50 : r <= 27 ? 25 : r <= 95 ? 20 : r <= 153 ? 10 : r <= 168 ? 5 : 0;
-  };
+  function dartScore(x, y, target) {
+    const radius = Math.hypot(x - 200, y - 200);
+    if (radius <= 12) return 50;
+    if (radius <= 27) return 25;
+    if (radius > 166) return 0;
+    const angle = Math.atan2(y - 200, x - 200) + Math.PI / 2;
+    const index = (Math.round(angle / dartStep) + 20) % 20;
+    const number = dartNumbers[index];
+    const multiplier = radius >= 152 ? 2 : radius >= 92 && radius <= 104 ? 3 : 1;
+    return number * multiplier + (number === target ? 15 : 0);
+  }
   function throwDart() {
     let g = round;
     if (!g || g.kind !== 'darts' || g.turn || g.end) return;
     cancelAnimationFrame(raf);
     let t = token,
-      s = dartScore(g.cx, g.cy);
+      target = g.targets[Math.floor(g.n / 2)],
+      s = dartScore(g.cx, g.cy, target);
     g.hits.push({ x: g.cx, y: g.cy, p: 0 });
     g.score[0] += s;
     g.n++;
@@ -9657,11 +10508,9 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     refresh();
     later(() => {
       if (t !== token || round !== g) return;
-      let a = Math.random() * Math.PI * 2,
-        r = 12 + Math.random() * 130,
-        x = 200 + Math.cos(a) * r,
-        y = 200 + Math.sin(a) * r,
-        s = dartScore(x, y);
+      const angle = dartAngle(dartNumbers.indexOf(target)) + (Math.random() - 0.5) * 0.56;
+      const [x, y] = dartPosition(72 + Math.random() * 79, angle);
+      const s = dartScore(x, y, target);
       g.hits.push({ x, y, p: 1 });
       g.score[1] += s;
       g.n++;
@@ -9675,6 +10524,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
             : g.score[0] > g.score[1]
               ? '🎉 Rori wins!'
               : opponent() + ' wins!';
+        state.counts.dartsScore = Math.max(count('dartsScore'), g.score[0]);
         reward(35, 25, 'darts9');
         if (g.score[0] >= g.score[1]) confetti();
       }
@@ -9697,12 +10547,20 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       }
       return;
     }
+    if (mode === 'claw' && !e.target.closest('button')) {
+      const field = $('#claw-field');
+      if (field?.contains(e.target)) {
+        const rect = field.getBoundingClientRect();
+        moveClaw(((e.clientX - rect.left) / rect.width) * 100, ((e.clientY - rect.top) / rect.height) * 100);
+      }
+    }
     if (mode === 'pool' && round && !round.moving && !round.turn && !round.end) {
       let s = $('#a9pool');
       if (s?.contains(e.target)) {
         let p = svgPoint(e, s),
           b = round.balls[0];
         round.aim = { x: p.x, y: p.y };
+        $('#a9guide').innerHTML = poolGuide(round);
         $('#a9cue')?.setAttribute(
           'transform',
           `translate(${b.x} ${b.y}) rotate(${(Math.atan2(p.y - b.y, p.x - b.x) * 180) / Math.PI})`,
@@ -9725,6 +10583,13 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
     }
   });
   document.addEventListener('keydown', (e) => {
+    if (page === 'arcade' && mode === 'claw' && claw && modal.hidden) {
+      const shift = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key];
+      if (shift) {
+        e.preventDefault();
+        moveClaw(claw.x + shift[0], claw.y + shift[1]);
+      }
+    }
     if (
       page === 'arcade' &&
       !mode &&
@@ -9767,13 +10632,9 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       }
       return;
     }
-    if (c === 'a9aim' && mode === 'claw' && !clawBusy) {
-      clawTarget = Number(x);
-      aimClaw(10 + 20 * clawTarget + (Math.random() < 0.5 ? -5 : 5));
-      return;
-    }
-    if (c === 'a9shift' && mode === 'claw' && !clawBusy) {
-      aimClaw(clawX + Number(x));
+    if (c === 'a9shift' && mode === 'claw' && claw) {
+      const [dx, dy] = x.split(',').map(Number);
+      moveClaw(claw.x + dx, claw.y + dy);
       return;
     }
     if (c === 'a9drop' && mode === 'claw') {
@@ -9789,18 +10650,1080 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
   });
 })();
 
+// src/challenge-board.js
+// Each entry has a repeatable objective evaluated by its own activity.
+const circuitChallenges = {
+  dash: {
+    track: 'Timing',
+    page: 'arcade',
+    name: 'Sky Dash Sprint',
+    goal: 10,
+    unit: 'stars',
+    brief: 'Finish Storm run with 10 stars. Lightning costs two stars unless your shield is charged.',
+    launch: 'c8dash',
+  },
+  gem: {
+    track: 'Timing',
+    page: 'arcade',
+    name: 'Gem Move Limit',
+    goal: 36,
+    unit: 'gems',
+    brief: 'Clear 36 gems in 10 swaps. Bad swaps use a move. Set up cascades to clear more gems.',
+    launch: 'c8gems',
+  },
+  rhythm: {
+    track: 'Timing',
+    page: 'arcade',
+    name: 'Syncopation Streak',
+    goal: 12,
+    unit: 'notes in a row',
+    brief: 'Hit 12 consecutive notes on the Syncopation track. Watch for quick offbeats.',
+    launch: 'c8rhythm',
+  },
+  claw: {
+    track: 'Timing',
+    page: 'arcade',
+    name: 'Claw High Score',
+    goal: 600,
+    unit: 'points',
+    brief: 'Score 600 in five drops. Aim for high-value prizes and time your grip.',
+    launch: 'a9launch:claw',
+  },
+  bubble: {
+    track: 'Timing',
+    page: 'arcade',
+    name: 'Bubble Combo',
+    goal: 12,
+    unit: 'consecutive pops',
+    brief: 'Pop 12 targets in order without hitting a trap or the wrong symbol.',
+    launch: 'v3start:bubble',
+  },
+  memory: {
+    track: 'Deduction',
+    page: 'arcade',
+    name: 'Memory Under Par',
+    goal: 6,
+    unit: 'moves below 20',
+    brief: 'Clear all 10 pairs in 14 moves or fewer without peeking.',
+    launch: 'c8memory',
+  },
+  gym: {
+    track: 'Timing',
+    page: 'gym',
+    name: 'All-Around Meet',
+    goal: 2,
+    unit: 'silver finishes',
+    brief:
+      'Score at least 195 on two different apparatus. Repeating one apparatus improves your best without clearing another.',
+  },
+  relay: {
+    track: 'Timing',
+    page: 'pets',
+    name: 'Fetch Relay',
+    goal: 3,
+    unit: 'correct throws',
+    brief: 'Read a three-throw play and remember which toy goes to each target.',
+    launch: 'r6relay',
+  },
+  loft: {
+    track: 'Design',
+    page: 'house',
+    name: 'Soundstage Brief',
+    goal: 4,
+    unit: 'requirements',
+    brief:
+      'Build a music room with a keyboard left of center, a speaker on the right, a center-stage microphone, and two people including a custom character.',
+    launch: 'v4room:musicroom',
+  },
+  bakery: {
+    track: 'Design',
+    page: 'bakery',
+    name: 'Two-Tone Patisserie',
+    goal: 3,
+    unit: 'requirements',
+    brief: 'Serve a baked recipe with icing, two distinct stamps, and three distinct decoration colors.',
+  },
+  fashion: {
+    track: 'Design',
+    page: 'fashion',
+    name: 'Runway Brief',
+    goal: 3,
+    unit: 'requirements',
+    brief:
+      'Create custom separates, add an outer layer, then style items in two accessory slots. Runway show submits the look.',
+  },
+  pixel: {
+    track: 'Design',
+    page: 'club',
+    name: 'Mirror Pixel Art',
+    goal: 3,
+    unit: 'requirements',
+    brief: 'Save a design with 16 painted squares, at least three colors, and exact left-to-right symmetry.',
+    launch: 'v2club:art',
+  },
+  island: {
+    track: 'Deduction',
+    page: 'island',
+    name: 'Cold Case Files',
+    goal: 3,
+    unit: 'correct deductions',
+    brief: 'Solve three archive evidence boards. Each answer has one valid layout, so use the clues.',
+    launch: 'c8case',
+  },
+  forest: {
+    track: 'Deduction',
+    page: 'mystery',
+    name: 'Forest Signal Grid',
+    goal: 3,
+    unit: 'solved signals',
+    brief: 'Decode all three hidden pictures from the row and column clues.',
+    launch: 'c8signal',
+  },
+  route: {
+    track: 'Deduction',
+    page: 'mystery',
+    name: 'Forest Route Planner',
+    goal: 100,
+    unit: '% route efficiency',
+    brief:
+      'Collect every cache and reach the exit using the shortest route. Read the whole maze before moving.',
+    launch: 'v2forest:start',
+  },
+};
+const circuitTracks = ['Timing', 'Design', 'Deduction'];
+const circuitKeys = Object.keys(circuitChallenges);
+let circuitFocus = '';
+navigationHooks.push((destination) => {
+  if (circuitFocus && circuitChallenges[circuitFocus].page !== destination) circuitFocus = '';
+});
+const circuitToday = () => Number(day().replaceAll('-', ''));
+
+function circuitBest(id) {
+  return count('circuit_best_' + id);
+}
+
+function circuitCleared(id) {
+  return circuitBest(id) >= circuitChallenges[id].goal;
+}
+
+function circuitTotal() {
+  return circuitKeys.filter(circuitCleared).length;
+}
+
+function circuitDaily() {
+  return circuitKeys[circuitToday() % circuitKeys.length];
+}
+
+function circuitRecord(id, value) {
+  if (!Object.hasOwn(circuitChallenges, id) || !Number.isFinite(value)) return;
+  const firstClear = !circuitCleared(id);
+  const key = 'circuit_best_' + id;
+  state.counts[key] = Math.max(circuitBest(id), Math.floor(value));
+  if (value >= circuitChallenges[id].goal) {
+    state.counts['circuit_day_' + id] = circuitToday();
+    if (firstClear) toast('Circuit cleared · ' + circuitChallenges[id].name);
+  }
+  save();
+}
+
+function circuitSubmit(id, conditions) {
+  circuitRecord(id, conditions.filter(Boolean).length);
+  const missing = conditions.filter((pass) => !pass).length;
+  if (missing && (circuitFocus === id || id === 'loft'))
+    toast(circuitChallenges[id].name + ' · ' + missing + ' still to meet');
+}
+
+function circuitCard(id) {
+  const challenge = circuitChallenges[id];
+  const best = circuitBest(id);
+  return `<article class="circuit-card">
+    <div class="circuit-card-top"><h3>${challenge.name}</h3><span>${circuitCleared(id) ? 'Cleared' : best ? 'In progress' : 'Open'}</span></div>
+    <p>${challenge.brief}</p>
+    <div class="circuit-card-bottom"><small>Best <b>${best}</b> · Target ${challenge.goal} ${challenge.unit}</small>${btn('Play', 'c8go:' + id, 'secondary')}</div>
+  </article>`;
+}
+
+function circuitRank() {
+  const total = circuitTotal();
+  return total === circuitKeys.length
+    ? 'Circuit champion'
+    : total >= 7
+      ? 'All-rounder'
+      : total >= 3
+        ? 'Contender'
+        : 'Rookie';
+}
+
+function circuitView() {
+  const daily = circuitDaily();
+  const ready = count('circuit_day_' + daily) === circuitToday();
+  const claimed = count('circuit_daily_claim') === circuitToday();
+  return `<section class="circuit-board">
+    <header class="circuit-title">${go('‹ World', 'world')}<div><h1>Challenge Circuit</h1><p>Beat your best in timing, design, and deduction.</p></div></header>
+    <section class="circuit-progress" aria-label="Circuit progress"><div><strong>${circuitRank()}</strong><span>${circuitTotal()} of ${circuitKeys.length} challenges cleared</span></div>
+      <progress max="${circuitKeys.length}" value="${circuitTotal()}"></progress></section>
+    <section class="circuit-daily"><div><h2>Daily contract</h2><p>${circuitChallenges[daily].name} · ${claimed ? 'Reward claimed' : 'Clear today for 45 XP'}</p></div>
+    ${ready && !claimed ? btn('Claim 45 XP', 'c8claim', 'gold') : btn(claimed ? 'Replay' : 'Start contract', 'c8go:' + daily, 'secondary')}</section>
+    ${circuitTracks
+      .map(
+        (track) =>
+          `<section class="circuit-section"><h2>${track}</h2><div class="circuit-grid">${circuitKeys
+            .filter((id) => circuitChallenges[id].track === track)
+            .map(circuitCard)
+            .join('')}</div></section>`,
+      )
+      .join('')}
+  </section>`;
+}
+
+function circuitBrief(destination) {
+  if (!circuitFocus || circuitChallenges[circuitFocus].page !== destination) return '';
+  const challenge = circuitChallenges[circuitFocus];
+  return `<aside class="circuit-active"><details><summary>Active challenge · ${challenge.name}</summary><p>${challenge.brief}</p></details>
+    ${btn('Clear brief', 'c8freeplay', 'secondary')}</aside>`;
+}
+
+function circuitDestination(destination) {
+  const ids = circuitKeys.filter((id) => circuitChallenges[id].page === destination);
+  if (!ids.length) return '';
+  return `<section class="circuit-nearby"><strong>Challenge Circuit</strong><div>${ids.map((id) => btn(circuitChallenges[id].name, 'c8go:' + id, 'secondary')).join('')}${go('All challenges', 'circuit')}</div></section>`;
+}
+
+registerActivityActions('c8', (action, element) => {
+  const [command, id] = action.split(':');
+  if (command === 'c8go' && Object.hasOwn(circuitChallenges, id)) {
+    const challenge = circuitChallenges[id];
+    circuitFocus = id;
+    navigate(challenge.page);
+    if (challenge.launch) dispatchAction(challenge.launch, element);
+    return;
+  }
+  if (command === 'c8freeplay') {
+    circuitFocus = '';
+    $('.circuit-active')?.remove();
+    return;
+  }
+  if (
+    command === 'c8claim' &&
+    page === 'circuit' &&
+    count('circuit_day_' + circuitDaily()) === circuitToday() &&
+    count('circuit_daily_claim') !== circuitToday()
+  ) {
+    state.counts.circuit_daily_claim = circuitToday();
+    reward(0, 45, 'circuitContracts');
+    toast('Daily contract cleared · +45 XP');
+    rerender();
+    return;
+  }
+  runCircuitGame(command, id, element);
+});
+
+// src/challenge-games.js
+const forestSignals = [
+  ['00100', '01110', '11111', '00100', '00100'],
+  ['10001', '01010', '00100', '01010', '10001'],
+  ['01110', '11011', '11011', '11111', '01010'],
+];
+
+const archiveCases = [
+  {
+    title: 'The Observatory Log',
+    objects: ['Map', 'Lens', 'Seal', 'Key'],
+    clues: [
+      'The map was checked first.',
+      'The key was checked immediately after the lens.',
+      'The seal was checked after the key.',
+    ],
+    answer: [0, 1, 3, 2],
+  },
+  {
+    title: 'The Missing Lantern',
+    objects: ['Ivy', 'Dad', 'Aisy', 'Ryah'],
+    clues: ['Ryah arrived before Ivy.', 'Aisy arrived immediately after Ivy.', 'Dad arrived before Ryah.'],
+    answer: [1, 3, 0, 2],
+  },
+  {
+    title: 'The Four Vaults',
+    objects: ['Glass', 'Copper', 'Wood', 'Stone'],
+    clues: [
+      'The copper vault lies somewhere to the right of the glass vault.',
+      'The stone vault is two positions to the right of glass.',
+      'The wood vault is at the far right.',
+    ],
+    answer: [0, 1, 3, 2],
+  },
+];
+
+function runs(bits) {
+  const groups = bits.join('').match(/1+/g);
+  return groups?.map((group) => group.length).join(' ') || '0';
+}
+
+function signalClues(cells) {
+  const rows = Array.from({ length: 5 }, (_, i) => runs(cells.slice(i * 5, i * 5 + 5)));
+  const columns = Array.from({ length: 5 }, (_, i) =>
+    runs(Array.from({ length: 5 }, (_, j) => cells[j * 5 + i])),
+  );
+  return { rows, columns };
+}
+
+function recordCircuitPuzzle(kind, index) {
+  const key = 'circuit_' + kind + '_puzzle';
+  state.counts[key] = count(key) | (1 << index);
+  circuitRecord(kind, [0, 1, 2].filter((n) => count(key) & (1 << n)).length);
+}
+
+function startCircuitPuzzle(kind, index) {
+  clearGame();
+  game = {
+    type: 'circuitPuzzle',
+    kind,
+    index,
+    cells: Array(25).fill(0),
+    pick: [],
+    cross: false,
+    solved: false,
+    undo: [],
+    message: '',
+  };
+  rerender();
+}
+
+function circuitPuzzleView() {
+  const g = game;
+  const signal = g.kind === 'forest';
+  const title = signal ? 'Forest Signal Grid' : 'Cold Case Files';
+  const problems = signal ? forestSignals : archiveCases;
+  const complete = count('circuit_' + g.kind + '_puzzle');
+  return `<section class="circuit-puzzle">
+    <header class="circuit-title">${go('‹ Back', page)}<div><h1>${title}</h1><p>${signal ? 'Identify the filled cells from the clues.' : 'Use the witness notes to put the evidence in order.'}</p></div></header>
+    <div class="circuit-puzzle-levels" role="group" aria-label="Select puzzle">${problems
+      .map(
+        (_, i) =>
+          `<button class="btn secondary" aria-pressed="${g.index === i}" data-act="c8level:${i}">${signal ? 'Signal' : 'Case'} ${i + 1}${complete & (1 << i) ? ' ✓' : ''}</button>`,
+      )
+      .join('')}</div>
+    ${signal ? signalPuzzle(g) : archivePuzzle(g)}
+  </section>`;
+}
+
+function signalPuzzle(g) {
+  const clues = signalClues(forestSignals[g.index].join('').split('').map(Number));
+  return `<div class="circuit-puzzle-body">
+    <div class="circuit-signal" role="group" aria-label="Five by five signal grid">
+      <span aria-hidden="true"></span>
+      ${clues.columns.map((clue, i) => `<b aria-label="Column ${i + 1}: ${clue}">${clue}</b>`).join('')}
+      ${clues.rows
+        .map(
+          (clue, row) =>
+            `<b aria-label="Row ${row + 1}: ${clue}">${clue}</b>${g.cells
+              .slice(row * 5, row * 5 + 5)
+              .map((cell, col) => {
+                const label = ['empty', 'filled', 'crossed out'][cell];
+                return `<button class="circuit-cell cell-${cell}" data-act="c8cell:${row * 5 + col}" aria-label="Row ${row + 1}, column ${col + 1}, ${label}" ${g.solved ? 'disabled' : ''}>${cell === 2 ? '×' : ''}</button>`;
+              })
+              .join('')}`,
+        )
+        .join('')}
+    </div>
+    <div class="circuit-puzzle-panel"><h2>Read the clues</h2><p>Each number is a group of filled cells. Leave at least one empty cell between groups. Use × to mark cells you’ve ruled out.</p>
+    <p role="status">${g.message || 'Fill every row and column to match the clues.'}</p>
+    ${g.solved ? '' : `<div class="row"><button class="btn secondary" type="button" data-act="c8tool" aria-pressed="${g.cross}">${g.cross ? 'Marking ×' : 'Filling cells'}</button>${btn('Undo', 'c8undo', 'secondary', g.undo.length ? '' : 'disabled')}${btn('Check grid', 'c8check')}</div>`}
+    </div></div>`;
+}
+
+function archivePuzzle(g) {
+  const archive = archiveCases[g.index];
+  return `<div class="circuit-puzzle-body circuit-archive"><div class="circuit-puzzle-panel"><h2>${archive.title}</h2><ul>${archive.clues.map((clue) => `<li>${clue}</li>`).join('')}</ul></div>
+    <div class="circuit-puzzle-panel"><h2>Reconstruct the order</h2>
+      <div class="circuit-pick">${Array.from({ length: 4 }, (_, i) => `<span aria-label="Slot ${i + 1}">${archive.objects[g.pick[i]] || '—'}</span>`).join('')}</div>
+      <div class="row">${archive.objects.map((object, i) => btn(object, 'c8pick:' + i, 'secondary', g.solved || g.pick.includes(i) ? 'disabled' : '')).join('')}</div>
+      <p role="status">${g.message || 'Choose each item once, from first to last.'}</p>
+      ${g.solved ? '' : `<div class="row">${btn('Undo', 'c8undo', 'secondary', g.pick.length ? '' : 'disabled')}${btn('Check order', 'c8check', '', g.pick.length === 4 ? '' : 'disabled')}</div>`}
+    </div></div>`;
+}
+
+function shortestCacheRoute(board, treasures, size, start, exit) {
+  const goal = (1 << treasures.length) - 1;
+  const queue = [{ square: start, mask: 0, distance: 0 }];
+  const seen = new Set([start + ':0']);
+  for (let i = 0; i < queue.length; i++) {
+    const { square, mask, distance } = queue[i];
+    if (square === exit && mask === goal) return distance;
+    for (const to of [square - size, square + size, square - 1, square + 1]) {
+      if (!board[to] || !near(square, to, size)) continue;
+      const treasure = treasures.indexOf(to);
+      const next = treasure < 0 ? mask : mask | (1 << treasure);
+      const key = to + ':' + next;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      queue.push({ square: to, mask: next, distance: distance + 1 });
+    }
+  }
+  return 0;
+}
+
+function runCircuitGame(command, id) {
+  if (command === 'c8dash' && page === 'arcade') {
+    openArc('dash');
+    dashStart(750);
+    return;
+  }
+  if (command === 'c8gems' && page === 'arcade') {
+    openArc('gem');
+    gemStart(true);
+    return;
+  }
+  if (command === 'c8rhythm' && page === 'arcade') {
+    openArc('rhythm');
+    rhythmStart('syncopation');
+    return;
+  }
+  if (command === 'c8memory' && page === 'arcade') {
+    openArc('memory');
+    memoryStart(true);
+    return;
+  }
+  if (command === 'c8case' && page === 'island') {
+    startCircuitPuzzle('island', 0);
+    return;
+  }
+  if (command === 'c8signal' && page === 'mystery') {
+    startCircuitPuzzle('forest', 0);
+    return;
+  }
+  if (command === 'c8loft' && page === 'house' && studio3().room === 'musicroom') {
+    const room = room4();
+    const cast = Object.keys(room.people);
+    circuitSubmit('loft', [
+      room.items.some((item) => item.id === 'keyboard' && item.x < 45),
+      room.items.some((item) => item.id === 'speaker' && item.x > 65),
+      room.items.some((item) => item.id === 'microphone' && item.x >= 40 && item.x <= 60),
+      cast.length >= 2 && cast.some((id) => Object.hasOwn(studio3().dolls, id)),
+    ]);
+    return;
+  }
+  const g = game;
+  if (g?.type !== 'circuitPuzzle' || page !== (g.kind === 'forest' ? 'mystery' : 'island')) return;
+  const index = Number(id);
+  if (command === 'c8level' && Number.isInteger(index) && index >= 0 && index < 3) {
+    startCircuitPuzzle(g.kind, index);
+    return;
+  }
+  if (g.solved) return;
+  if (command === 'c8cell' && g.kind === 'forest' && Number.isInteger(index) && index >= 0 && index < 25) {
+    if (g.undo.length === 50) g.undo.shift();
+    g.undo.push([index, g.cells[index]]);
+    const mark = g.cross ? 2 : 1;
+    g.cells[index] = g.cells[index] === mark ? 0 : mark;
+  } else if (command === 'c8tool' && g.kind === 'forest') g.cross = !g.cross;
+  else if (
+    command === 'c8pick' &&
+    g.kind === 'island' &&
+    Number.isInteger(index) &&
+    index >= 0 &&
+    index < 4 &&
+    !g.pick.includes(index)
+  )
+    g.pick.push(index);
+  else if (command === 'c8undo') {
+    if (g.kind === 'island') g.pick.pop();
+    else if (g.undo.length) {
+      const [cell, previous] = g.undo.pop();
+      g.cells[cell] = previous;
+    }
+  } else if (command === 'c8check') {
+    const correct =
+      g.kind === 'forest'
+        ? JSON.stringify(signalClues(g.cells.map((cell) => Number(cell === 1)))) ===
+          JSON.stringify(signalClues(forestSignals[g.index].join('').split('').map(Number)))
+        : g.pick.length === 4 && archiveCases[g.index].answer.every((entry, i) => g.pick[i] === entry);
+    if (correct) {
+      g.solved = true;
+      recordCircuitPuzzle(g.kind, g.index);
+      g.message = g.kind === 'forest' ? 'Signal decoded.' : 'Case closed.';
+      sound(790);
+    } else {
+      g.message =
+        g.kind === 'forest'
+          ? 'Some lines still disagree with the clues.'
+          : 'At least one clue disagrees with that order.';
+      sound(420);
+    }
+  } else return;
+  rerender();
+  document
+    .querySelector(`[data-act="${command}${id === undefined ? '' : ':' + id}"]:enabled`)
+    ?.focus({ preventScroll: true });
+}
+
+// src/free-draw.js
+const drawColors = [
+  '#26304e',
+  '#633caf',
+  '#217bd0',
+  '#148361',
+  '#d4a116',
+  '#db6940',
+  '#aa325d',
+  '#f0aac6',
+  '#ffffff',
+];
+const drawWidths = [4, 10, 22];
+const drawLimit = 100;
+let drawPointer = null;
+let drawFrame = 0;
+
+function cleanFreeArt(raw) {
+  const cleanDraft = (value) =>
+    arr(value)
+      .slice(0, 100)
+      .flatMap((stroke) => {
+        const points = arr(stroke?.points)
+          .slice(0, 100)
+          .filter((point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite))
+          .map(([x, y]) => [num(x, 0, 720), num(y, 0, 480)]);
+        if (!points.length) return [];
+        return [
+          {
+            points,
+            color: /^#[0-9a-f]{6}$/i.test(stroke.color) ? stroke.color : '#26304e',
+            width: Math.max(2, num(stroke.width, 10, 42)),
+            erase: stroke.erase === true,
+            marker: stroke.marker === true,
+          },
+        ];
+      });
+  const title = (value) => (typeof value === 'string' ? value.trim().slice(0, 32) : '');
+  return {
+    title: title(raw?.title),
+    draft: cleanDraft(raw?.draft),
+    gallery: arr(raw?.gallery)
+      .slice(0, 5)
+      .flatMap((item) => {
+        const strokes = cleanDraft(item?.strokes);
+        return strokes.length ? [{ title: title(item.title), strokes }] : [];
+      }),
+  };
+}
+
+function freeDrawState() {
+  if (!state.freeArt) state.freeArt = cleanFreeArt();
+  return state.freeArt;
+}
+
+function freeDrawView() {
+  const a = freeDrawState();
+  return `<section class="draw-studio">
+    <header class="circuit-title">${go('‹ Club', 'club')}<div><h1>Drawing Studio</h1><p>Sketch, layer colors, and save your work.</p></div></header>
+    <div class="draw-main">
+      <canvas width="720" height="480" id="freeart-canvas" aria-label="Drawing canvas. Use a pointer or touch to sketch."></canvas>
+      <div class="draw-controls">
+        <div class="draw-toolgroup" role="group" aria-label="Drawing tools">
+          ${[
+            ['pen', 'Pen'],
+            ['marker', 'Marker'],
+            ['erase', 'Eraser'],
+          ]
+            .map(
+              ([id, label]) =>
+                `<button class="btn secondary" data-act="c9tool:${id}" aria-pressed="${game.tool === id}">${label}</button>`,
+            )
+            .join('')}
+        </div>
+        <div class="draw-toolgroup" role="group" aria-label="Brush size">
+          ${['Fine', 'Medium', 'Broad']
+            .map(
+              (label, i) =>
+                `<button class="btn secondary" data-act="c9size:${i}" aria-pressed="${game.size === i}">${label}</button>`,
+            )
+            .join('')}
+        </div>
+        <div class="draw-colors" role="group" aria-label="Ink colors">${drawColors
+          .map(
+            (color, i) =>
+              `<button style="--swatch:${color}" data-act="c9color:${i}" aria-label="${['Ink', 'Violet', 'Blue', 'Green', 'Gold', 'Orange', 'Berry', 'Pink', 'White'][i]}" aria-pressed="${game.color === i}"></button>`,
+          )
+          .join('')}</div>
+        <div class="draw-toolgroup">${btn('Undo', 'c9undo', 'secondary', a.draft.length || game.cleared ? '' : 'disabled')}${btn('Clear', 'c9clear', 'secondary', a.draft.length ? '' : 'disabled')}</div>
+      </div>
+    </div>
+    <div class="draw-save"><label>Artwork title <input id="freeart-title" value="${safeText(a.title)}" maxlength="32" placeholder="Untitled"></label>
+    ${btn('Save to gallery', 'c9save', 'gold')}${btn('Export PNG', 'c9export', 'secondary')}</div>
+    <p id="freeart-status" class="draw-status" role="status">Your draft saves on this device as you draw.</p>
+    <section><h2>Gallery</h2>${
+      a.gallery.length
+        ? `<div class="draw-gallery">${a.gallery
+            .map(
+              (item, i) =>
+                `<button class="btn secondary" data-act="c9load:${i}"><canvas width="720" height="480" data-art-preview="${i}" aria-hidden="true"></canvas>${safeText(item.title || 'Untitled')}</button>`,
+            )
+            .join('')}</div>`
+        : '<p>Save a drawing to start your gallery.</p>'
+    }</section>
+  </section>`;
+}
+
+function paintFreeArt(canvas, strokes) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for (const stroke of strokes) {
+    ctx.globalCompositeOperation = stroke.erase ? 'destination-out' : 'source-over';
+    ctx.globalAlpha = stroke.marker ? 0.42 : 1;
+    ctx.lineWidth = stroke.width;
+    ctx.strokeStyle = stroke.color;
+    ctx.beginPath();
+    ctx.moveTo(...stroke.points[0]);
+    if (stroke.points.length === 1) ctx.lineTo(stroke.points[0][0] + 0.1, stroke.points[0][1]);
+    else {
+      for (let i = 1; i < stroke.points.length - 1; i++) {
+        const point = stroke.points[i];
+        const next = stroke.points[i + 1];
+        ctx.quadraticCurveTo(point[0], point[1], (point[0] + next[0]) / 2, (point[1] + next[1]) / 2);
+      }
+      ctx.lineTo(...stroke.points.at(-1));
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+function updateFreeDraw() {
+  const a = freeDrawState();
+  paintFreeArt($('#freeart-canvas'), drawPointer ? [...a.draft, drawPointer.stroke] : a.draft);
+}
+
+function drawPoint(event, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  return [
+    num((720 * (event.clientX - rect.left)) / rect.width, 0, 720),
+    num((480 * (event.clientY - rect.top)) / rect.height, 0, 480),
+  ];
+}
+
+function finishFreeDraw(event) {
+  if (!drawPointer || drawPointer.id !== event.pointerId) return;
+  const stroke = drawPointer.stroke;
+  drawPointer = null;
+  cancelAnimationFrame(drawFrame);
+  drawFrame = 0;
+  freeDrawState().draft.push(stroke);
+  save();
+  updateFreeDraw();
+  $('[data-act="c9undo"]').disabled = false;
+  $('[data-act="c9clear"]').disabled = false;
+}
+
+document.addEventListener('pointerdown', (event) => {
+  const canvas = event.target;
+  if (canvas.id !== 'freeart-canvas' || event.button !== 0 || drawPointer) return;
+  if (freeDrawState().draft.length >= drawLimit) {
+    toast('Canvas is full. Save a copy and start a new draft.');
+    return;
+  }
+  event.preventDefault();
+  canvas.setPointerCapture(event.pointerId);
+  drawPointer = {
+    id: event.pointerId,
+    stroke: {
+      erase: game.tool === 'erase',
+      marker: game.tool === 'marker',
+      color: drawColors[game.color],
+      width: drawWidths[game.size] * (game.tool === 'erase' ? 1.8 : 1),
+      points: [drawPoint(event, canvas)],
+    },
+  };
+  updateFreeDraw();
+});
+
+document.addEventListener('pointermove', (event) => {
+  if (!drawPointer || event.pointerId !== drawPointer.id || event.target.id !== 'freeart-canvas') return;
+  const points = drawPointer.stroke.points;
+  const samples = event.getCoalescedEvents?.();
+  for (const sample of samples?.length ? samples : [event]) {
+    const [x, y] = drawPoint(sample, event.target);
+    const [lastX, lastY] = points.at(-1);
+    if (Math.hypot(x - lastX, y - lastY) < 2) continue;
+    if (points.length === 100) {
+      // Reduce sampling density for long gestures while keeping the endpoints.
+      const reduced = points.filter((_, index) => index % 2 === 0);
+      points.splice(0, points.length, ...reduced);
+    }
+    points.push([x, y]);
+  }
+  if (!drawFrame)
+    drawFrame = requestAnimationFrame(() => {
+      drawFrame = 0;
+      updateFreeDraw();
+    });
+});
+
+document.addEventListener('pointerup', finishFreeDraw);
+document.addEventListener('pointercancel', finishFreeDraw);
+document.addEventListener('input', (event) => {
+  if (event.target.id !== 'freeart-title') return;
+  freeDrawState().title = event.target.value.slice(0, 32);
+  save();
+});
+navigationHooks.push(() => {
+  if (drawPointer) {
+    freeDrawState().draft.push(drawPointer.stroke);
+    save();
+    drawPointer = null;
+  }
+  cancelAnimationFrame(drawFrame);
+  drawFrame = 0;
+});
+afterRenderHooks.push(() => {
+  if (page !== 'club' || game?.type !== 'freeArt') return;
+  updateFreeDraw();
+  document
+    .querySelectorAll('[data-art-preview]')
+    .forEach((canvas) =>
+      paintFreeArt(canvas, freeDrawState().gallery[Number(canvas.dataset.artPreview)].strokes),
+    );
+});
+
+registerActivityActions('c9', (action) => {
+  if (page !== 'club') return;
+  const [command, value] = action.split(':');
+  if (command === 'c9open') {
+    clearGame();
+    game = { type: 'freeArt', tool: 'pen', size: 1, color: 0, cleared: null };
+    rerender();
+    return;
+  }
+  if (game?.type !== 'freeArt' || drawPointer) return;
+  const i = Number(value);
+  const a = freeDrawState();
+  let message;
+  switch (command) {
+    case 'c9tool':
+      if (!['pen', 'marker', 'erase'].includes(value)) return;
+      game.tool = value;
+      break;
+    case 'c9size':
+      if (!drawWidths[i]) return;
+      game.size = i;
+      break;
+    case 'c9color':
+      if (!drawColors[i]) return;
+      game.color = i;
+      if (game.tool === 'erase') game.tool = 'pen';
+      break;
+    case 'c9undo':
+      if (a.draft.length) a.draft.pop();
+      else if (game.cleared) {
+        a.draft = game.cleared;
+        game.cleared = null;
+      }
+      break;
+    case 'c9clear':
+      game.cleared = a.draft;
+      a.draft = [];
+      message = 'Canvas cleared. Undo restores it.';
+      break;
+    case 'c9save':
+      if (!a.draft.length) {
+        toast('Add a stroke before saving.');
+        return;
+      }
+      a.gallery.unshift({ title: a.title.trim(), strokes: clone3(a.draft) });
+      a.gallery = a.gallery.slice(0, 5);
+      message = 'Saved to the gallery.';
+      break;
+    case 'c9load':
+      if (!a.gallery[i]) return;
+      game.cleared = null;
+      a.draft = clone3(a.gallery[i].strokes);
+      a.title = a.gallery[i].title;
+      message = 'Gallery drawing opened as a draft.';
+      break;
+    case 'c9export': {
+      if (!a.draft.length) {
+        toast('Add a stroke before exporting.');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = 720;
+      canvas.height = 480;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 720, 480);
+      ctx.drawImage($('#freeart-canvas'), 0, 0);
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = (a.title.trim().replace(/[^\p{L}\p{N}_ -]/gu, '') || 'RoriVerse drawing') + '.png';
+      link.click();
+      return;
+    }
+    default:
+      return;
+  }
+  save();
+  rerender();
+  if (message) $('#freeart-status').textContent = message;
+  document.querySelector(`[data-act="${action}"]:enabled`)?.focus({ preventScroll: true });
+});
+
+// src/pet-salon.js
+const salonSequence = [
+  {
+    id: 'brush',
+    label: 'Brush',
+    action: 'Brush coat',
+    help: 'Sweep across the coat to smooth it before washing.',
+  },
+  {
+    id: 'wash',
+    label: 'Shampoo',
+    action: 'Work in shampoo',
+    help: 'Massage shampoo across the coat, leaving the face clear.',
+  },
+  {
+    id: 'rinse',
+    label: 'Rinse',
+    action: 'Rinse coat',
+    help: 'Move the spray across the coat to clear the suds.',
+  },
+  { id: 'dry', label: 'Dry', action: 'Dry coat', help: 'Towel-dry the coat until the moisture is gone.' },
+];
+let salonPointer = null;
+
+function salonSession() {
+  if (game?.type !== 'salon') {
+    game = {
+      type: 'salon',
+      tab: 'bowls',
+      Lily: { step: 0, work: 0 },
+      Thor: { step: 0, work: 0 },
+      message: '',
+    };
+  }
+  return game;
+}
+
+function bowlKey(dog, kind) {
+  return 'salonBowl_' + dog + '_' + kind;
+}
+
+function petBowl(kind, petName) {
+  const water = kind === 'water';
+  const filled = count(bowlKey(petName, kind)) > 0;
+  const fillAction = water ? 'Pour water' : 'Scoop food';
+  const serving = water ? 'Give water' : 'Give food';
+  return `<section class="salon-bowl-card">
+    <div class="salon-bowl ${water ? 'water' : 'food'} ${filled ? 'full' : ''}" aria-hidden="true"><i></i></div>
+    <h3>${water ? 'Water bowl' : 'Food bowl'}</h3><p>${filled ? 'Ready to serve' : 'Empty bowl'}</p>
+    ${btn(filled ? serving : fillAction, 'c7bowl:' + kind, filled ? 'gold' : 'secondary')}
+  </section>`;
+}
+
+function salonGroomView(g) {
+  const stateOfDog = g[pet];
+  const station = salonSequence[stateOfDog.step];
+  if (!station)
+    return `<div class="salon-finish">
+    <h2>Coat finished</h2><p>${pet} is brushed, washed, rinsed and dry.</p>
+    <div class="row">${btn('Choose a treat', 'c7tab:treats', 'gold')}${btn('Start another groom', 'c7reset', 'secondary')}</div>
+  </div>`;
+  return `<section class="salon-workbench">
+    <ol class="salon-groom-steps" aria-label="Grooming stations">${salonSequence
+      .map(
+        ({ label }, index) =>
+          `<li class="${index < stateOfDog.step ? 'done' : ''}" ${index === stateOfDog.step ? 'aria-current="step"' : ''}>${label}</li>`,
+      )
+      .join('')}</ol>
+    <div class="salon-pad" data-salon-pad data-station="${station.id}">
+      <div class="salon-lights" aria-hidden="true"></div>
+      ${img(pet)}
+      <span class="salon-pad-label">${station.label} station</span>
+      <div class="salon-contact" aria-hidden="true"></div>
+    </div>
+    <p>${station.help}</p>
+    <div class="salon-work-footer">
+       <progress id="salon-meter" max="100" value="${stateOfDog.work}" aria-label="${station.label} progress"></progress>
+       ${btn(station.action, 'c7work', 'secondary')}
+    </div>
+  </section>`;
+}
+
+function petSalonView(switcher) {
+  const g = salonSession();
+  const current = state.pets[pet];
+  const tabs = [
+    ['bowls', 'Food & water'],
+    ['groom', 'Grooming'],
+    ['beds', 'Beds'],
+    ['treats', 'Treats'],
+  ];
+  return `<section class="pet-salon">
+    <header class="circuit-title">${go('‹ World', 'world')}<div><h1>Dog Salon</h1><p>Care for Lily and Thor, then head outside for a fetch relay.</p></div></header>
+    <div class="salon-cast">
+      <div class="salon-dogs" role="group" aria-label="Choose a dog">
+        ${['Lily', 'Thor'].map((name) => `<button data-act="c7dog:${name}" aria-pressed="${pet === name}">${img(name)}<b>${name}</b></button>`).join('')}
+      </div>
+      <div class="salon-stats">
+        ${[
+          ['food', 'Food'],
+          ['water', 'Water'],
+          ['clean', 'Coat'],
+          ['fun', 'Energy'],
+        ]
+          .map(
+            ([key, label]) =>
+              `<label>${label}<progress value="${current[key]}" max="100"></progress></label>`,
+          )
+          .join('')}
+      </div>
+    </div>
+    <div class="salon-tabs" role="group" aria-label="Salon stations">${tabs
+      .map(
+        ([id, name]) =>
+          `<button class="btn secondary" data-act="c7tab:${id}" aria-pressed="${g.tab === id}">${name}</button>`,
+      )
+      .join('')}</div>
+    <div class="salon-content">
+      ${
+        g.tab === 'bowls'
+          ? `<h2>${pet}’s feeding station</h2><div class="salon-bowls">${petBowl('food', pet)}${petBowl('water', pet)}</div>`
+          : g.tab === 'groom'
+            ? salonGroomView(g)
+            : g.tab === 'beds'
+              ? `<h2>Rest area</h2>
+        <div class="salon-beds">${['Lily', 'Thor']
+          .map(
+            (name) => `<section class="salon-bed">
+          ${img(name)}<h3>${name}’s bed</h3>${btn(count('salonRest_' + name) ? 'Call ' + name : 'Let ' + name + ' rest', 'c7bed:' + name, 'secondary')}
+        </section>`,
+          )
+          .join('')}</div>`
+              : `<h2>Treat counter</h2><p>Choose a reward for ${pet}.</p>
+        <div class="row">${btn('Dog biscuit', 'c7treat:biscuit', 'secondary')}${btn('Training bite', 'c7treat:bite', 'secondary')}</div>`
+      }
+      <p class="salon-status" role="status">${g.message || ''}</p>
+    </div>
+    <section class="salon-yard"><div><h2>Training yard</h2>${switcher}</div>
+      <div class="row">${btn('Free fetch', 'v2fetch', 'secondary')}${btn('Fetch Relay', 'r6relay', 'gold')}</div>
+      ${state.stars.includes('pets') ? '' : btn('★ Check the yard', 'star:pets', 'secondary', 'aria-label="Hidden star"')}
+    </section>
+  </section>`;
+}
+
+function workCoat(g, amount) {
+  const session = g[pet];
+  if (session.step >= salonSequence.length) return;
+  session.work = Math.min(100, session.work + amount);
+  const meter = $('#salon-meter');
+  if (meter) meter.value = session.work;
+  if (session.work < 100) return;
+  salonPointer = null;
+  session.step++;
+  session.work = 0;
+  if (session.step === salonSequence.length) {
+    state.pets[pet].clean = 100;
+    reward(30, 20, 'pet');
+    g.message = pet + ' finished the groom.';
+  } else g.message = 'Next station · ' + salonSequence[session.step].label;
+  rerender();
+  $('[data-act="c7work"]')?.focus({ preventScroll: true });
+}
+
+document.addEventListener('pointerdown', (event) => {
+  const pad = event.target.closest?.('[data-salon-pad]');
+  if (!pad || event.button !== 0 || salonPointer || game?.type !== 'salon') return;
+  event.preventDefault();
+  pad.setPointerCapture(event.pointerId);
+  salonPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, pad };
+});
+document.addEventListener('pointermove', (event) => {
+  if (!salonPointer || salonPointer.id !== event.pointerId || game?.type !== 'salon') return;
+  const { x, y, pad } = salonPointer;
+  const delta = Math.hypot(event.clientX - x, event.clientY - y);
+  if (delta < 7) return;
+  salonPointer.x = event.clientX;
+  salonPointer.y = event.clientY;
+  const box = pad.getBoundingClientRect();
+  if (
+    event.clientX < box.left ||
+    event.clientX > box.right ||
+    event.clientY < box.top ||
+    event.clientY > box.bottom
+  )
+    return;
+  pad.style.setProperty('--tool-x', (100 * (event.clientX - box.left)) / box.width + '%');
+  pad.style.setProperty('--tool-y', (100 * (event.clientY - box.top)) / box.height + '%');
+  pad.classList.add('working');
+  workCoat(game, Math.min(15, (130 * delta) / box.width));
+});
+function endSalonPointer(event) {
+  if (salonPointer?.id !== event.pointerId) return;
+  salonPointer.pad.classList.remove('working');
+  salonPointer = null;
+}
+document.addEventListener('pointerup', endSalonPointer);
+document.addEventListener('pointercancel', endSalonPointer);
+navigationHooks.push(() => {
+  salonPointer = null;
+});
+
+registerActivityActions('c7', (action) => {
+  if (page !== 'pets' || game?.type !== 'salon') return;
+  const [command, value] = action.split(':');
+  const g = game;
+  if (command === 'c7work' && g.tab === 'groom') {
+    workCoat(g, 25);
+    return;
+  }
+  if (command === 'c7dog' && ['Lily', 'Thor'].includes(value)) {
+    pet = value;
+    g.message = '';
+  } else if (command === 'c7tab' && ['bowls', 'groom', 'beds', 'treats'].includes(value)) {
+    g.tab = value;
+    g.message = '';
+  } else if (command === 'c7reset' && g.tab === 'groom') g[pet] = { step: 0, work: 0 };
+  else if (command === 'c7bowl' && g.tab === 'bowls' && ['food', 'water'].includes(value)) {
+    const key = bowlKey(pet, value);
+    if (!count(key)) {
+      state.counts[key] = 1;
+      g.message = pet + '’s ' + value + ' bowl is ready.';
+    } else {
+      state.counts[key] = 0;
+      state.pets[pet][value] = 100;
+      sound(580);
+      g.message = pet + (value === 'water' ? ' drank the water.' : ' ate the food.');
+    }
+  } else if (command === 'c7bed' && g.tab === 'beds' && ['Lily', 'Thor'].includes(value)) {
+    const key = 'salonRest_' + value;
+    state.counts[key] = count(key) ? 0 : 1;
+    if (count(key)) state.pets[value].fun = 100;
+    g.message = value + (count(key) ? ' settled into bed.' : ' is ready to play.');
+  } else if (command === 'c7treat' && g.tab === 'treats' && ['biscuit', 'bite'].includes(value)) {
+    state.pets[pet].fun = 100;
+    sound(720);
+    g.message = pet + (value === 'biscuit' ? ' took the biscuit.' : ' took the training bite.');
+  } else return;
+  save();
+  rerender();
+  document.querySelector(`[data-act="${action}"]:enabled`)?.focus({ preventScroll: true });
+});
+
 // src/home.js
 const destinations = {
   arcade: ['🎮', 'Starlight Arcade', 'Claw prizes, arcade games, pool and darts', 'purple'],
-  gym: ['🤸', 'Gymnastics Studio', 'Practice and perform a routine', 'blue'],
-  pets: ['🐾', 'Pet Resort', 'Care for Lily and Thor and play fetch', 'green'],
-  house: ['🏡', 'Dream House', 'Decorate your rooms and invite friends', 'peach'],
-  bakery: ['🧁', 'Rori’s Bakery', 'Mix, bake and decorate', 'pink'],
-  fashion: ['👗', 'Fashion Studio', 'Style Rori or Aisy and walk the runway', 'purple'],
-  club: ['🎨', 'Friends Club', 'Make art and find treasure with friends', 'pink'],
-  island: ['🏝️', 'Expedition Island', 'Investigate seven destinations', 'green'],
-  mystery: ['🔮', 'Enchanted Forest', 'Find your way through a secret maze', 'blue'],
-  quests: ['⭐', 'Secret Missions', 'Find daily stars and missions from Mom', 'gold'],
+  gym: ['🤸', 'Gymnastics Studio', 'Compete on five apparatus and set a personal best', 'blue'],
+  pets: ['🐾', 'Pet Resort', 'Train Lily and Thor or run a memory relay', 'green'],
+  house: ['🏡', 'Dream House', 'Build sets, design a cast and stage a scene', 'peach'],
+  bakery: ['🧁', 'Rori’s Bakery', 'Bake recipes and take on pastry briefs', 'pink'],
+  fashion: ['👗', 'Fashion Studio', 'Style Rori or Aisy for a runway brief', 'purple'],
+  club: ['🎨', 'Friends Club', 'Design pixel art or map a treasure route', 'pink'],
+  island: ['🏝️', 'Expedition Island', 'Investigate seven destinations and crack cold cases', 'green'],
+  mystery: ['🔮', 'Enchanted Forest', 'Plan the shortest route or crack signal grids', 'blue'],
+  quests: ['⭐', 'Secret Missions', 'Daily contracts, hidden stars and family missions', 'gold'],
 };
 
 const destinationGroups = [
@@ -9813,8 +11736,12 @@ function world() {
   return `<section class="world-welcome">
     <div class="world-intro">
       <h1>Hi, Rori!</h1>
-      <p>What shall we play today?</p>
-      ${go('🎮 Starlight Arcade', 'arcade', 'gold')}
+      <p>Pick a challenge or jump into your favorite place.</p>
+      <div class="world-circuit-actions">
+        ${go('Challenge Circuit', 'circuit', 'gold')}
+        ${go('Starlight Arcade', 'arcade', 'secondary')}
+      </div>
+      <div class="world-circuit-progress"><span>${circuitRank()}</span><progress max="${circuitKeys.length}" value="${circuitTotal()}" aria-label="Challenge Circuit progress"></progress><b>${circuitTotal()} / ${circuitKeys.length}</b></div>
     </div>
     <div class="world-photo">
       <img src="${ART.family}" alt="Rori’s family with Aisy, Lily and Thor">
@@ -9824,11 +11751,15 @@ function world() {
       </button>
     </div>
   </section>
+  <section class="world-daily">
+    <div><h2>Daily contract</h2><p>${circuitChallenges[circuitDaily()].name}</p></div>
+    ${go('View contract', 'circuit', 'secondary')}
+  </section>
   <div class="world-links" aria-label="Your RoriVerse">
-    ${quick('💛', 'My people', 'go:people')}
+    ${quick('💛', 'Crew', 'go:people')}
     ${quick('⭐', state.stars.length + '/3 daily stars', 'go:quests')}
-    ${quick('🎒', 'My things', 'go:inventory')}
-    ${quick('🏆', 'Awards', 'go:awards')}
+    ${quick('🎒', 'Collection', 'go:inventory')}
+    ${quick('🏆', 'Records', 'go:awards')}
     ${quick('💌', 'Messages', 'go:messages')}
     ${quick('🎁', 'Surprises', 'go:surprises')}
   </div>

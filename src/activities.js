@@ -94,7 +94,7 @@ const games2 = {
   trail: ['🗝️', 'Treasure Trails', 'Explore and collect treasure', 'green', 'NEW'],
   memory: ['🃏', 'Memory Match', 'Find all the matching pairs', 'pink', ''],
   bubble: ['🫧', 'Bubble Pop', 'Pop colorful bubbles', 'blue', ''],
-  rhythm: ['🎵', 'Rhythm Stars', 'Tap to the beat', 'gold', ''],
+  rhythm: ['🎵', 'Rhythm Stars', 'Four lanes. Stay on beat.', 'gold', ''],
 };
 arcade = function () {
   if (arcadeChoice)
@@ -208,13 +208,16 @@ function gemDrop(b, matched) {
   }
   return a;
 }
-function gemStart() {
+function gemStart(limited = false) {
   clearGame();
   game = {
     type: 'gem2',
+    movesLeft: limited ? 10 : null,
     board: gemBoard(),
     selected: -1,
     score: 0,
+    chain: 0,
+    bestChain: 0,
     busy: false,
     hit: [],
     hint: [],
@@ -226,12 +229,28 @@ function gemDraw() {
   let g = game;
   if (g?.type !== 'gem2' || !zone()) return;
   zone().innerHTML =
-    bar('💎 Gem Garden') +
-    `<div class="row spread"><strong>${Math.min(g.score, 36)} / 36 gems</strong><span class="pill">No timer!</span></div>${meter(g.score, 36)}<div class="gem-board">${g.board.map((v, i) => `<button class="gem ${g.selected === i ? 'sel' : ''} ${g.hit.includes(i) ? 'hit' : ''} ${g.hint.includes(i) ? 'hint' : ''}" data-act="v2gem:${i}" aria-label="${gemIcons[v]} row ${Math.floor(i / 6) + 1} column ${(i % 6) + 1}" ${g.busy ? 'disabled' : ''}>${gemIcons[v]}</button>`).join('')}</div><p class="play-info" role="status">${g.message}</p><div class="big-controls">${btn('💡 Hint', 'v2gemhint', 'secondary')}${btn('↻ New board', 'v2gemnew', 'secondary')}</div>`;
+    bar(g.movesLeft === null ? '💎 Gem Garden' : 'Gem Move Limit') +
+    `<div class="row spread"><strong>${Math.min(g.score, 36)} / 36 gems</strong><span class="pill">${g.movesLeft === null ? 'Free play' : g.movesLeft + ' swaps left'}</span></div><p class="small">Longest cascade ${g.bestChain} · Set up matches below other gems to chain clears.</p>${meter(g.score, 36)}<div class="gem-board">${g.board.map((v, i) => `<button class="gem ${g.selected === i ? 'sel' : ''} ${g.hit.includes(i) ? 'hit' : ''} ${g.hint.includes(i) ? 'hint' : ''}" data-act="v2gem:${i}" aria-label="${gemIcons[v]} row ${Math.floor(i / 6) + 1} column ${(i % 6) + 1}" ${g.busy ? 'disabled' : ''}>${gemIcons[v]}</button>`).join('')}</div><p class="play-info" role="status">${g.message}</p><div class="big-controls">${g.movesLeft === null ? btn('Hint', 'v2gemhint', 'secondary') : ''}${btn('↻ New board', 'v2gemnew', 'secondary')}</div>`;
 }
+function finishGemLimit(g) {
+  const won = g.score >= 36;
+  circuitRecord('gem', g.score);
+  clearGame();
+  if (won) endV2('gemgarden', 90, 45);
+  zone().innerHTML =
+    bar('Gem Move Limit') +
+    win(
+      won ? '💎' : '◇',
+      won ? 'Move limit cleared' : 'Out of swaps',
+      `${g.score} gems cleared. The goal is 36 in 10 swaps.`,
+      'c8gems',
+    );
+}
+
 function gemResolve(g) {
   let m = findMatches(g.board);
   if (!m.length) {
+    if (g.movesLeft === 0) return finishGemLimit(g);
     g.busy = false;
     g.hit = [];
     g.hint = [];
@@ -245,12 +264,15 @@ function gemResolve(g) {
   g.busy = true;
   g.hit = m;
   g.score += m.length;
-  g.message = '✨ ' + m.length + ' gems matched!';
+  g.chain++;
+  g.bestChain = Math.max(g.bestChain, g.chain);
+  g.message = g.chain > 1 ? `Cascade ×${g.chain} · ${m.length} more gems` : `${m.length} gems matched`;
   sound(680);
   gemDraw();
   later(() => {
     if (game !== g) return;
     if (g.score >= 36) {
+      if (g.movesLeft !== null) return finishGemLimit(g);
       state.counts.gemBest = Math.max(count('gemBest'), g.score);
       clearGame();
       endV2('gemgarden', 90, 45);
@@ -280,42 +302,61 @@ function gemTap(i) {
   }
   let a = g.selected;
   g.selected = -1;
+  if (g.movesLeft !== null) g.movesLeft--;
   swapAt(g.board, a, i);
   if (!findMatches(g.board).length) {
     swapAt(g.board, a, i);
-    g.message = 'Try a different swap, or tap Hint.';
+    if (g.movesLeft === 0) return finishGemLimit(g);
+    g.message =
+      g.movesLeft === null
+        ? 'Try a different swap, or tap Hint.'
+        : 'That swap used a move. Look for a chain.';
     gemDraw();
     return;
   }
+  g.chain = 0;
   gemResolve(g);
 }
-// Sky Dash: steering, collecting, forgiving misses, and a finish line.
+// Sky Dash: read incoming lanes to build a streak and steer around storms.
 function dashLobby() {
   clearGame();
   zone().innerHTML =
     bar('🚀 Sky Dash') +
-    `<div class="play-win"><span class="big">🌈☁️</span><h2>Ready to fly?</h2><p>Switch lanes to catch stars. Clouds are just for fun!</p><div class="big-controls">${btn('🌤️ Relaxed', 'v2dash:1200')}${btn('🚀 Zoom!', 'v2dash:750', 'gold')}</div></div>`;
+    `<div class="play-win"><span class="big">🌈☁️</span><h2>Ready to fly?</h2><p>Collect stars and build streaks. Storm run adds lightning and shields.</p><div class="big-controls">${btn('Clear skies', 'v2dash:1200')}${btn('Storm run', 'v2dash:750', 'gold')}</div></div>`;
 }
 function dashStart(speed) {
   clearGame();
   dashSpeed = speed === 750 ? 750 : 1200;
-  game = { type: 'dash2', lane: 1, rows: [], tick: 0, score: 0, paused: false };
-  for (let i = 0; i < 5; i++) game.rows.push(dashRow(i));
+  game = {
+    type: 'dash2',
+    lane: 1,
+    rows: [],
+    tick: 0,
+    score: 0,
+    paused: false,
+    storm: dashSpeed === 750,
+    shield: false,
+    streak: 0,
+    strikes: 0,
+    message: 'Read the incoming lanes.',
+  };
+  for (let i = 0; i < 5; i++) game.rows.unshift(dashRow(i, game.storm));
   let g = game;
   zone().innerHTML =
     bar('🚀 Sky Dash') +
-    `<div class="row spread"><strong id="dashscore">⭐ 0</strong><span id="dashprogress" class="pill">Ready!</span></div><div id="dashmeter"></div><div class="dash-board" id="dashboard"></div><div class="dash-controls">${['⬅ Left', '⬆ Middle', 'Right ➡'].map((n, i) => btn(n, 'v2lane:' + i, 'secondary')).join('')}</div><div class="big-controls">${btn('Pause', 'v2pause', 'secondary')}</div><p class="play-info">Tap a lane or use the arrow keys. Collect stars until you reach the rainbow!</p>`;
+    `<div class="row spread"><strong id="dashscore">⭐ 0</strong><span id="dashprogress" class="pill">Ready!</span></div><p id="dashstatus" class="small"></p><div id="dashmeter"></div><div class="dash-board" id="dashboard"></div><div class="dash-controls">${['⬅ Left', '⬆ Middle', 'Right ➡'].map((n, i) => btn(n, 'v2lane:' + i, 'secondary')).join('')}</div><div class="big-controls">${btn('Pause', 'v2pause', 'secondary')}</div><p class="play-info">Use the lane buttons or arrow keys. Every third pickup in a streak adds a bonus. Shields block one lightning strike.</p>`;
   dashDraw();
   intervals.push(setInterval(() => dashTick(g), dashSpeed));
 }
-function dashRow(n) {
-  let lane = Math.floor(Math.random() * 3),
-    row = ['', '', ''];
+function dashRow(n, storm) {
+  const lane = Math.floor(Math.random() * 3);
+  const row = ['', '', ''];
   row[lane] = '⭐';
-  if (n % 3 === 1) row[(lane + 1) % 3] = '☁️';
-  if (n % 5 === 0) row[(lane + 2) % 3] = '💗';
+  if (storm && n % 3 !== 2) row[(lane + (n % 2) + 1) % 3] = '⚡';
+  if (n % 5 === 2) row[row.indexOf('')] = storm ? '🛡️' : '💗';
   return row;
 }
+const dashLabels = { '⭐': 'star', '⚡': 'lightning', '🛡️': 'shield', '💗': 'bonus' };
 function dashDraw() {
   let g = game;
   if (g?.type !== 'dash2') return;
@@ -327,7 +368,7 @@ function dashDraw() {
         r
           .map(
             (v, x) =>
-              `<button class="dash-cell" aria-label="Fly in lane ${x + 1}" data-act="v2lane:${x}">${v}</button>`,
+              `<button class="dash-cell" data-sky="${dashLabels[v] || 'clear'}" aria-label="Lane ${x + 1}, ${dashLabels[v] || 'clear'}" data-act="v2lane:${x}">${v}</button>`,
           )
           .join(''),
       )
@@ -339,116 +380,228 @@ function dashDraw() {
       )
       .join('');
   $('#dashscore').textContent = '⭐ ' + g.score + ' stars';
-  $('#dashprogress').textContent = 24 - g.tick + ' steps to finish';
+  $('#dashprogress').textContent = 24 - g.tick + ' gates left';
+  $('#dashstatus').textContent =
+    `${g.streak} streak · Shield ${g.shield ? 'active' : 'empty'} · ${g.message}`;
   $('#dashmeter').innerHTML = meter(g.tick, 24);
 }
 function dashTick(g) {
   if (game !== g || g.paused || document.hidden) return;
-  let row = g.rows.pop(),
-    v = row[g.lane];
-  if (v === '⭐' || v === '💗') {
-    g.score += v === '💗' ? 2 : 1;
+  const item = g.rows.pop()[g.lane];
+  if (item === '⭐' || item === '💗') {
+    g.streak++;
+    g.score += item === '💗' ? 2 : 1;
+    if (g.streak % 3 === 0) g.score++;
+    g.message = g.streak % 3 === 0 ? 'Streak bonus.' : 'Star collected.';
     sound(730);
+  } else if (item === '🛡️') {
+    g.shield = true;
+    g.message = 'Shield charged.';
+  } else if (item === '⚡' && g.shield) {
+    g.shield = false;
+    g.message = 'Shield absorbed lightning.';
+  } else {
+    g.streak = 0;
+    g.message = item === '⚡' ? 'Lightning strike. Streak lost.' : 'Star missed.';
+    if (item === '⚡') {
+      g.strikes++;
+      g.score = Math.max(0, g.score - 2);
+      sound(255);
+    }
   }
-  g.rows.unshift(dashRow(g.tick));
+  g.rows.unshift(dashRow(g.tick + 5, g.storm));
   g.tick++;
   if (g.tick >= 24) {
     state.counts.dashBest = Math.max(count('dashBest'), g.score);
     clearGame();
     endV2('skydash', 30 + g.score * 4, 40);
+    if (dashSpeed === 750) circuitRecord('dash', g.score);
     zone().innerHTML =
       bar('🚀 Sky Dash') +
-      win('🌈', 'You reached the rainbow!', `You collected ${g.score} stars. Great flying!`, 'v2arc:dash');
+      win(
+        '🌈',
+        'You reached the rainbow!',
+        `${g.score} stars · ${g.strikes} lightning ${g.strikes === 1 ? 'strike' : 'strikes'}`,
+        'v2arc:dash',
+      );
     return;
   }
   dashDraw();
 }
-// Procedurally carved connected maze, with three distinct treasure cells.
-function mazeMake() {
-  let cells = Array(49).fill(false),
-    stack = [8];
-  cells[8] = true;
+// Generate a connected maze with side routes, distant caches, and a concealed exit.
+function mazeMake(size) {
+  const start = size + 1;
+  const exit = size * (size - 2) + size - 2;
+  const cells = Array(size * size).fill(false);
+  const stack = [start];
+  cells[start] = true;
   while (stack.length) {
-    let p = stack.at(-1),
-      r = Math.floor(p / 7),
-      c = p % 7,
-      ns = shuffle(
-        [
-          [r - 2, c],
-          [r + 2, c],
-          [r, c - 2],
-          [r, c + 2],
-        ].filter(([y, x]) => y > 0 && y < 6 && x > 0 && x < 6 && !cells[y * 7 + x]),
-      );
-    if (!ns.length) {
+    const at = stack.at(-1);
+    const row = Math.floor(at / size);
+    const col = at % size;
+    const choices = shuffle(
+      [
+        [row - 2, col],
+        [row + 2, col],
+        [row, col - 2],
+        [row, col + 2],
+      ].filter(([y, x]) => y > 0 && y < size - 1 && x > 0 && x < size - 1 && !cells[y * size + x]),
+    );
+    if (!choices.length) {
       stack.pop();
       continue;
     }
-    let [y, x] = ns[0],
-      q = y * 7 + x;
-    cells[(p + q) / 2] = true;
-    cells[q] = true;
-    stack.push(q);
+    const [rowNext, colNext] = choices[0];
+    const next = rowNext * size + colNext;
+    cells[(at + next) / 2] = true;
+    cells[next] = true;
+    stack.push(next);
   }
-  let picks = shuffle(cells.map((v, i) => (v && i !== 8 && i !== 40 ? i : -1)).filter((i) => i >= 0)).slice(
+  const shortcuts = [];
+  for (let y = 1; y < size - 1; y++) {
+    for (let x = 1; x < size - 1; x++) {
+      const at = y * size + x;
+      if (cells[at]) continue;
+      if (
+        (y % 2 === 1 && x % 2 === 0 && cells[at - 1] && cells[at + 1]) ||
+        (y % 2 === 0 && x % 2 === 1 && cells[at - size] && cells[at + size])
+      )
+        shortcuts.push(at);
+    }
+  }
+  for (const at of shuffle(shortcuts).slice(0, size === 11 ? 3 : 2)) cells[at] = true;
+  const rooms = cells.flatMap((open, i) => {
+    const x = i % size;
+    const y = Math.floor(i / size);
+    return open && x % 2 && y % 2 && x + y >= 6 && i !== exit ? [i] : [];
+  });
+  const deadEnds = rooms.filter(
+    (i) => [i - size, i + size, i - 1, i + 1].filter((j) => cells[j]).length === 1,
+  );
+  const treasures = [...shuffle(deadEnds), ...shuffle(rooms.filter((i) => !deadEnds.includes(i)))].slice(
     0,
     3,
   );
-  return { cells, treasures: picks };
+  return { size, cells, treasures, start, exit };
 }
-function mazeStart(mode) {
+
+let forestReplay = null;
+
+function revealMaze(g) {
+  g.seen.add(g.pos);
+  for (const delta of [-g.size, g.size, -1, 1]) {
+    let at = g.pos;
+    for (let distance = 0; distance < 2; distance++) {
+      const next = at + delta;
+      if (!near(at, next, g.size)) break;
+      g.seen.add(next);
+      if (!g.cells[next]) break;
+      at = next;
+    }
+  }
+}
+
+function mazeStart(mode, replay = null) {
   clearGame();
-  let m = mazeMake();
-  game = { type: 'maze2', mode, cells: m.cells, treasures: m.treasures, got: [], pos: 8, steps: 0 };
+  const map = replay || mazeMake(mode === 'mystery' ? 11 : 9);
+  game = {
+    type: 'maze2',
+    mode,
+    ...map,
+    got: [],
+    pos: map.start,
+    steps: 0,
+    seen: new Set(replay?.seen),
+    surveyed: false,
+    par: mode === 'mystery' ? shortestCacheRoute(map.cells, map.treasures, map.size, map.start, map.exit) : 0,
+  };
+  revealMaze(game);
   mazeDraw();
 }
-function mazeDraw() {
-  let g = game;
-  if (g?.type !== 'maze2' || !zone()) return;
-  let back = g.mode === 'arcade' ? 'v2arcback' : g.mode === 'club' ? 'v2clubback' : 'v2forestback';
-  zone().innerHTML =
-    bar(g.mode === 'mystery' ? '🔮 Enchanted Forest' : '🗝️ Treasure Trail', back) +
-    `<div class="row spread"><strong>Treasure ${g.got.length}/3</strong><span class="pill">No timer</span></div>${meter(g.got.length, 3)}<div class="maze-board">${g.cells
-      .map((open, i) => {
-        let t = g.treasures.indexOf(i),
-          found = t >= 0 && !g.got.includes(i);
-        return `<button class="maze-cell ${open ? '' : 'wall'} ${g.pos === i ? 'player' : ''} ${near(g.pos, i, 7) && open ? 'next' : ''}" data-act="v2maze:${i}" aria-label="${!open ? 'Hedge' : g.pos === i ? 'Your position' : found ? 'Treasure' : i === 40 ? 'Exit' : 'Path'}" ${!open ? 'disabled' : ''}>${g.pos === i ? img(g.mode === 'club' ? state.buddy : 'Rori') : found ? ['💎', '🗝️', '⭐'][t] : i === 40 ? (g.got.length === 3 ? '🌈' : '🚪') : open ? '·' : '🌿'}</button>`;
-      })
-      .join(
-        '',
-      )}</div><div class="maze-arrows"><span></span>${btn('↑', 'v2dir:up', 'secondary')}<span></span>${btn('←', 'v2dir:left', 'secondary')}${btn('↓', 'v2dir:down', 'secondary')}${btn('→', 'v2dir:right', 'secondary')}</div><p class="play-info">Move one path square at a time. Find all three treasures, then go to the rainbow door.</p>`;
+
+function mazeCell(g, i) {
+  if (!g.seen.has(i))
+    return `<button class="maze-cell fog" data-act="v2maze:${i}" aria-label="Unexplored" disabled>·</button>`;
+  if (!g.cells[i])
+    return `<button class="maze-cell wall" data-act="v2maze:${i}" aria-label="Wall" disabled></button>`;
+  const player = g.pos === i;
+  const next = near(g.pos, i, g.size);
+  const exit = i === g.exit;
+  const cache = g.treasures.includes(i) && !g.got.includes(i);
+  const label = player ? 'Your position' : cache ? 'Treasure' : exit ? 'Exit' : 'Path';
+  return `<button class="maze-cell ${player ? 'player' : ''} ${next ? 'next' : ''}" data-act="v2maze:${i}" aria-label="${label}" ${next ? '' : 'disabled'}>
+    ${player ? img(g.mode === 'club' ? state.buddy : 'Rori') : cache ? '◆' : exit ? (g.got.length === 3 ? '▰' : '▣') : ''}
+  </button>`;
 }
+
+function mazeDraw() {
+  const g = game;
+  if (g?.type !== 'maze2' || !zone()) return;
+  const back = g.mode === 'arcade' ? 'v2arcback' : g.mode === 'club' ? 'v2clubback' : 'v2forestback';
+  const title = g.mode === 'mystery' ? 'Enchanted Forest' : 'Treasure Trail';
+  const status =
+    g.got.length === 3
+      ? 'All caches collected. Locate the exit.'
+      : 'Walk one square at a time. Your light reveals only nearby passages.';
+  zone().innerHTML =
+    bar(title, back) +
+    `<div class="trail-hud"><strong>Caches ${g.got.length}/3</strong>
+    <span>${g.steps} moves${g.par ? ' · Par ' + g.par : ''}</span></div>
+    <div class="maze-board trail-board" style="--maze-size:${g.size}" role="group" aria-label="Maze with unexplored areas">
+      ${g.cells.map((_, i) => mazeCell(g, i)).join('')}
+    </div>
+    <div class="maze-arrows"><span></span>${btn('↑', 'v2dir:up', 'secondary', 'aria-label="Move north"')}<span></span>${btn('←', 'v2dir:left', 'secondary', 'aria-label="Move west"')}${btn('↓', 'v2dir:down', 'secondary', 'aria-label="Move south"')}${btn('→', 'v2dir:right', 'secondary', 'aria-label="Move east"')}</div>
+    <p class="play-info">${status}</p>`;
+}
+
 function mazeMove(i) {
-  let g = game;
-  if (g?.type !== 'maze2' || !near(g.pos, i, 7) || !g.cells[i]) return;
+  const g = game;
+  if (g?.type !== 'maze2' || !near(g.pos, i, g.size) || !g.cells[i] || !g.seen.has(i)) return;
+  const focus = document.activeElement?.dataset.act;
   g.pos = i;
   g.steps++;
+  revealMaze(g);
   if (g.treasures.includes(i) && !g.got.includes(i)) {
     g.got.push(i);
     sound(820);
-    toast('✨ Treasure found!');
+    toast('Cache recovered · ' + g.got.length + '/3');
   }
-  if (i === 40 && g.got.length === 3) {
-    let mode = g.mode;
-    state.counts.trailBest = Math.min(count('trailBest') || g.steps, g.steps);
+  if (i === g.exit && g.got.length === 3) {
+    const mode = g.mode;
+    const record = 'trailBest_' + mode;
+    state.counts[record] = Math.min(count(record) || g.steps, g.steps);
     if (mode !== 'arcade') state.counts[mode] = count(mode) + 1;
+    if (mode === 'mystery') {
+      forestReplay = {
+        size: g.size,
+        cells: g.cells,
+        treasures: g.treasures,
+        start: g.start,
+        exit: g.exit,
+        seen: [...g.seen],
+      };
+    }
     clearGame();
     endV2('treasure', 100, 50);
-    let again = mode === 'arcade' ? 'v2arc:trail' : mode === 'club' ? 'v2club:trail' : 'v2forest:start',
-      back = mode === 'arcade' ? 'v2arcback' : mode === 'club' ? 'v2clubback' : 'v2forestback';
+    if (mode === 'mystery' && g.par)
+      circuitRecord('route', Math.min(100, Math.round((g.par * 100) / g.steps)));
+    const again = mode === 'arcade' ? 'v2arc:trail' : mode === 'club' ? 'v2club:trail' : 'v2forestreplay';
+    const back = mode === 'arcade' ? 'v2arcback' : mode === 'club' ? 'v2clubback' : 'v2forestback';
     zone().innerHTML =
-      bar('🗝️ Treasure Trail', back) +
+      bar('Treasure Trail', back) +
       win(
         '🏆',
-        'All treasures found!',
-        `You opened the secret door in ${g.steps} steps! +100 coins.`,
+        'Route complete',
+        `All caches recovered in ${g.steps} moves.${g.par ? ' Shortest route: ' + g.par + ' moves. Replay with your surveyed map.' : ''}`,
         again,
         back,
       );
     return;
   }
-  if (i === 40) toast('Find the other treasures first!');
+  if (i === g.exit) toast('Exit locked · ' + (3 - g.got.length) + ' caches remaining');
   mazeDraw();
+  if (focus?.startsWith('v2dir:'))
+    document.querySelector(`[data-act="${focus}"]`)?.focus({ preventScroll: true });
 }
 // Open-ended art, with durable per-cell saving and palette.
 const artColors = [
@@ -478,6 +631,7 @@ function artDraw() {
     `<p class="play-info">Pick a color and tap squares. Make anything you like!</p><div class="artboard">${g.pixels.map((v, i) => `<button data-act="v2paint:${i}" style="background:${artColors[v]}" aria-label="Paint square ${i + 1}"></button>`).join('')}</div><div class="palette">${artColors.map((c, i) => `<button class="${artColor === i ? 'selected' : ''}" style="background:${c}" data-act="v2color:${i}" aria-label="${i === 0 ? 'Eraser' : 'Color ' + i}">${i === 0 ? '🧽' : ''}</button>`).join('')}</div><div class="big-controls">${btn('💾 Save my art', 'v2artsave')}${btn('Clear canvas', 'v2artclear', 'secondary')}</div>`;
 }
 club = function () {
+  if (game?.type === 'freeArt') return freeDrawView();
   let buddy = ['Ryah', 'Ivy', 'Aisy'].includes(state.buddy) ? state.buddy : 'Ryah';
   return (
     head('💞 Best Friends Club', 'Create, explore and play together.') +
@@ -486,7 +640,7 @@ club = function () {
     ) +
     (clubMode
       ? `<div class="v2-panel" id="playzone"></div>`
-      : `<div class="play-grid">${card('trail', ['🗝️', 'Treasure Trail', 'Explore a maze together', 'green', 'PLAY'], 'v2club:trail')}${card('art', ['🎨', 'Art Studio', 'Paint & save your own picture', 'pink', 'CREATE'], 'v2club:art')}</div>`)
+      : `<div class="play-grid">${card('trail', ['🗝️', 'Treasure Trail', 'Explore a hidden maze and track down three caches', 'green', 'PLAY'], 'v2club:trail')}${card('draw', ['✎', 'Drawing Studio', 'Sketch with pens, markers and an eraser', 'purple', ''], 'c9open')}${card('art', ['▦', 'Pixel Art', 'Build a design one square at a time', 'pink', ''], 'v2club:art')}</div>`)
   );
 };
 function openClub(mode) {
@@ -503,7 +657,7 @@ mystery = function () {
     (forestOpen
       ? `<div id="playzone" class="v2-panel"></div>`
       : panel(
-          `<div class="play-win"><span class="big">🌳🔮🌈</span><h2>A secret door has appeared!</h2><p>Find three treasures and unlock the rainbow gate. Anyone can explore.</p>${btn('Enter the forest', 'v2forest:start', 'gold full')}</div>`,
+          `<div class="play-win"><span class="big">🌳🔮🌈</span><h2>A secret door has appeared!</h2><p>Uncover passages, recover three caches and find the exit. Anyone can explore.</p>${btn('Enter the forest', 'v2forest:start', 'gold full')}</div>`,
         ))
   );
 };
@@ -808,7 +962,7 @@ awards = function () {
   return (
     oldAwards() +
     panel(
-      `<h2>Play records</h2><p>💎 Gem Garden: ${count('gemBest')} gems · 🚀 Sky Dash: ${count('dashBest')} stars · 🗝️ Treasure trail: ${count('trailBest') || '—'} steps</p>`,
+      `<h2>Play records</h2><p>💎 Gem Garden: ${count('gemBest')} gems · 🚀 Sky Dash: ${count('dashBest')} stars · 🗝️ Forest route: ${count('trailBest_mystery') || count('trailBest') || '—'} moves</p>`,
     )
   );
 };
@@ -836,7 +990,7 @@ handle = function (a, el) {
     return;
   }
   if (cmd === 'v2gemnew') {
-    gemStart();
+    gemStart(game?.type === 'gem2' && game.movesLeft !== null);
     return;
   }
   if (cmd === 'v2gemhint' && game?.type === 'gem2' && !game.busy) {
@@ -864,8 +1018,9 @@ handle = function (a, el) {
     return;
   }
   if (cmd === 'v2dir' && game?.type === 'maze2') {
-    let offsets = { up: -7, down: 7, left: -1, right: 1 };
-    if (x in offsets) mazeMove(game.pos + offsets[x]);
+    if (game?.type !== 'maze2') return;
+    const offsets = { up: -game.size, down: game.size, left: -1, right: 1 };
+    if (Object.hasOwn(offsets, x)) mazeMove(game.pos + offsets[x]);
     return;
   }
   if (cmd === 'v2club') {
@@ -894,6 +1049,10 @@ handle = function (a, el) {
     mazeStart('mystery');
     return;
   }
+  if (cmd === 'v2forestreplay' && page === 'mystery' && forestReplay) {
+    mazeStart('mystery', forestReplay);
+    return;
+  }
   if (cmd === 'v2forestback') {
     navigate('mystery');
     return;
@@ -914,7 +1073,10 @@ handle = function (a, el) {
     game.pixels.forEach((v, j) => (state.counts['artcell' + j] = v));
     state.counts.club = count('club') + 1;
     endV2('artist', 25, 20);
-    toast('🎨 Your artwork is saved!');
+    toast('Artwork saved.');
+    const colors = new Set(game.pixels.filter(Boolean));
+    const mirrored = game.pixels.every((value, i) => value === game.pixels[i + 7 - 2 * (i % 8)]);
+    circuitSubmit('pixel', [game.pixels.filter(Boolean).length >= 16, colors.size >= 3, mirrored]);
     return;
   }
   if (cmd === 'v2artclear' && game?.type === 'art2') {
@@ -1074,7 +1236,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (game?.type === 'maze2') {
     e.preventDefault();
-    let d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -game.size, ArrowDown: game.size };
     mazeMove(game.pos + d[e.key]);
   }
 });
