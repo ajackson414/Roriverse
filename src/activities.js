@@ -230,7 +230,7 @@ function gemDraw() {
   if (g?.type !== 'gem2' || !zone()) return;
   zone().innerHTML =
     bar(g.movesLeft === null ? '💎 Gem Garden' : 'Gem Move Limit') +
-    `<div class="row spread"><strong>${Math.min(g.score, 36)} / 36 gems</strong><span class="pill">${g.movesLeft === null ? 'Free play' : g.movesLeft + ' swaps left'}</span></div><p class="small">Longest cascade ${g.bestChain} · Set up matches below other gems to chain clears.</p>${meter(g.score, 36)}<div class="gem-board">${g.board.map((v, i) => `<button class="gem ${g.selected === i ? 'sel' : ''} ${g.hit.includes(i) ? 'hit' : ''} ${g.hint.includes(i) ? 'hint' : ''}" data-act="v2gem:${i}" aria-label="${gemIcons[v]} row ${Math.floor(i / 6) + 1} column ${(i % 6) + 1}" ${g.busy ? 'disabled' : ''}>${gemIcons[v]}</button>`).join('')}</div><p class="play-info" role="status">${g.message}</p><div class="big-controls">${g.movesLeft === null ? btn('Hint', 'v2gemhint', 'secondary') : ''}${btn('↻ New board', 'v2gemnew', 'secondary')}</div>`;
+    `<div class="row spread"><strong>${Math.min(g.score, 36)} / 36 gems</strong><span class="pill">${g.movesLeft === null ? 'Practice' : g.movesLeft + ' swaps left'}</span></div><p class="small">Longest cascade ${g.bestChain} · Set up matches below other gems to chain clears.</p>${meter(g.score, 36)}<div class="gem-board">${g.board.map((v, i) => `<button class="gem ${g.selected === i ? 'sel' : ''} ${g.hit.includes(i) ? 'hit' : ''} ${g.hint.includes(i) ? 'hint' : ''}" data-act="v2gem:${i}" aria-label="${gemIcons[v]} row ${Math.floor(i / 6) + 1} column ${(i % 6) + 1}" ${g.busy ? 'disabled' : ''}>${gemIcons[v]}</button>`).join('')}</div><p class="play-info" role="status">${g.message}</p><div class="big-controls">${g.movesLeft === null ? btn('Hint', 'v2gemhint', 'secondary') : ''}${btn('↻ New board', 'v2gemnew', 'secondary')}</div>`;
 }
 function finishGemLimit(g) {
   const won = g.score >= 36;
@@ -344,7 +344,7 @@ function dashStart(speed) {
   let g = game;
   zone().innerHTML =
     bar('🚀 Sky Dash') +
-    `<div class="row spread"><strong id="dashscore">⭐ 0</strong><span id="dashprogress" class="pill">Ready!</span></div><p id="dashstatus" class="small"></p><div id="dashmeter"></div><div class="dash-board" id="dashboard"></div><div class="dash-controls">${['⬅ Left', '⬆ Middle', 'Right ➡'].map((n, i) => btn(n, 'v2lane:' + i, 'secondary')).join('')}</div><div class="big-controls">${btn('Pause', 'v2pause', 'secondary')}</div><p class="play-info">Use the lane buttons or arrow keys. Every third pickup in a streak adds a bonus. Shields block one lightning strike.</p>`;
+    `<div class="row spread"><strong id="dashscore">⭐ 0</strong><span id="dashprogress" class="pill">Ready!</span></div><p id="dashstatus" class="small"></p><div id="dashmeter"></div><div class="dash-board" id="dashboard"></div><div class="dash-controls">${['⬅ Left', '⬆ Middle', 'Right ➡'].map((n, i) => btn(n, 'v2lane:' + i, 'secondary')).join('')}</div><div class="big-controls">${btn('Pause', 'v2pause', 'secondary')}${btn('Change course', 'v2dashmode', 'secondary')}</div><p class="play-info">Use the lane buttons or arrow keys. Every third pickup in a streak adds a bonus. Shields block one lightning strike.</p>`;
   dashDraw();
   intervals.push(setInterval(() => dashTick(g), dashSpeed));
 }
@@ -997,6 +997,10 @@ handle = function (a, el) {
     game.hint = gemHint(game.board) || [];
     game.message = 'Swap the two highlighted gems.';
     gemDraw();
+    return;
+  }
+  if (cmd === 'v2dashmode' && page === 'arcade' && arcadeChoice === 'dash') {
+    dashLobby();
     return;
   }
   if (cmd === 'v2dash') {

@@ -266,7 +266,7 @@ function view51() {
     )
       .map(
         ([id, v]) =>
-          `<button data-act="c51recipe:${id}">${dessertSVG3({ type: v[1], base: v[2], icing: '#f49abf', iced: true, marks: [] }, 'c51recipe' + id)}${v[0]}<small>Free</small></button>`,
+          `<button data-act="c51recipe:${id}">${dessertSVG3({ type: v[1], base: v[2], icing: '#f49abf', iced: true, marks: [] }, 'c51recipe' + id)}${v[0]}</button>`,
       )
       .join('')}</div>${gallery51()}</section>`;
   if (s === 'served')

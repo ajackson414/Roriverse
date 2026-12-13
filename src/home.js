@@ -78,8 +78,6 @@ function settings() {
     panel(
       `<h2>Parent portal</h2><p>Manage missions, messages and surprises.</p>${btn('Open parent portal', 'parentopen', 'secondary')}`,
     ) +
-    panel(
-      '<h2>About RoriVerse</h2><p>All activities are free. The game has no ads, tracking, public chat or real-money purchases.</p>',
-    )
+    panel('<h2>About RoriVerse</h2><p>The game has no ads, tracking, public chat or purchases.</p>')
   );
 }

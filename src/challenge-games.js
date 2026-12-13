@@ -160,7 +160,7 @@ function runCircuitGame(command, id) {
   }
   if (command === 'c8memory' && page === 'arcade') {
     openArc('memory');
-    memoryStart(true);
+    memoryStart('4x5');
     return;
   }
   if (command === 'c8case' && page === 'island') {

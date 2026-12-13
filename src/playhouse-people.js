@@ -223,6 +223,64 @@ function playhouseDollArt(id, pose = '', design = null) {
   </svg>${design ? '' : `<span class="name3">${safeText(name)}</span>`}`;
 }
 
+const dollEditorTabs = {
+  face: ['Face', ['skin', 'face', 'eyes', 'eyeColor', 'expression', 'freckles']],
+  hair: ['Hair', ['hair', 'hairColor', 'accessory']],
+  body: ['Body', ['build', 'height']],
+  style: ['Style', ['outfit', 'top', 'bottom', 'shoes', 'shoeColor']],
+};
+const dollEditorLabels = {
+  skin: 'Skin',
+  face: 'Shape',
+  eyes: 'Eyes',
+  expression: 'Mood',
+  hair: 'Cut',
+  hairColor: 'Color',
+  top: 'Top',
+  bottom: 'Bottom',
+};
+const dollEditorPalettes = {
+  skin: dollSkin,
+  hairColor: dollHair,
+  eyeColor: dollEyes,
+  top: dollTops,
+  bottom: dollBottoms,
+  shoeColor: dollShoes,
+};
+
+function dollFaceTile(draft) {
+  return `<svg viewBox="18 0 64 76" aria-hidden="true">${illustratedDollFace(draft, dollSkin[draft.skin])}</svg>`;
+}
+
+function dollTile(draft, key, index) {
+  if (dollEditorPalettes[key]) {
+    return `<span class="doll-color" style="--swatch:${dollEditorPalettes[key][index]}"></span>`;
+  }
+  const model = { ...draft, [key]: index };
+  if (['face', 'eyes', 'expression', 'freckles', 'hair', 'accessory'].includes(key))
+    return dollFaceTile(model);
+  const art = playhouseDollArt('', '', model);
+  if (key === 'shoes') return art.replace('0 0 100 159', '22 124 56 35');
+  if (key === 'outfit') return art.replace('0 0 100 159', '17 62 66 75');
+  return art;
+}
+
+function dollChoiceFields(tab, key) {
+  return dollEditorTabs[tab][1]
+    .map((field) => {
+      const label = dollFields[field][0];
+      return `<button type="button" data-act="h5field:${field}" aria-label="${label}" aria-pressed="${key === field}">${dollEditorLabels[field] || label}</button>`;
+    })
+    .join('');
+}
+
+function dollChoices(draft, key) {
+  const [label, choices] = dollFields[key];
+  return `<div class="doll-tiles" role="group" aria-label="${label}">
+    ${choices.map((choice, index) => `<button class="doll-tile" type="button" data-act="h5pick:${key}:${index}" aria-label="${choice}" aria-pressed="${draft[key] === index}">${dollTile(draft, key, index)}<span>${choice}</span></button>`).join('')}
+  </div>`;
+}
+
 function dollEditor(id) {
   const dolls = studio3().dolls;
   const existing = id ? dolls[id] : null;
@@ -236,18 +294,26 @@ function dollEditor(id) {
     existing ? 'Edit person' : 'Make a person',
     `
     <form id="playhouse-doll-form" data-doll-id="${id || ''}" class="doll-editor">
-      <div class="doll-editor-preview" id="doll-preview" role="img" aria-label="Character preview">${playhouseDollArt('', '', draft)}</div>
-      <div class="doll-inputs">
-        <label class="doll-name">Name <input name="name" value="${existing ? safeText(draft.name) : ''}" placeholder="Name your person" maxlength="24" required autocomplete="off"></label>
-        ${Object.entries(dollFields)
+      <div class="doll-editor-top">
+        <div class="doll-editor-preview" id="doll-preview" role="img" aria-label="Character preview">${playhouseDollArt('', '', draft)}</div>
+        <label class="doll-name">Name <input name="name" value="${existing ? safeText(draft.name) : ''}" placeholder="Name" maxlength="24" required autocomplete="off"></label>
+      </div>
+      ${Object.keys(dollFields)
+        .map((key) => `<input type="hidden" name="${key}" value="${draft[key]}">`)
+        .join('')}
+      <div class="doll-editor-tabs" id="doll-editor-tabs" role="group" aria-label="Character parts">
+        ${Object.entries(dollEditorTabs)
           .map(
-            ([key, [label, choices]]) =>
-              `<label>${label}<select name="${key}">${choices.map((option, index) => `<option value="${index}" ${draft[key] === index ? 'selected' : ''}>${option}</option>`).join('')}</select></label>`,
+            ([tab, [label]]) =>
+              `<button type="button" id="doll-tab-${tab}" data-act="h5tab:${tab}" aria-pressed="${tab === 'face'}">${label}</button>`,
           )
           .join('')}
       </div>
-      <div class="doll-editor-actions">${btn('Cancel', 'closemodal', 'secondary')}<button class="btn" type="submit">${existing ? 'Save changes' : 'Save & add to room'}</button></div>
+      <div class="doll-editor-fields" id="doll-editor-fields" role="group" aria-label="Details">${dollChoiceFields('face', 'skin')}</div>
+      <div id="doll-editor-choices">${dollChoices(draft, 'skin')}</div>
+      <div class="doll-editor-actions"><button class="btn" type="submit">${existing ? 'Save changes' : 'Add to room'}</button></div>
     </form>`,
+    '#doll-tab-face',
   );
 }
 
@@ -257,12 +323,6 @@ function readDollForm(form) {
   for (const key of Object.keys(dollFields)) raw[key] = Number(fields.get(key));
   return cleanPlayhouseDoll(raw);
 }
-
-document.addEventListener('input', (event) => {
-  const form = event.target.form;
-  if (form?.id !== 'playhouse-doll-form') return;
-  $('#doll-preview').innerHTML = playhouseDollArt('', '', readDollForm(form));
-});
 
 document.addEventListener('submit', (event) => {
   const form = event.target;
@@ -293,7 +353,39 @@ document.addEventListener('submit', (event) => {
 
 registerActivityActions('h5', (action) => {
   if (page !== 'house') return;
-  const [command, id] = action.split(':');
+  const [command, id, value] = action.split(':');
   if (command === 'h5create') dollEditor();
   if (command === 'h5edit') dollEditor(id);
+  const form = $('#playhouse-doll-form');
+  if (!form || modal.hidden) return;
+  if (command === 'h5tab' && Object.hasOwn(dollEditorTabs, id)) {
+    const field = dollEditorTabs[id][1][0];
+    $('#doll-editor-tabs')
+      .querySelectorAll('button')
+      .forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.act === action));
+      });
+    $('#doll-editor-fields').innerHTML = dollChoiceFields(id, field);
+    $('#doll-editor-choices').innerHTML = dollChoices(readDollForm(form), field);
+  }
+  if (command === 'h5field' && Object.hasOwn(dollFields, id)) {
+    $('#doll-editor-fields')
+      .querySelectorAll('button')
+      .forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.act === action));
+      });
+    $('#doll-editor-choices').innerHTML = dollChoices(readDollForm(form), id);
+  }
+  if (command === 'h5pick' && Object.hasOwn(dollFields, id)) {
+    const index = Number(value);
+    if (!Number.isInteger(index) || index < 0 || index >= dollFields[id][1].length) return;
+    form.elements.namedItem(id).value = index;
+    const draft = readDollForm(form);
+    $('#doll-preview').innerHTML = playhouseDollArt('', '', draft);
+    $('#doll-editor-choices')
+      .querySelectorAll('button')
+      .forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.act === action));
+      });
+  }
 });

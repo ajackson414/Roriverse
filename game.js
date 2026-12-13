@@ -1106,11 +1106,11 @@ function parent() {
   );
 }
 let modalTrigger;
-function openModal(title, body) {
+function openModal(title, body, initialFocus = 'input') {
   if (modal.hidden) modalTrigger = document.activeElement;
   modal.hidden = false;
   modal.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${safeText(title)}"><div class="row spread"><h2>${title}</h2><button class="iconbutton" data-act="closemodal" aria-label="Close">×</button></div>${body}</div>`;
-  const target = modal.querySelector('input') || modal.querySelector('[data-act="closemodal"]');
+  const target = modal.querySelector(initialFocus) || modal.querySelector('[data-act="closemodal"]');
   target?.focus({ preventScroll: true });
 }
 
@@ -1563,52 +1563,109 @@ function shuffle(a) {
   return a;
 }
 
-const memoryDeck = ['🌈', '🐾', '🦋', '⭐', '🍓', '💎', '⚡', '🌙', '👑', '🎧'];
-function memoryStart(expert = false) {
+const memoryThemes = {
+  quest: [
+    'Adventure',
+    '🧭 🗺️ 🏕️ 🏔️ 🏝️ 🏜️ 🏰 🏯 🗿 🧱 🗝️ 💎 👑 🏆 🎒 🥾 🧤 🕶️ 🔦 🕯️ 🔭 🧪 🛸 🚀 🛰️ ⚓ ⛵ 🚂 🚲 🚁 🎈 🎟️ 🎲 🧩 🔔 🪙 📷 🛶 🎣 🪂 🛼 🛹 ⛺ 🌋 🌌 🌙 ⚡ 🌈 ☀️ ⭐',
+  ],
+  animals: [
+    'Animals',
+    '🦊 🐶 🐱 🐭 🐹 🐰 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🦉 🦆 🦅 🦜 🦩 🦚 🐺 🦝 🦔 🦦 🐿️ 🦇 🦋 🐝 🐞 🐛 🐌 🐢 🐍 🦎 🐊 🐙 🦀 🦞 🪼 🐬 🐳 🦈 🐟 🦒 🦓 🐘 🦥',
+  ],
+  food: [
+    'Food',
+    '🍓 🍒 🍎 🍏 🍐 🍋 🍊 🍉 🍇 🍌 🫐 🍑 🥭 🍍 🥝 🥥 🥑 🍅 🥕 🌽 🥦 🥒 🫑 🧅 🥔 🍄 🫘 🥐 🍞 🥨 🥯 🧀 🍳 🥞 🧇 🍔 🍟 🍕 🌭 🍿 🌮 🍣 🍜 🥟 🍙 🧁 🍰 🍩 🍪 🍦',
+  ],
+  icons: [
+    'Icons',
+    '🎨 🎤 🎧 🎷 🎸 🎹 🎺 🥁 🎻 🎬 🎭 🎮 🕹️ 🎯 🎪 🪁 🛟 🏀 ⚽ 🏈 ⚾ 🎾 🏐 🎳 🏓 🏸 🏒 🥊 🏹 ⛸️ 🛷 🎿 🏅 🏵️ 🎖️ 🎁 🎀 🎉 🎊 🎆 🧸 🪀 🪄 🧿 🪩 🎠 🎡 🎢 🔮 🪭',
+  ],
+};
+const memoryBoards = {
+  '4x4': [4, 4, 12],
+  '4x5': [4, 5, 14],
+  '6x6': [6, 6, 26],
+  '8x8': [8, 8, 45],
+  '10x10': [10, 10, 70],
+};
+function memoryStart(size = '4x4', theme = 'quest', zoom = false) {
+  if (!Object.hasOwn(memoryBoards, size) || !Object.hasOwn(memoryThemes, theme)) return;
   clearGame();
-  const pairs = expert ? 10 : 8;
-  const cards = memoryDeck.slice(0, pairs);
-  game = {
+  const [rows, columns, par] = memoryBoards[size];
+  const pairs = (rows * columns) / 2;
+  const cards = shuffle(memoryThemes[theme][1].split(' ')).slice(0, pairs);
+  const g = {
     type: 'memory',
+    size,
+    theme,
+    zoom,
     cards: shuffle([...cards, ...cards]),
     pairs,
-    par: expert ? 14 : 12,
+    par,
     open: [],
-    matched: [],
+    matched: new Set(),
     moves: 0,
     locked: false,
     preview: false,
     peekUsed: false,
+    peekSeconds: pairs > 18 ? 5 : pairs > 10 ? 3 : 2,
   };
+  game = g;
+  $('#arcgame').innerHTML = `<section class="arcade-skill memory-stage" data-theme="${theme}">
+    <div class="minihead"><h2>Memory Match</h2><span id="memory-score" class="pill"></span></div>
+    <div class="memory-settings" role="group" aria-label="Board size">${Object.keys(memoryBoards)
+      .map(
+        (board) =>
+          `<button data-act="k10deck:${board}" aria-pressed="${board === size}">${board.replace('x', '×')}</button>`,
+      )
+      .join('')}</div>
+    <div class="memory-settings" role="group" aria-label="Picture theme">${Object.entries(memoryThemes)
+      .map(
+        ([id, [label, pictures]]) =>
+          `<button data-act="k10theme:${id}" aria-pressed="${id === theme}"><span aria-hidden="true">${pictures.split(' ')[0]}</span>${label}</button>`,
+      )
+      .join('')}</div>
+    <div class="memory-tools">
+      ${btn('Peek', 'k10peek', 'secondary')}
+      ${columns >= 6 ? `<button data-act="k10zoom" aria-pressed="${zoom}">Zoom</button>` : ''}
+      ${btn('New board', 'k10new', 'secondary')}
+    </div>
+    <div class="memory-scroll"><div class="memory" role="group" aria-label="${rows} by ${columns} memory board" style="--columns:${columns}">
+      ${g.cards.map((_, index) => `<button data-act="flip:${index}" aria-label="Hidden card ${index + 1}" class="memory-card"><span aria-hidden="true" class="memory-art">◇</span></button>`).join('')}
+    </div></div>
+    <p id="memory-status" role="status"></p>
+  </section>`;
+  g.tiles = [...document.querySelectorAll('#arcgame .memory-card')];
   memoryDraw();
 }
 function memoryDraw() {
   const g = game;
   if (g?.type !== 'memory') return;
-  const complete = g.matched.length === g.cards.length;
-  $('#arcgame').innerHTML = `<section class="arcade-skill">
-    <div class="minihead"><h2>Memory Match</h2><span class="pill">${g.matched.length / 2}/${g.pairs} pairs · ${g.moves} moves</span></div>
-    <div class="arcade-skill-controls">${btn('8 pairs', 'k10deck:8', g.pairs === 8 ? 'gold' : 'secondary')}${btn('10 pairs', 'k10deck:10', g.pairs === 10 ? 'gold' : 'secondary')}${btn('Peek', 'k10peek', 'secondary', g.peekUsed || g.locked || g.open.length || complete ? 'disabled' : '')}</div>
-    <div class="memory" style="--columns:${g.pairs === 10 ? 5 : 4}">${g.cards
-      .map((card, index) => {
-        const matched = g.matched.includes(index),
-          visible = matched || g.open.includes(index) || g.preview;
-        return `<button data-act="flip:${index}" class="${matched ? 'matched' : visible ? 'open' : ''}" aria-label="${visible ? card : 'Hidden card ' + (index + 1)}" ${visible || g.locked ? 'disabled' : ''}>${visible ? card : '◇'}</button>`;
-      })
-      .join('')}</div>
-    <p role="status">${complete ? (g.moves <= g.par && !g.peekUsed ? 'Board cleared under par without a peek.' : 'Board cleared.') : 'Par ' + g.par + ' moves. One peek reveals the board for two seconds.'}</p>
-    ${complete ? btn('Deal again', 'k10deck:' + g.pairs, 'secondary') : ''}
-  </section>`;
+  const done = g.matched.size === g.cards.length;
+  const peek = document.querySelector('[data-act="k10peek"]');
+  peek.disabled = g.peekUsed || g.locked || g.open.length > 0 || done;
+  $('#memory-score').textContent = `${g.matched.size / 2}/${g.pairs} pairs · ${g.moves} moves`;
+  $('#memory-status').textContent = done
+    ? g.moves <= g.par && !g.peekUsed
+      ? 'Board cleared within par.'
+      : 'Board cleared.'
+    : `Par ${g.par} moves · One ${g.peekSeconds}s peek${count('memoryMoves_' + g.pairs) ? ' · Best ' + count('memoryMoves_' + g.pairs) : ''}`;
+  const zoom = document.querySelector('[data-act="k10zoom"]');
+  zoom?.setAttribute('aria-pressed', String(g.zoom));
+  $('.memory-scroll').classList.toggle('zoomed', g.zoom && Boolean(zoom));
+  g.tiles.forEach((tile, index) => {
+    const matched = g.matched.has(index);
+    const visible = matched || g.open.includes(index) || g.preview;
+    tile.classList.toggle('matched', matched);
+    tile.classList.toggle('open', visible && !matched);
+    tile.setAttribute('aria-label', visible ? g.cards[index] : 'Hidden card ' + (index + 1));
+    tile.setAttribute('aria-disabled', String(visible || g.locked));
+    tile.firstElementChild.textContent = visible ? g.cards[index] : '◇';
+  });
 }
 function flip(index) {
   const g = game;
-  if (
-    g?.type !== 'memory' ||
-    g.locked ||
-    g.open.includes(index) ||
-    g.matched.includes(index) ||
-    !g.cards[index]
-  )
+  if (g?.type !== 'memory' || g.locked || g.open.includes(index) || g.matched.has(index) || !g.cards[index])
     return;
   g.open.push(index);
   if (g.open.length === 2) {
@@ -1616,10 +1673,10 @@ function flip(index) {
     g.locked = true;
     later(() => {
       if (game !== g) return;
-      if (g.cards[g.open[0]] === g.cards[g.open[1]]) g.matched.push(...g.open);
+      if (g.cards[g.open[0]] === g.cards[g.open[1]]) g.open.forEach((card) => g.matched.add(card));
       g.open = [];
       g.locked = false;
-      if (g.matched.length === g.cards.length) {
+      if (g.matched.size === g.cards.length) {
         const record = 'memoryMoves_' + g.pairs;
         state.counts[record] = Math.min(count(record) || g.moves, g.moves);
         if (g.pairs === 10 && !g.peekUsed) circuitRecord('memory', Math.max(0, 20 - g.moves));
@@ -1633,18 +1690,24 @@ function flip(index) {
 }
 registerActivityActions('k10', (action) => {
   const [command, value] = action.split(':');
-  if (game?.type !== 'memory') return;
-  if (command === 'k10deck') memoryStart(value === '10');
+  const g = game;
+  if (g?.type !== 'memory') return;
+  if (command === 'k10deck' && value !== g.size) memoryStart(value, g.theme, g.zoom);
+  if (command === 'k10theme' && value !== g.theme) memoryStart(g.size, value, g.zoom);
+  if (command === 'k10new') memoryStart(g.size, g.theme, g.zoom);
+  if (command === 'k10zoom') {
+    g.zoom = !g.zoom;
+    memoryDraw();
+  }
   if (command === 'k10peek') {
-    const g = game;
-    if (g.locked || g.peekUsed || g.open.length || g.matched.length === g.cards.length) return;
+    if (g.locked || g.peekUsed || g.open.length || g.matched.size === g.cards.length) return;
     g.locked = g.preview = g.peekUsed = true;
     memoryDraw();
     later(() => {
       if (game !== g) return;
       g.locked = g.preview = false;
       memoryDraw();
-    }, 2000);
+    }, g.peekSeconds * 1000);
   }
 });
 
@@ -2191,7 +2254,7 @@ function gemDraw() {
   if (g?.type !== 'gem2' || !zone()) return;
   zone().innerHTML =
     bar(g.movesLeft === null ? '💎 Gem Garden' : 'Gem Move Limit') +
-    `<div class="row spread"><strong>${Math.min(g.score, 36)} / 36 gems</strong><span class="pill">${g.movesLeft === null ? 'Free play' : g.movesLeft + ' swaps left'}</span></div><p class="small">Longest cascade ${g.bestChain} · Set up matches below other gems to chain clears.</p>${meter(g.score, 36)}<div class="gem-board">${g.board.map((v, i) => `<button class="gem ${g.selected === i ? 'sel' : ''} ${g.hit.includes(i) ? 'hit' : ''} ${g.hint.includes(i) ? 'hint' : ''}" data-act="v2gem:${i}" aria-label="${gemIcons[v]} row ${Math.floor(i / 6) + 1} column ${(i % 6) + 1}" ${g.busy ? 'disabled' : ''}>${gemIcons[v]}</button>`).join('')}</div><p class="play-info" role="status">${g.message}</p><div class="big-controls">${g.movesLeft === null ? btn('Hint', 'v2gemhint', 'secondary') : ''}${btn('↻ New board', 'v2gemnew', 'secondary')}</div>`;
+    `<div class="row spread"><strong>${Math.min(g.score, 36)} / 36 gems</strong><span class="pill">${g.movesLeft === null ? 'Practice' : g.movesLeft + ' swaps left'}</span></div><p class="small">Longest cascade ${g.bestChain} · Set up matches below other gems to chain clears.</p>${meter(g.score, 36)}<div class="gem-board">${g.board.map((v, i) => `<button class="gem ${g.selected === i ? 'sel' : ''} ${g.hit.includes(i) ? 'hit' : ''} ${g.hint.includes(i) ? 'hint' : ''}" data-act="v2gem:${i}" aria-label="${gemIcons[v]} row ${Math.floor(i / 6) + 1} column ${(i % 6) + 1}" ${g.busy ? 'disabled' : ''}>${gemIcons[v]}</button>`).join('')}</div><p class="play-info" role="status">${g.message}</p><div class="big-controls">${g.movesLeft === null ? btn('Hint', 'v2gemhint', 'secondary') : ''}${btn('↻ New board', 'v2gemnew', 'secondary')}</div>`;
 }
 function finishGemLimit(g) {
   const won = g.score >= 36;
@@ -2305,7 +2368,7 @@ function dashStart(speed) {
   let g = game;
   zone().innerHTML =
     bar('🚀 Sky Dash') +
-    `<div class="row spread"><strong id="dashscore">⭐ 0</strong><span id="dashprogress" class="pill">Ready!</span></div><p id="dashstatus" class="small"></p><div id="dashmeter"></div><div class="dash-board" id="dashboard"></div><div class="dash-controls">${['⬅ Left', '⬆ Middle', 'Right ➡'].map((n, i) => btn(n, 'v2lane:' + i, 'secondary')).join('')}</div><div class="big-controls">${btn('Pause', 'v2pause', 'secondary')}</div><p class="play-info">Use the lane buttons or arrow keys. Every third pickup in a streak adds a bonus. Shields block one lightning strike.</p>`;
+    `<div class="row spread"><strong id="dashscore">⭐ 0</strong><span id="dashprogress" class="pill">Ready!</span></div><p id="dashstatus" class="small"></p><div id="dashmeter"></div><div class="dash-board" id="dashboard"></div><div class="dash-controls">${['⬅ Left', '⬆ Middle', 'Right ➡'].map((n, i) => btn(n, 'v2lane:' + i, 'secondary')).join('')}</div><div class="big-controls">${btn('Pause', 'v2pause', 'secondary')}${btn('Change course', 'v2dashmode', 'secondary')}</div><p class="play-info">Use the lane buttons or arrow keys. Every third pickup in a streak adds a bonus. Shields block one lightning strike.</p>`;
   dashDraw();
   intervals.push(setInterval(() => dashTick(g), dashSpeed));
 }
@@ -2958,6 +3021,10 @@ handle = function (a, el) {
     game.hint = gemHint(game.board) || [];
     game.message = 'Swap the two highlighted gems.';
     gemDraw();
+    return;
+  }
+  if (cmd === 'v2dashmode' && page === 'arcade' && arcadeChoice === 'dash') {
+    dashLobby();
     return;
   }
   if (cmd === 'v2dash') {
@@ -4287,7 +4354,7 @@ const teach3 = {
     steps: [
       ['👆', 'Tap one card to turn it over.'],
       ['👆', 'Tap another card. Find two pictures that match.'],
-      ['🏆', 'Remember the pictures and try to clear the 8- or 10-pair board within par.'],
+      ['🏆', 'Pick a theme and board size. Clear every pair within par.'],
     ],
     brief: 'Turn over two cards at a time. Match the board within par.',
   },
@@ -4826,9 +4893,7 @@ function refreshRoom4() {
   let tray = $('#rv4tray'),
     x = tray?.scrollLeft || 0,
     y = tray?.scrollTop || 0;
-  const finishesOpen = $('#playhouse-finishes')?.open;
   rerender();
-  if (finishesOpen && $('#playhouse-finishes')) $('#playhouse-finishes').open = true;
   let nt = $('#rv4tray');
   if (nt) {
     nt.scrollLeft = x;
@@ -4912,7 +4977,7 @@ function interactDrop4(key, x, y) {
       return t[0] + ' caught the ball! 🎾';
     }
   }
-  return 'Move anything you like. Everything is free.';
+  return 'Move anything you like.';
 }
 function move4(key, x, y) {
   if (!lookup4(key)) return false;
@@ -4922,7 +4987,7 @@ function move4(key, x, y) {
   persist4();
   sceneRefresh4();
   tip4(t);
-  if (t !== 'Move anything you like. Everything is free.')
+  if (t !== 'Move anything you like.')
     effect4(
       x,
       y,
@@ -5016,8 +5081,8 @@ function tray4() {
     .join('');
 }
 house = function () {
-  const st = studio3(),
-    r = room4();
+  const st = studio3();
+  room4();
   const editId = selected4.startsWith('p_') ? selected4.slice(2) : '';
   return `<section class="rv4-studio playhouse-expanded"><div class="rv4-roomhead"><button class="btn secondary" data-act="go:world" aria-label="Back to world">‹ World</button><div><h1>Rori’s Playhouse</h1></div>${btn(focus4 ? 'Exit large view' : '⛶ Large view', 'v4focus', 'secondary')}</div><div class="rv4-rooms">${Object.entries(
     roomTitle4,
@@ -5028,7 +5093,7 @@ house = function () {
     )
     .join(
       '',
-    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button>${st.room === 'musicroom' ? '<button data-act="c8loft">Submit soundstage</button>' : ''}</div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div>${st.room === 'garden' ? '' : playhouseFinishes(r)}</div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
+    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button>${st.room === 'musicroom' ? '<button data-act="c8loft">Submit soundstage</button>' : ''}</div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div>${st.room === 'garden' ? '' : playhouseFinishes()}</div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
     cat4,
   )
     .map(
@@ -5037,7 +5102,7 @@ house = function () {
     )
     .join(
       '',
-    )}</div><div id="rv4tray" class="rv4-tray" aria-label="Free furniture and characters">${tray4()}</div><p class="small" style="font-size:.73rem;margin-top:3px">Tap to add, or drag into the room.</p></div></div></section>`;
+    )}</div><div id="rv4tray" class="rv4-tray" aria-label="Furniture and characters">${tray4()}</div><p class="small" style="font-size:.73rem;margin-top:3px">Tap to add, or drag into the room.</p></div></div></section>`;
 };
 function within4(rect, x, y) {
   return !!rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
@@ -5227,7 +5292,7 @@ function finish4(e, cancel = false) {
   if (d.key && t?.dataset?.storage4) {
     remove4(d.key);
     refreshRoom4();
-    tip4('Put away! You can add it again for free.');
+    tip4('Piece put away.');
     return;
   }
   if (d.key && t?.dataset?.roomdrop4 && t.dataset.roomdrop4 !== studio3().room) {
@@ -5295,25 +5360,20 @@ function plot4(i, id = islandErase4 ? '' : islandChoice) {
 }
 island = function () {
   return (
-    head('🏝️ Rori’s Island', 'Make your own town. Every building is free!') +
+    head('🏝️ Rori’s Island', 'Build your town.') +
     `<section class="rv4-studio"><div class="rv4-free">🌈 Choose a building, then tap any spot. Change it as often as you like.</div><div class="rv4-islandtop">${state.island.map((id, i) => `<button class="rv4-plot ${id ? 'built4' : ''}" data-act="v4plot:${i}" aria-label="${id ? buildings[id]?.[1] || 'Building' : 'Empty island plot ' + (i + 1)}"><b>${buildings[id]?.[0] || '🌱'}</b>${buildings[id]?.[1] || 'Build here'}</button>`).join('')}</div><div class="row spread"><strong>${islandErase4 ? 'Tap a spot to clear it' : 'Selected: ' + (buildings[islandChoice]?.[1] || 'Tree')}</strong><div class="row">${btn(islandErase4 ? '✓ Eraser' : '🧽 Eraser', 'v4erase', 'secondary')}${btn('↶ Undo', 'v4islandundo', 'secondary', islandHistory4.length ? '' : 'disabled')}</div></div><div class="rv4-buildinggrid" style="margin-top:12px">${Object.entries(
       buildings,
     )
       .map(
         ([id, [e, n]]) =>
-          `<button class="${!islandErase4 && islandChoice === id ? 'on' : ''}" data-act="v4build:${id}"><b>${e}</b>${n}<span class="small" style="font-size:.67rem">Free</span></button>`,
+          `<button class="${!islandErase4 && islandChoice === id ? 'on' : ''}" data-act="v4build:${id}"><b>${e}</b>${n}</button>`,
       )
       .join('')}</div></section>`
   );
 };
 // Use one consistent reward-only wallet, with no buy screens.
 fashion = function () {
-  return prevFashion4()
-    .replaceAll('Owned', 'Free')
-    .replace(
-      'Create a look, then show it on the runway!',
-      'All clothes and accessories are free. Create any look!',
-    );
+  return prevFashion4().replace('Create a look, then show it on the runway!', 'Style a look.');
 };
 bakery = function () {
   let out = prevBakery4();
@@ -5324,10 +5384,7 @@ bakery = function () {
       'Choose a decoration, then tap anywhere on your dessert to place it.',
       'Tap a decoration, then tap the dessert — or drag the decoration straight onto it.',
     )
-    .replace(
-      'Bake, frost and design whatever you imagine.',
-      'Make anything you like. All colors and decorations are free!',
-    );
+    .replace('Bake, frost and design whatever you imagine.', 'Pick a recipe and decorate it.');
 };
 // Update only the active icing path during finger drawing, rather than rebuilding all previous decorations.
 refreshMarks3 = function () {
@@ -5671,6 +5728,64 @@ function playhouseDollArt(id, pose = '', design = null) {
   </svg>${design ? '' : `<span class="name3">${safeText(name)}</span>`}`;
 }
 
+const dollEditorTabs = {
+  face: ['Face', ['skin', 'face', 'eyes', 'eyeColor', 'expression', 'freckles']],
+  hair: ['Hair', ['hair', 'hairColor', 'accessory']],
+  body: ['Body', ['build', 'height']],
+  style: ['Style', ['outfit', 'top', 'bottom', 'shoes', 'shoeColor']],
+};
+const dollEditorLabels = {
+  skin: 'Skin',
+  face: 'Shape',
+  eyes: 'Eyes',
+  expression: 'Mood',
+  hair: 'Cut',
+  hairColor: 'Color',
+  top: 'Top',
+  bottom: 'Bottom',
+};
+const dollEditorPalettes = {
+  skin: dollSkin,
+  hairColor: dollHair,
+  eyeColor: dollEyes,
+  top: dollTops,
+  bottom: dollBottoms,
+  shoeColor: dollShoes,
+};
+
+function dollFaceTile(draft) {
+  return `<svg viewBox="18 0 64 76" aria-hidden="true">${illustratedDollFace(draft, dollSkin[draft.skin])}</svg>`;
+}
+
+function dollTile(draft, key, index) {
+  if (dollEditorPalettes[key]) {
+    return `<span class="doll-color" style="--swatch:${dollEditorPalettes[key][index]}"></span>`;
+  }
+  const model = { ...draft, [key]: index };
+  if (['face', 'eyes', 'expression', 'freckles', 'hair', 'accessory'].includes(key))
+    return dollFaceTile(model);
+  const art = playhouseDollArt('', '', model);
+  if (key === 'shoes') return art.replace('0 0 100 159', '22 124 56 35');
+  if (key === 'outfit') return art.replace('0 0 100 159', '17 62 66 75');
+  return art;
+}
+
+function dollChoiceFields(tab, key) {
+  return dollEditorTabs[tab][1]
+    .map((field) => {
+      const label = dollFields[field][0];
+      return `<button type="button" data-act="h5field:${field}" aria-label="${label}" aria-pressed="${key === field}">${dollEditorLabels[field] || label}</button>`;
+    })
+    .join('');
+}
+
+function dollChoices(draft, key) {
+  const [label, choices] = dollFields[key];
+  return `<div class="doll-tiles" role="group" aria-label="${label}">
+    ${choices.map((choice, index) => `<button class="doll-tile" type="button" data-act="h5pick:${key}:${index}" aria-label="${choice}" aria-pressed="${draft[key] === index}">${dollTile(draft, key, index)}<span>${choice}</span></button>`).join('')}
+  </div>`;
+}
+
 function dollEditor(id) {
   const dolls = studio3().dolls;
   const existing = id ? dolls[id] : null;
@@ -5684,18 +5799,26 @@ function dollEditor(id) {
     existing ? 'Edit person' : 'Make a person',
     `
     <form id="playhouse-doll-form" data-doll-id="${id || ''}" class="doll-editor">
-      <div class="doll-editor-preview" id="doll-preview" role="img" aria-label="Character preview">${playhouseDollArt('', '', draft)}</div>
-      <div class="doll-inputs">
-        <label class="doll-name">Name <input name="name" value="${existing ? safeText(draft.name) : ''}" placeholder="Name your person" maxlength="24" required autocomplete="off"></label>
-        ${Object.entries(dollFields)
+      <div class="doll-editor-top">
+        <div class="doll-editor-preview" id="doll-preview" role="img" aria-label="Character preview">${playhouseDollArt('', '', draft)}</div>
+        <label class="doll-name">Name <input name="name" value="${existing ? safeText(draft.name) : ''}" placeholder="Name" maxlength="24" required autocomplete="off"></label>
+      </div>
+      ${Object.keys(dollFields)
+        .map((key) => `<input type="hidden" name="${key}" value="${draft[key]}">`)
+        .join('')}
+      <div class="doll-editor-tabs" id="doll-editor-tabs" role="group" aria-label="Character parts">
+        ${Object.entries(dollEditorTabs)
           .map(
-            ([key, [label, choices]]) =>
-              `<label>${label}<select name="${key}">${choices.map((option, index) => `<option value="${index}" ${draft[key] === index ? 'selected' : ''}>${option}</option>`).join('')}</select></label>`,
+            ([tab, [label]]) =>
+              `<button type="button" id="doll-tab-${tab}" data-act="h5tab:${tab}" aria-pressed="${tab === 'face'}">${label}</button>`,
           )
           .join('')}
       </div>
-      <div class="doll-editor-actions">${btn('Cancel', 'closemodal', 'secondary')}<button class="btn" type="submit">${existing ? 'Save changes' : 'Save & add to room'}</button></div>
+      <div class="doll-editor-fields" id="doll-editor-fields" role="group" aria-label="Details">${dollChoiceFields('face', 'skin')}</div>
+      <div id="doll-editor-choices">${dollChoices(draft, 'skin')}</div>
+      <div class="doll-editor-actions"><button class="btn" type="submit">${existing ? 'Save changes' : 'Add to room'}</button></div>
     </form>`,
+    '#doll-tab-face',
   );
 }
 
@@ -5705,12 +5828,6 @@ function readDollForm(form) {
   for (const key of Object.keys(dollFields)) raw[key] = Number(fields.get(key));
   return cleanPlayhouseDoll(raw);
 }
-
-document.addEventListener('input', (event) => {
-  const form = event.target.form;
-  if (form?.id !== 'playhouse-doll-form') return;
-  $('#doll-preview').innerHTML = playhouseDollArt('', '', readDollForm(form));
-});
 
 document.addEventListener('submit', (event) => {
   const form = event.target;
@@ -5741,14 +5858,44 @@ document.addEventListener('submit', (event) => {
 
 registerActivityActions('h5', (action) => {
   if (page !== 'house') return;
-  const [command, id] = action.split(':');
+  const [command, id, value] = action.split(':');
   if (command === 'h5create') dollEditor();
   if (command === 'h5edit') dollEditor(id);
+  const form = $('#playhouse-doll-form');
+  if (!form || modal.hidden) return;
+  if (command === 'h5tab' && Object.hasOwn(dollEditorTabs, id)) {
+    const field = dollEditorTabs[id][1][0];
+    $('#doll-editor-tabs')
+      .querySelectorAll('button')
+      .forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.act === action));
+      });
+    $('#doll-editor-fields').innerHTML = dollChoiceFields(id, field);
+    $('#doll-editor-choices').innerHTML = dollChoices(readDollForm(form), field);
+  }
+  if (command === 'h5field' && Object.hasOwn(dollFields, id)) {
+    $('#doll-editor-fields')
+      .querySelectorAll('button')
+      .forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.act === action));
+      });
+    $('#doll-editor-choices').innerHTML = dollChoices(readDollForm(form), id);
+  }
+  if (command === 'h5pick' && Object.hasOwn(dollFields, id)) {
+    const index = Number(value);
+    if (!Number.isInteger(index) || index < 0 || index >= dollFields[id][1].length) return;
+    form.elements.namedItem(id).value = index;
+    const draft = readDollForm(form);
+    $('#doll-preview').innerHTML = playhouseDollArt('', '', draft);
+    $('#doll-editor-choices')
+      .querySelectorAll('button')
+      .forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.act === action));
+      });
+  }
 });
 
 // src/playhouse-finishes.js
-let finishTab = 'floor';
-
 function cleanPlayhouseFinishes(raw) {
   const finishes = {};
   for (const [part, [, choices]] of Object.entries(playhouseFinishOptions)) {
@@ -5799,66 +5946,101 @@ function playhouseFinishSwatch(part, id, choice) {
     : '';
 }
 
-function finishChoices(finish) {
-  const [label, choices, fallback] = playhouseFinishOptions[finishTab];
-  const selected = finish[finishTab] || fallback;
+function finishChoices(part, selected) {
+  const [label, choices] = playhouseFinishOptions[part];
   return `<div class="finish-options" role="group" aria-label="${label}">
     ${Object.entries(choices)
       .map(
         ([id, option]) =>
-          `<button class="finish-swatch" data-act="h6finish:${finishTab}:${id}" aria-pressed="${selected === id}">${playhouseFinishSwatch(finishTab, id, option)}<span>${option[0]}</span></button>`,
+          `<button class="finish-swatch" data-act="h6finish:${part}:${id}" aria-pressed="${selected === id}">${playhouseFinishSwatch(part, id, option)}<span>${option[0]}</span></button>`,
       )
       .join('')}
-    ${finishTab === 'paint' ? `<label class="finish-custom">Custom paint <input id="finish-custom-paint" type="color" value="${playhousePaints[selected]?.[1] || selected}"></label>` : ''}
+    ${part === 'paint' ? `<label class="finish-custom">Custom <input id="finish-custom-paint" aria-label="Custom room color" type="color" value="${playhousePaints[selected]?.[1] || selected}"></label>` : ''}
   </div>`;
 }
 
-function playhouseFinishes(room) {
-  return `<details class="playhouse-finishes" id="playhouse-finishes"><summary>Floor, walls & pictures</summary>
-    <div class="finish-tabs" role="group" aria-label="Room finishes">${Object.entries(playhouseFinishOptions)
-      .map(
-        ([id, [label]]) =>
-          `<button data-act="h6tab:${id}" aria-pressed="${finishTab === id}">${label}</button>`,
-      )
-      .join('')}</div>
-    <div id="finish-choices">${finishChoices(room.finishes || {})}</div>
-  </details>`;
+const finishTools = {
+  paint: ['Room color', 'M5 4h14v8H5z M19 8h3v6h-9v7'],
+  floor: ['Floor', 'M3 6h18v12H3z M3 12h18 M9 6v6 M15 12v6'],
+  paper: ['Wallpaper', 'M5 3h11a3 3 0 0 1 0 6H5a3 3 0 0 1 0-6z M19 6v12a3 3 0 0 1-3 3H5V9 M9 11v7 M13 11v7'],
+  left: ['Left picture', 'M3 5h18v14H3z M5 16l5-5 3 3 3-4 3 6 M7 8h2'],
+  right: ['Right picture', 'M3 5h18v14H3z M5 16l5-5 3 3 3-4 3 6 M7 8h2'],
+};
+
+function playhouseFinishes() {
+  return `<div class="playhouse-finishes" aria-label="Decorate room">${Object.entries(finishTools)
+    .map(
+      ([part, [label, icon]]) =>
+        `<button data-act="h6open:${part}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg><span>${label}</span></button>`,
+    )
+    .join('')}</div>`;
 }
 
-function applyPlayhouseFinish(part, value) {
+function renderFinishPreview(roomId, room, part, value) {
+  return roomBackdrop3(roomId, room.theme, { ...room.finishes, [part]: value }).replace(
+    /\b(rv3wall|rv3floor|room-material|room-paper)\b/g,
+    'preview-$1',
+  );
+}
+
+function openFinishPicker(part) {
+  const roomId = studio3().room;
   const room = room4();
-  const next = cleanPlayhouseFinishes({ [part]: value });
-  if (!Object.hasOwn(next, part) || room.finishes?.[part] === value) return;
-  snapshot4();
-  room.finishes = { ...room.finishes, ...next };
-  persist4();
-  sceneRefresh4();
-  document.querySelectorAll('.finish-swatch').forEach((element) => {
-    element.setAttribute('aria-pressed', String(element.dataset.act === `h6finish:${part}:${value}`));
+  const selected = room.finishes?.[part] || playhouseFinishOptions[part][2];
+  openModal(
+    finishTools[part][0],
+    `<div class="finish-picker" data-part="${part}" data-room="${roomId}" data-value="${selected}">
+      <div id="finish-preview" role="img" aria-label="Room preview">${renderFinishPreview(roomId, room, part, selected)}</div>
+      ${finishChoices(part, selected)}
+      <div class="finish-picker-actions">${btn('Cancel', 'closemodal', 'secondary')}${btn('Apply', 'h6apply:' + part, 'gold', 'disabled')}</div>
+    </div>`,
+    '.finish-swatch[aria-pressed="true"]',
+  );
+}
+
+function previewFinish(picker, part, value) {
+  if (!Object.hasOwn(cleanPlayhouseFinishes({ [part]: value }), part)) return;
+  const room = room4();
+  const current = room.finishes?.[part] || playhouseFinishOptions[part][2];
+  picker.dataset.value = value;
+  $('#finish-preview').innerHTML = renderFinishPreview(picker.dataset.room, room, part, value);
+  picker.querySelector('[data-act^="h6apply:"]').disabled = current === value;
+  picker.querySelectorAll('.finish-swatch').forEach((tile) => {
+    tile.setAttribute('aria-pressed', String(tile.dataset.act === `h6finish:${part}:${value}`));
   });
-  tip4(playhouseFinishOptions[part][0] + ' updated.');
 }
 
 registerActivityActions('h6', (action) => {
   const [command, part, value] = action.split(':');
-  if (page !== 'house' || studio3().room === 'garden' || !Object.hasOwn(playhouseFinishOptions, part)) return;
-  if (command === 'h6finish' && part === finishTab && Object.hasOwn(playhouseFinishOptions[part][1], value)) {
-    applyPlayhouseFinish(part, value);
+  if (page !== 'house' || studio3().room === 'garden' || !Object.hasOwn(finishTools, part)) return;
+  if (command === 'h6open') {
+    openFinishPicker(part);
+    return;
+  }
+  const picker = modal.querySelector('.finish-picker');
+  if (!picker || modal.hidden || picker.dataset.part !== part || picker.dataset.room !== studio3().room)
+    return;
+  if (command === 'h6finish' && Object.hasOwn(playhouseFinishOptions[part][1], value)) {
+    previewFinish(picker, part, value);
     if (part === 'paint') $('#finish-custom-paint').value = playhousePaints[value][1];
   }
-  if (command === 'h6tab') {
-    finishTab = part;
-    document.querySelectorAll('.finish-tabs button').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.act === action));
-    });
-    $('#finish-choices').innerHTML = finishChoices(room4().finishes || {});
+  if (command === 'h6apply') {
+    const next = cleanPlayhouseFinishes({ [part]: picker.dataset.value });
+    if (!Object.hasOwn(next, part)) return;
+    const room = room4();
+    snapshot4();
+    room.finishes = { ...room.finishes, ...next };
+    persist4();
+    sceneRefresh4();
+    closeModal();
+    tip4(finishTools[part][0] + ' updated.');
   }
 });
 
-document.addEventListener('change', (event) => {
-  if (event.target.id === 'finish-custom-paint' && page === 'house' && studio3().room !== 'garden') {
-    applyPlayhouseFinish('paint', event.target.value);
-  }
+document.addEventListener('input', (event) => {
+  if (event.target.id !== 'finish-custom-paint' || modal.hidden || page !== 'house') return;
+  const picker = event.target.closest('.finish-picker');
+  if (picker?.dataset.room === studio3().room) previewFinish(picker, 'paint', event.target.value);
 });
 
 // src/bakery.js
@@ -6130,7 +6312,7 @@ function view51() {
     )
       .map(
         ([id, v]) =>
-          `<button data-act="c51recipe:${id}">${dessertSVG3({ type: v[1], base: v[2], icing: '#f49abf', iced: true, marks: [] }, 'c51recipe' + id)}${v[0]}<small>Free</small></button>`,
+          `<button data-act="c51recipe:${id}">${dessertSVG3({ type: v[1], base: v[2], icing: '#f49abf', iced: true, marks: [] }, 'c51recipe' + id)}${v[0]}</button>`,
       )
       .join('')}</div>${gallery51()}</section>`;
   if (s === 'served')
@@ -7800,7 +7982,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
         m = mask6(islandLoc);
       return `<section class="rv6">${header6(l.icon + ' ' + l.name, 'Island exploration', 'r6island:map')}<div class="rv6-tip">${done6(islandLoc) ? '🏆 You discovered ' + l.artifact + '! Explore again or follow another trail.' : l.hint}</div><div class="rv6-scene rv6-island-scene">${challengeBackground(islandLoc)}<div class="rv6-explorer">${person6(companion)}<small>${companion}</small></div>${l.tasks.map(([e, n, x, y], i) => `<button class="rv6-prop ${m & (1 << i) ? 'collected' : ''}" style="left:${x}%;top:${y}%" data-act="r6task:${i}" ${m & (1 << i) ? 'disabled' : ''} aria-label="${n}"><b>${m & (1 << i) ? (islandLoc === 'camp' ? e : '✓') : islandLoc === 'camp' ? '＋' : e}</b><span>${m & (1 << i) ? (islandLoc === 'camp' ? 'Ready!' : 'Found!') : n}</span></button>`).join('')}</div><div class="rv6-progress">${l.tasks.map((t, i) => `<span class="${m & (1 << i) ? 'done' : ''}">${m & (1 << i) ? '✓' : t[0]} ${t[1]}</span>`).join('')}</div>${done6(islandLoc) ? btn('🗺️ Follow the next trail', 'r6island:map', 'gold full') : btn('🗺️ Return to the map', 'r6island:map', 'secondary full')}${artifactBook()}</section>`;
     }
-    return `<section class="rv6">${header6('🏝️ Rori’s Adventure Island', 'Follow the winding trails and discover secret places.')}<div class="rv6-row">${b6('🗺️ Explore the island', 'r6island:map', true)}${b6('🏡 Build my town', 'r6island:build')}</div><div class="rv6-tip">Tap a place on the map. Complete its challenge to discover the next trail. All adventures are free!</div><div class="rv6-scene rv6-map">${islandMap6()}${Object.entries(
+    return `<section class="rv6">${header6('🏝️ Rori’s Adventure Island', 'Follow the winding trails and discover secret places.')}<div class="rv6-row">${b6('🗺️ Explore the island', 'r6island:map', true)}${b6('🏡 Build my town', 'r6island:build')}</div><div class="rv6-tip">Tap a place on the map. Complete its challenge to discover the next trail.</div><div class="rv6-scene rv6-map">${islandMap6()}${Object.entries(
       landmarks,
     )
       .map(
@@ -8623,7 +8805,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
           ${[
             ['meet', 'Gym Meet'],
             ['guided', 'Guided'],
-            ['free', 'Free practice'],
+            ['free', 'Freestyle'],
           ]
             .map(([mode, label]) =>
               control(label, 'g1mode:' + mode, 'gym-mode', {
@@ -9665,7 +9847,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       .filter(arcUnlocked7)
       .map((v, i) => {
         let name = groups[tab][v][0];
-        return `<button class="f7tile ${a[tab] === v ? 'on' : ''}" data-act="f7wear:${tab}:${v}" data-f7item="${tab}:${v}" aria-pressed="${a[tab] === v}">${thumbnail(tab, v, i)}<span class="f7tile-name">${name}</span><small>${a[tab] === v ? 'Wearing' : v.startsWith('arc') ? '🏆 Arcade prize' : 'Free'}</small></button>`;
+        return `<button class="f7tile ${a[tab] === v ? 'on' : ''}" data-act="f7wear:${tab}:${v}" data-f7item="${tab}:${v}" aria-pressed="${a[tab] === v}">${thumbnail(tab, v, i)}<span class="f7tile-name">${name}</span>${a[tab] === v ? '<small>Wearing</small>' : v.startsWith('arc') ? '<small>Arcade prize</small>' : ''}</button>`;
       })
       .join('');
   }
@@ -9685,7 +9867,7 @@ function installExpeditionIsland({ pine, palm, person6, challengeBackground, bud
       )
       .join(
         '',
-      )}</div><div class="f7look"><strong>${D[a.outfit][0]}</strong><span class="small">${fashionCast()}’s look · saved automatically</span></div><div class="f7controls">${btn('✨ Runway show', 'f7show', 'gold')}${btn('↻ New look', 'f7reset', 'secondary')}</div><div class="f7tip">Select a category, then tap or drag pieces onto the model. Tops and bottoms can be styled separately.</div></div><div class="f7drawer"><div class="f7tabs">${tabs.map(([k, e, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="f7tab:${k}" aria-pressed="${tab === k}"><b>${e}</b>${n}</button>`).join('')}</div><div class="f7look"><strong>${tabs.find((t) => t[0] === tab)[2]}</strong><span class="small">${items(tab).filter(arcUnlocked7).length} choices</span></div><div class="f7tray">${tray(a)}</div><div class="f7look"><strong>💗 My favorite looks</strong><span class="small">Save up to 3</span></div><div class="f7save">${[1, 2, 3].map((n) => `<button data-act="f7save:${n}" class="${count(savedPrefix() + n) ? 'filled' : ''}">${count(savedPrefix() + n) ? '↻ Save over' : '＋ Save'} look ${n}</button>`).join('')}${[1, 2, 3].map((n) => `<button data-act="f7load:${n}" ${count(savedPrefix() + n) ? '' : 'disabled'}>👗 Wear look ${n}</button>`).join('')}</div><p class="small">All choices are free. Your outfit and saved looks are part of your existing RoriVerse backup.</p></div></div></section>`;
+      )}</div><div class="f7look"><strong>${D[a.outfit][0]}</strong><span class="small">${fashionCast()}’s look · saved automatically</span></div><div class="f7controls">${btn('✨ Runway show', 'f7show', 'gold')}${btn('↻ New look', 'f7reset', 'secondary')}</div><div class="f7tip">Select a category, then tap or drag pieces onto the model. Tops and bottoms can be styled separately.</div></div><div class="f7drawer"><div class="f7tabs">${tabs.map(([k, e, n]) => `<button class="${tab === k ? 'on' : ''}" data-act="f7tab:${k}" aria-pressed="${tab === k}"><b>${e}</b>${n}</button>`).join('')}</div><div class="f7look"><strong>${tabs.find((t) => t[0] === tab)[2]}</strong><span class="small">${items(tab).filter(arcUnlocked7).length} choices</span></div><div class="f7tray">${tray(a)}</div><div class="f7look"><strong>💗 My favorite looks</strong><span class="small">Save up to 3</span></div><div class="f7save">${[1, 2, 3].map((n) => `<button data-act="f7save:${n}" class="${count(savedPrefix() + n) ? 'filled' : ''}">${count(savedPrefix() + n) ? '↻ Save over' : '＋ Save'} look ${n}</button>`).join('')}${[1, 2, 3].map((n) => `<button data-act="f7load:${n}" ${count(savedPrefix() + n) ? '' : 'disabled'}>👗 Wear look ${n}</button>`).join('')}</div></div></div></section>`;
   };
   function resetLook() {
     for (let k of keys) delete state.counts[lookPrefix() + k];
@@ -10037,7 +10219,6 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
     ['rhythm', '🎵', 'Rhythm Stars', 85, 47],
   ];
   let mode = '',
-    near = '',
     pos = { x: 50, y: 94 },
     round = null,
     token = 0,
@@ -10072,19 +10253,12 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
   function doll(n, id, x, y) {
     return `<div class="a9person" id="${id}" style="left:${x}%;top:${y}%">${img(n)}<svg viewBox="0 0 70 60"><path d="M22 2H48L63 22L55 29L47 18V37H23V18L15 29L7 22Z" fill="${n === 'Rori' ? '#f38bbd' : '#a5a5eb'}" stroke="#fff" stroke-width="2"/><path d="M24 36H46L49 53H38L35 45L32 53H21Z" fill="#7766ac"/><rect x="17" y="51" width="16" height="8" rx="4" fill="#fff8e9"/><rect x="37" y="51" width="16" height="8" rx="4" fill="#fff8e9"/></svg><b>${n}</b></div>`;
   }
-  function stationStatus(machine) {
-    if (!machine) return '<strong>Tap a machine to walk over.</strong>';
-    const [id, , title] = machine;
-    return `<strong>Ready at ${title}!</strong>${btn('Play ' + title, 'a9play:' + id, 'gold')}`;
-  }
-
   function room() {
-    const selected = machines.find(([id]) => id === near);
     const stations = machines
       .map(
         ([id, icon, title, x, y]) => `
-      <button class="a9station ${near === id ? 'on' : ''}" data-station="${id}" data-act="a9walk:${id}"
-        style="left:${x}%;top:${y}%" aria-label="Walk to ${title}">
+      <button class="a9station" data-station="${id}" data-act="a9launch:${id}"
+        style="left:${x}%;top:${y}%" aria-label="Play ${title}">
         ${machine(id, icon)}<b>${title}</b>
       </button>`,
       )
@@ -10098,7 +10272,7 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
       )
       .join('');
     return `<section class="a9">
-      ${heading('🎮 Starlight Arcade', 'Walk around or choose a game from the list.')}
+      ${heading('🎮 Starlight Arcade', 'Pick a game.')}
       <div class="a9box"><strong>Choose your friend</strong>${selection()}</div>
       <div class="a9room" id="a9room">
         <div class="a9sign" aria-hidden="true">★ STARLIGHT ARCADE ★</div>
@@ -10107,16 +10281,14 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
         ${doll(opponent(), 'a9friend', clamp9(pos.x + 11, 8, 94), pos.y)}
         ${doll('Rori', 'a9rori', pos.x, pos.y)}
       </div>
-      <div class="a9status" id="a9status">${stationStatus(selected)}</div>
       <div class="a9box"><h2>All arcade games</h2><div class="a9-game-list">${games}</div></div>
       <div class="a9box">
         <h2>🏆 Arcade prize collection</h2>${collection()}${btn('👗 Fashion Studio', 'go:fashion', 'secondary')}
       </div>
     </section>`;
   }
-  function walk(x, y, id = '') {
+  function walk(x, y) {
     pos = { x: clamp9(x, 7, 91), y: clamp9(y, 43, 96) };
-    near = id;
     for (let [k, xx] of [
       ['a9rori', pos.x],
       ['a9friend', clamp9(pos.x + 11, 8, 94)],
@@ -10127,12 +10299,6 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
         e.style.top = pos.y + '%';
       }
     }
-    document
-      .querySelectorAll('.a9station')
-      .forEach((b) => b.classList.toggle('on', b.dataset.station === id));
-    let m = machines.find((v) => v[0] === id),
-      status = $('#a9status');
-    if (status) status.innerHTML = stationStatus(m);
   }
   function scores(g) {
     return `<div class="a9score"><div class="${!g.end && !g.turn ? 'on' : ''}">${img('Rori')}Rori<strong>${g.score[0]}</strong></div><div class="${!g.end && g.turn ? 'on' : ''}">${img(opponent())}${opponent()}<strong>${g.score[1]}</strong></div></div>`;
@@ -10175,7 +10341,6 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
     stop();
     if (p === 'arcade') {
       pos = { x: 50, y: 94 };
-      near = '';
     }
   });
   inventory = function () {
@@ -10452,7 +10617,8 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
       end: false,
       targets: shuffle([20, 18, 13, 16, 14, 8]),
       phase: performance.now(),
-      msg: 'Tap a sector to aim, then time your throw.',
+      aimed: false,
+      msg: 'Time the sweep or tap any sector to aim.',
     };
   }
   function dartView() {
@@ -10461,7 +10627,7 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
     return `<section class="a9">${heading('Darts Challenge', 'Six rounds. Aim for the featured sector or risk a multiplier.', 'a9back')}<div class="a9box">${scores(g)}${g.end ? '' : `<p class="a9status"><strong>Featured sector ${target}</strong><span>+15 points on a hit</span></p>`}<svg id="a9dart" class="a9dart" viewBox="0 0 400 400" aria-label="Numbered dartboard with a highlighted bonus sector"><circle cx="200" cy="200" r="194" fill="#352d42" stroke="#cba46a" stroke-width="5"/>${dartNumbers
       .map((number, index) => {
         const [tx, ty] = dartPosition(181, dartAngle(index));
-        return `<path d="${dartWedge(index)}" fill="${number === target ? '#c39955' : index % 2 ? '#efe5c9' : '#564e5f'}" stroke="#372f42" stroke-width="1"/><text x="${tx}" y="${ty}" fill="${number === target ? '#ffdd8d' : '#fff5e4'}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="15">${number}</text>`;
+        return `<path d="${dartWedge(index)}" fill="${number === target ? '#c39955' : index % 2 ? '#efe5c9' : '#564e5f'}" stroke="#372f42" stroke-width="1"/><text x="${tx}" y="${ty}" fill="${number === target ? '#ffdd8d' : '#fff5e4'}" text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="16">${number}</text>`;
       })
       .join(
         '',
@@ -10474,8 +10640,13 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
     if (!g || g.kind !== 'darts' || g.turn || g.end) return;
     const tick = (now) => {
       if (t !== token || round !== g || g.turn || g.end || mode !== 'darts') return;
-      g.cx = clamp9(g.x + Math.sin((now - g.phase) / 230) * 27, 10, 390);
-      g.cy = clamp9(g.y + Math.sin((now - g.phase) / 294) * 22, 10, 390);
+      const time = now - g.phase;
+      const radius = 84 + Math.sin(time / 395) * 84;
+      const [x, y] = g.aimed
+        ? [g.x + Math.sin(time / 148) * 17, g.y + Math.sin(time / 197) * 15]
+        : dartPosition(radius, time / 610 - Math.PI / 2);
+      g.cx = clamp9(x, 10, 390);
+      g.cy = clamp9(y, 10, 390);
       $('#a9cross')?.setAttribute('transform', `translate(${g.cx} ${g.cy})`);
       raf = requestAnimationFrame(tick);
     };
@@ -10515,6 +10686,8 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
       g.score[1] += s;
       g.n++;
       g.turn = 0;
+      g.aimed = false;
+      g.phase = performance.now();
       g.msg = opponent() + ' scored ' + s + '! Your turn.';
       if (g.n === 12) {
         g.end = true;
@@ -10573,6 +10746,8 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
         let p = svgPoint(e, s);
         round.x = clamp9(p.x, 10, 390);
         round.y = clamp9(p.y, 10, 390);
+        round.aimed = true;
+        round.phase = performance.now();
       }
     }
   });
@@ -10604,18 +10779,13 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
       );
     }
   });
-  registerActivityActions('a9', (action, el) => {
+  registerActivityActions('a9', (action) => {
     const [c, x] = action.split(':');
     if (page !== 'arcade') return;
     if (c === 'a9buddy' && friends[Number(x)]) {
       state.counts.arc9op = Number(x);
       save();
       refresh();
-      return;
-    }
-    if (c === 'a9walk') {
-      let m = machines.find((v) => v[0] === x);
-      if (m) walk(m[3], m[4] + 19, x);
       return;
     }
     if (c === 'a9back') {
@@ -10626,9 +10796,11 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
     }
     if (c === 'a9play' || c === 'a9launch') {
       if (['claw', 'pool', 'darts'].includes(x)) enter(x);
-      else if (games2[x]) {
+      else if (Object.hasOwn(games2, x)) {
         stop();
-        dispatchAction('v2arc:' + x, el);
+        openArc(x);
+        if (x === 'rhythm') rhythmPlay('pulse');
+        if (x === 'dash') dashStart(750);
       }
       return;
     }
@@ -11081,7 +11253,7 @@ function runCircuitGame(command, id) {
   }
   if (command === 'c8memory' && page === 'arcade') {
     openArc('memory');
-    memoryStart(true);
+    memoryStart('4x5');
     return;
   }
   if (command === 'c8case' && page === 'island') {
@@ -11472,35 +11644,67 @@ registerActivityActions('c9', (action) => {
 
 // src/pet-salon.js
 const salonSequence = [
-  {
-    id: 'brush',
-    label: 'Brush',
-    action: 'Brush coat',
-    help: 'Sweep across the coat to smooth it before washing.',
-  },
-  {
-    id: 'wash',
-    label: 'Shampoo',
-    action: 'Work in shampoo',
-    help: 'Massage shampoo across the coat, leaving the face clear.',
-  },
-  {
-    id: 'rinse',
-    label: 'Rinse',
-    action: 'Rinse coat',
-    help: 'Move the spray across the coat to clear the suds.',
-  },
-  { id: 'dry', label: 'Dry', action: 'Dry coat', help: 'Towel-dry the coat until the moisture is gone.' },
+  { id: 'brush', label: 'Brush', icon: '▤', help: 'Drag the brush over each section of the coat.' },
+  { id: 'wash', label: 'Shampoo', icon: '🫧', help: 'Rub shampoo into all three sections of the coat.' },
+  { id: 'rinse', label: 'Rinse', icon: '🚿', help: 'Sweep the spray over each patch of suds.' },
+  { id: 'dry', label: 'Dry', icon: '▧', help: 'Sweep the towel over the wet coat.' },
 ];
+const salonCoat = [
+  { label: 'Shoulders', x: 102, y: 96, rx: 20, ry: 25 },
+  { label: 'Back', x: 151, y: 100, rx: 27, ry: 24 },
+  { label: 'Hindquarters', x: 207, y: 102, rx: 24, ry: 27 },
+];
+const newGroom = () => ({ step: 0, coverage: [0, 0, 0] });
 let salonPointer = null;
+
+function salonDogArt(name, session) {
+  const lily = name === 'Lily';
+  const coat = lily ? '#302b2c' : '#24262d';
+  const trim = lily ? '#f2dfc9' : '#b87645';
+  const color = lily ? '#d870aa' : '#529be2';
+  return `<svg class="salon-dog" viewBox="0 0 300 193" role="group" aria-label="${name}, full body">
+    <ellipse cx="152" cy="174" rx="119" ry="9" fill="#111d2e" opacity=".22"/>
+    <g stroke="#1a2028" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M225 91Q246 88 260 77Q278 61 279 42Q279 35 285 39Q292 59 281 78Q267 101 236 109Z" fill="${coat}"/>
+      <path d="M101 114q16 5 16 26l5 23q1 9-9 9H94q-9-1-6-10l4-22-6-21zM208 115q14 4 15 27l13 20q4 9-6 11h-20q-11 0-11-10l-10-31z" fill="#21242b"/>
+      <path d="M88 70Q110 64 128 76Q150 82 174 75Q212 61 228 79Q248 93 232 129L216 148L220 164Q222 173 211 174H194q-12 0-10-10l5-31q-28 12-61 3l-11-8-4 36q-1 10-13 10H82q-9-2-6-10l7-28Q65 116 72 97Z" fill="${coat}"/>
+      <path d="M79 103q14 5 22 25l3 34q-1 7-8 8H82q-7-1-3-9l5-26q-9-12-9-23zM186 145q12 4 26-2l-2 12 7 11q2 6-8 6h-14q-9 0-9-7z" fill="${trim}" stroke="none"/>
+      <path d="M38 60q1-25 24-31 15-5 30 4 10 7 12 26l1 21q-4 14-23 18-14 3-24-8-17 0-27-9-7-11 7-21z" fill="${coat}"/>
+      <path d="M39 63q5-9 10-11l10 2 6 13 4 13q-10 9-23 4l-11-6z" fill="${trim}" stroke="none"/>
+      ${lily ? '<path d="M62 36Q54 46 52 52l-9 12 12 2 10-12 3-17Z" fill="#f5e8d6" stroke="none"/>' : '<path d="M48 47q3-5 8-3l5 4-3 3-9-1z" fill="#d7995d" stroke="none"/>'}
+      <path d="M71 42q11-9 22-4 13 11 11 35-6 16-17 8-7-7-11-25z" fill="#212028"/>
+      <path d="M31 70q4-4 12-2 6 3 2 8-9 6-14-1z" fill="#181920"/>
+      <ellipse cx="56" cy="54" rx="4" ry="4.5" fill="#b9875c" stroke="#171a20"/>
+      <circle cx="55" cy="53" r="1.1" fill="#fff1db" stroke="none"/>
+      <path d="M55 83q5 3 10 0" fill="none" stroke-width="1.8"/>
+      <path d="M70 89q11 9 31 2l4 9q-15 9-31 1z" fill="${color}"/>
+      <circle cx="84" cy="102" r="4.4" fill="#f5d48c"/>
+      <path d="M117 84q24 9 49 4m25-8q17-3 27 8" stroke="#ffffff29" fill="none" stroke-width="4"/>
+    </g>
+    ${salonCoat
+      .map(
+        (zone, index) => `<g class="salon-coat-zone">
+      <ellipse class="salon-zone-line" data-salon-zone="${index}" cx="${zone.x}" cy="${zone.y}" rx="${zone.rx}" ry="${zone.ry}" tabindex="0" role="slider" aria-label="${zone.label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(session.coverage[index])}" aria-valuetext="${Math.round(session.coverage[index])}% complete"/>
+      <g class="salon-suds" data-salon-suds="${index}" aria-hidden="true" opacity="0">
+        <circle cx="${zone.x - 10}" cy="${zone.y - 3}" r="7"/><circle cx="${zone.x + 4}" cy="${zone.y + 6}" r="9"/><circle cx="${zone.x + 11}" cy="${zone.y - 8}" r="5"/>
+      </g>
+      <g class="salon-drops" data-salon-drops="${index}" aria-hidden="true" opacity="0">
+        <path d="M-5 1Q-4-3 0-8Q4-3 5 1A5 5 0 1 1-5 1Z" transform="translate(${zone.x - 9} ${zone.y + 6})"/>
+        <path d="M-5 1Q-4-3 0-8Q4-3 5 1A5 5 0 1 1-5 1Z" transform="translate(${zone.x + 10} ${zone.y - 3}) scale(.7)"/>
+      </g>
+    </g>`,
+      )
+      .join('')}
+  </svg>`;
+}
 
 function salonSession() {
   if (game?.type !== 'salon') {
     game = {
       type: 'salon',
       tab: 'bowls',
-      Lily: { step: 0, work: 0 },
-      Thor: { step: 0, work: 0 },
+      Lily: newGroom(),
+      Thor: newGroom(),
       message: '',
     };
   }
@@ -11539,15 +11743,13 @@ function salonGroomView(g) {
       )
       .join('')}</ol>
     <div class="salon-pad" data-salon-pad data-station="${station.id}">
-      <div class="salon-lights" aria-hidden="true"></div>
-      ${img(pet)}
-      <span class="salon-pad-label">${station.label} station</span>
-      <div class="salon-contact" aria-hidden="true"></div>
+      ${salonDogArt(pet, stateOfDog)}
+      <div class="salon-contact" aria-hidden="true">${station.icon}</div>
     </div>
     <p>${station.help}</p>
     <div class="salon-work-footer">
-       <progress id="salon-meter" max="100" value="${stateOfDog.work}" aria-label="${station.label} progress"></progress>
-       ${btn(station.action, 'c7work', 'secondary')}
+       <progress id="salon-meter" max="100" value="${stateOfDog.coverage.reduce((sum, value) => sum + value, 0) / salonCoat.length}" aria-label="${station.label} progress"></progress>
+       <span id="salon-sections">${stateOfDog.coverage.filter((value) => value >= 100).length}/3 sections</span>
     </div>
   </section>`;
 }
@@ -11608,29 +11810,54 @@ function petSalonView(switcher) {
       <p class="salon-status" role="status">${g.message || ''}</p>
     </div>
     <section class="salon-yard"><div><h2>Training yard</h2>${switcher}</div>
-      <div class="row">${btn('Free fetch', 'v2fetch', 'secondary')}${btn('Fetch Relay', 'r6relay', 'gold')}</div>
+      <div class="row">${btn('Fetch practice', 'v2fetch', 'secondary')}${btn('Fetch Relay', 'r6relay', 'gold')}</div>
       ${state.stars.includes('pets') ? '' : btn('★ Check the yard', 'star:pets', 'secondary', 'aria-label="Hidden star"')}
     </section>
   </section>`;
 }
 
-function workCoat(g, amount) {
+function redrawCoat(g) {
   const session = g[pet];
-  if (session.step >= salonSequence.length) return;
-  session.work = Math.min(100, session.work + amount);
-  const meter = $('#salon-meter');
-  if (meter) meter.value = session.work;
-  if (session.work < 100) return;
+  const pad = $('[data-salon-pad]');
+  if (!pad) return;
+  session.coverage.forEach((value, index) => {
+    const zone = pad.querySelector(`[data-salon-zone="${index}"]`);
+    zone.setAttribute('aria-valuenow', Math.round(value));
+    zone.setAttribute('aria-valuetext', Math.round(value) + '% complete');
+    zone.classList.toggle('done', value >= 100);
+    zone.style.setProperty('--coverage', value / 100);
+    const suds = session.step === 1 ? value / 100 : session.step === 2 ? 1 - value / 100 : 0;
+    pad.querySelector(`[data-salon-suds="${index}"]`).setAttribute('opacity', suds);
+    pad
+      .querySelector(`[data-salon-drops="${index}"]`)
+      .setAttribute('opacity', session.step === 3 ? 1 - value / 100 : 0);
+  });
+  $('#salon-meter').value = session.coverage.reduce((sum, value) => sum + value, 0) / salonCoat.length;
+  $('#salon-sections').textContent = session.coverage.filter((value) => value >= 100).length + '/3 sections';
+}
+
+function finishCoatStep(g, fromKeyboard = false) {
+  const session = g[pet];
+  if (session.coverage.some((value) => value < 100)) return;
   salonPointer = null;
   session.step++;
-  session.work = 0;
+  session.coverage.fill(0);
   if (session.step === salonSequence.length) {
     state.pets[pet].clean = 100;
     reward(30, 20, 'pet');
     g.message = pet + ' finished the groom.';
   } else g.message = 'Next station · ' + salonSequence[session.step].label;
   rerender();
-  $('[data-act="c7work"]')?.focus({ preventScroll: true });
+  redrawCoat(g);
+  if (fromKeyboard) $('[data-salon-zone], .salon-finish button')?.focus({ preventScroll: true });
+}
+
+function salonSvgPoint(pad, event) {
+  const svg = pad.querySelector('.salon-dog');
+  const point = svg.createSVGPoint();
+  point.x = event.clientX;
+  point.y = event.clientY;
+  return point.matrixTransform(svg.getScreenCTM().inverse());
 }
 
 document.addEventListener('pointerdown', (event) => {
@@ -11638,27 +11865,32 @@ document.addEventListener('pointerdown', (event) => {
   if (!pad || event.button !== 0 || salonPointer || game?.type !== 'salon') return;
   event.preventDefault();
   pad.setPointerCapture(event.pointerId);
-  salonPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, pad };
+  salonPointer = { id: event.pointerId, last: salonSvgPoint(pad, event), pad };
 });
 document.addEventListener('pointermove', (event) => {
   if (!salonPointer || salonPointer.id !== event.pointerId || game?.type !== 'salon') return;
-  const { x, y, pad } = salonPointer;
-  const delta = Math.hypot(event.clientX - x, event.clientY - y);
-  if (delta < 7) return;
-  salonPointer.x = event.clientX;
-  salonPointer.y = event.clientY;
+  const { last, pad } = salonPointer;
+  if (!pad.isConnected) return;
+  const point = salonSvgPoint(pad, event);
+  const travel = Math.hypot(point.x - last.x, point.y - last.y);
+  if (travel < 1.5) return;
+  salonPointer.last = point;
+  const samples = Math.ceil(travel / 5);
+  const coverage = game[pet].coverage;
+  for (let i = 1; i <= samples; i++) {
+    const x = last.x + (point.x - last.x) * (i / samples);
+    const y = last.y + (point.y - last.y) * (i / samples);
+    const region = salonCoat.findIndex(
+      (zone) => Math.hypot((x - zone.x) / zone.rx, (y - zone.y) / zone.ry) <= 1,
+    );
+    if (region >= 0) coverage[region] = Math.min(100, coverage[region] + travel / samples);
+  }
   const box = pad.getBoundingClientRect();
-  if (
-    event.clientX < box.left ||
-    event.clientX > box.right ||
-    event.clientY < box.top ||
-    event.clientY > box.bottom
-  )
-    return;
-  pad.style.setProperty('--tool-x', (100 * (event.clientX - box.left)) / box.width + '%');
-  pad.style.setProperty('--tool-y', (100 * (event.clientY - box.top)) / box.height + '%');
+  pad.style.setProperty('--tool-x', event.clientX - box.left + 'px');
+  pad.style.setProperty('--tool-y', event.clientY - box.top + 'px');
   pad.classList.add('working');
-  workCoat(game, Math.min(15, (130 * delta) / box.width));
+  redrawCoat(game);
+  finishCoatStep(game);
 });
 function endSalonPointer(event) {
   if (salonPointer?.id !== event.pointerId) return;
@@ -11667,6 +11899,17 @@ function endSalonPointer(event) {
 }
 document.addEventListener('pointerup', endSalonPointer);
 document.addEventListener('pointercancel', endSalonPointer);
+document.addEventListener('lostpointercapture', endSalonPointer);
+document.addEventListener('keydown', (event) => {
+  const zone = event.target.closest?.('[data-salon-zone]');
+  if (!zone || game?.type !== 'salon' || game.tab !== 'groom' || !event.key.startsWith('Arrow')) return;
+  const index = Number(zone.dataset.salonZone);
+  const coverage = game[pet].coverage;
+  event.preventDefault();
+  coverage[index] = Math.min(100, coverage[index] + 20);
+  redrawCoat(game);
+  finishCoatStep(game, true);
+});
 navigationHooks.push(() => {
   salonPointer = null;
 });
@@ -11675,17 +11918,13 @@ registerActivityActions('c7', (action) => {
   if (page !== 'pets' || game?.type !== 'salon') return;
   const [command, value] = action.split(':');
   const g = game;
-  if (command === 'c7work' && g.tab === 'groom') {
-    workCoat(g, 25);
-    return;
-  }
   if (command === 'c7dog' && ['Lily', 'Thor'].includes(value)) {
     pet = value;
     g.message = '';
   } else if (command === 'c7tab' && ['bowls', 'groom', 'beds', 'treats'].includes(value)) {
     g.tab = value;
     g.message = '';
-  } else if (command === 'c7reset' && g.tab === 'groom') g[pet] = { step: 0, work: 0 };
+  } else if (command === 'c7reset' && g.tab === 'groom') g[pet] = newGroom();
   else if (command === 'c7bowl' && g.tab === 'bowls' && ['food', 'water'].includes(value)) {
     const key = bowlKey(pet, value);
     if (!count(key)) {
@@ -11707,8 +11946,10 @@ registerActivityActions('c7', (action) => {
     sound(720);
     g.message = pet + (value === 'biscuit' ? ' took the biscuit.' : ' took the training bite.');
   } else return;
+  salonPointer = null;
   save();
   rerender();
+  if (g.tab === 'groom') redrawCoat(g);
   document.querySelector(`[data-act="${action}"]:enabled`)?.focus({ preventScroll: true });
 });
 
@@ -11793,9 +12034,7 @@ function settings() {
     panel(
       `<h2>Parent portal</h2><p>Manage missions, messages and surprises.</p>${btn('Open parent portal', 'parentopen', 'secondary')}`,
     ) +
-    panel(
-      '<h2>About RoriVerse</h2><p>All activities are free. The game has no ads, tracking, public chat or real-money purchases.</p>',
-    )
+    panel('<h2>About RoriVerse</h2><p>The game has no ads, tracking, public chat or purchases.</p>')
   );
 }
 

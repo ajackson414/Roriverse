@@ -672,11 +672,11 @@ function parent() {
   );
 }
 let modalTrigger;
-function openModal(title, body) {
+function openModal(title, body, initialFocus = 'input') {
   if (modal.hidden) modalTrigger = document.activeElement;
   modal.hidden = false;
   modal.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${safeText(title)}"><div class="row spread"><h2>${title}</h2><button class="iconbutton" data-act="closemodal" aria-label="Close">×</button></div>${body}</div>`;
-  const target = modal.querySelector('input') || modal.querySelector('[data-act="closemodal"]');
+  const target = modal.querySelector(initialFocus) || modal.querySelector('[data-act="closemodal"]');
   target?.focus({ preventScroll: true });
 }
 

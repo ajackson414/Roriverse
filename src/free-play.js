@@ -346,9 +346,7 @@ function refreshRoom4() {
   let tray = $('#rv4tray'),
     x = tray?.scrollLeft || 0,
     y = tray?.scrollTop || 0;
-  const finishesOpen = $('#playhouse-finishes')?.open;
   rerender();
-  if (finishesOpen && $('#playhouse-finishes')) $('#playhouse-finishes').open = true;
   let nt = $('#rv4tray');
   if (nt) {
     nt.scrollLeft = x;
@@ -432,7 +430,7 @@ function interactDrop4(key, x, y) {
       return t[0] + ' caught the ball! 🎾';
     }
   }
-  return 'Move anything you like. Everything is free.';
+  return 'Move anything you like.';
 }
 function move4(key, x, y) {
   if (!lookup4(key)) return false;
@@ -442,7 +440,7 @@ function move4(key, x, y) {
   persist4();
   sceneRefresh4();
   tip4(t);
-  if (t !== 'Move anything you like. Everything is free.')
+  if (t !== 'Move anything you like.')
     effect4(
       x,
       y,
@@ -536,8 +534,8 @@ function tray4() {
     .join('');
 }
 house = function () {
-  const st = studio3(),
-    r = room4();
+  const st = studio3();
+  room4();
   const editId = selected4.startsWith('p_') ? selected4.slice(2) : '';
   return `<section class="rv4-studio playhouse-expanded"><div class="rv4-roomhead"><button class="btn secondary" data-act="go:world" aria-label="Back to world">‹ World</button><div><h1>Rori’s Playhouse</h1></div>${btn(focus4 ? 'Exit large view' : '⛶ Large view', 'v4focus', 'secondary')}</div><div class="rv4-rooms">${Object.entries(
     roomTitle4,
@@ -548,7 +546,7 @@ house = function () {
     )
     .join(
       '',
-    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button>${st.room === 'musicroom' ? '<button data-act="c8loft">Submit soundstage</button>' : ''}</div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div>${st.room === 'garden' ? '' : playhouseFinishes(r)}</div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
+    )}</div><div class="rv4-roommain"><div class="rv4-left"><div class="rv4-scene" id="room4" aria-label="Move and play with the objects in your dollhouse">${scene4()}</div><div class="rv4-tools"><button id="rv4undo" data-act="v4undo" ${history4.length ? '' : 'disabled'}>↶ Undo</button><button class="rv4-store" id="rv4store" data-storage4="true" data-act="v4store" ${selected4 ? '' : 'disabled'}>📦 Put away</button><button id="playhouse-edit" data-act="h5edit:${editId}" ${Object.hasOwn(st.dolls, editId) ? '' : 'hidden'}>Edit person</button>${st.room === 'musicroom' ? '<button data-act="c8loft">Submit soundstage</button>' : ''}</div><div id="rv4status" class="rv4-status" role="status">${selected4 ? 'Drag your item, or tap a new spot.' : '👆 Drag furniture and friends anywhere. Tap toys to play.'}</div>${st.room === 'garden' ? '' : playhouseFinishes()}</div><div class="rv4-right"><div class="rv4-drawerhead"><strong>Pieces & people</strong><button class="playhouse-create" type="button" data-act="h5create">＋ Make a person</button></div><div class="rv4-categories">${Object.entries(
     cat4,
   )
     .map(
@@ -557,7 +555,7 @@ house = function () {
     )
     .join(
       '',
-    )}</div><div id="rv4tray" class="rv4-tray" aria-label="Free furniture and characters">${tray4()}</div><p class="small" style="font-size:.73rem;margin-top:3px">Tap to add, or drag into the room.</p></div></div></section>`;
+    )}</div><div id="rv4tray" class="rv4-tray" aria-label="Furniture and characters">${tray4()}</div><p class="small" style="font-size:.73rem;margin-top:3px">Tap to add, or drag into the room.</p></div></div></section>`;
 };
 function within4(rect, x, y) {
   return !!rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
@@ -747,7 +745,7 @@ function finish4(e, cancel = false) {
   if (d.key && t?.dataset?.storage4) {
     remove4(d.key);
     refreshRoom4();
-    tip4('Put away! You can add it again for free.');
+    tip4('Piece put away.');
     return;
   }
   if (d.key && t?.dataset?.roomdrop4 && t.dataset.roomdrop4 !== studio3().room) {
@@ -815,25 +813,20 @@ function plot4(i, id = islandErase4 ? '' : islandChoice) {
 }
 island = function () {
   return (
-    head('🏝️ Rori’s Island', 'Make your own town. Every building is free!') +
+    head('🏝️ Rori’s Island', 'Build your town.') +
     `<section class="rv4-studio"><div class="rv4-free">🌈 Choose a building, then tap any spot. Change it as often as you like.</div><div class="rv4-islandtop">${state.island.map((id, i) => `<button class="rv4-plot ${id ? 'built4' : ''}" data-act="v4plot:${i}" aria-label="${id ? buildings[id]?.[1] || 'Building' : 'Empty island plot ' + (i + 1)}"><b>${buildings[id]?.[0] || '🌱'}</b>${buildings[id]?.[1] || 'Build here'}</button>`).join('')}</div><div class="row spread"><strong>${islandErase4 ? 'Tap a spot to clear it' : 'Selected: ' + (buildings[islandChoice]?.[1] || 'Tree')}</strong><div class="row">${btn(islandErase4 ? '✓ Eraser' : '🧽 Eraser', 'v4erase', 'secondary')}${btn('↶ Undo', 'v4islandundo', 'secondary', islandHistory4.length ? '' : 'disabled')}</div></div><div class="rv4-buildinggrid" style="margin-top:12px">${Object.entries(
       buildings,
     )
       .map(
         ([id, [e, n]]) =>
-          `<button class="${!islandErase4 && islandChoice === id ? 'on' : ''}" data-act="v4build:${id}"><b>${e}</b>${n}<span class="small" style="font-size:.67rem">Free</span></button>`,
+          `<button class="${!islandErase4 && islandChoice === id ? 'on' : ''}" data-act="v4build:${id}"><b>${e}</b>${n}</button>`,
       )
       .join('')}</div></section>`
   );
 };
 // Use one consistent reward-only wallet, with no buy screens.
 fashion = function () {
-  return prevFashion4()
-    .replaceAll('Owned', 'Free')
-    .replace(
-      'Create a look, then show it on the runway!',
-      'All clothes and accessories are free. Create any look!',
-    );
+  return prevFashion4().replace('Create a look, then show it on the runway!', 'Style a look.');
 };
 bakery = function () {
   let out = prevBakery4();
@@ -844,10 +837,7 @@ bakery = function () {
       'Choose a decoration, then tap anywhere on your dessert to place it.',
       'Tap a decoration, then tap the dessert — or drag the decoration straight onto it.',
     )
-    .replace(
-      'Bake, frost and design whatever you imagine.',
-      'Make anything you like. All colors and decorations are free!',
-    );
+    .replace('Bake, frost and design whatever you imagine.', 'Pick a recipe and decorate it.');
 };
 // Update only the active icing path during finger drawing, rather than rebuilding all previous decorations.
 refreshMarks3 = function () {

@@ -606,7 +606,7 @@
           ${[
             ['meet', 'Gym Meet'],
             ['guided', 'Guided'],
-            ['free', 'Free practice'],
+            ['free', 'Freestyle'],
           ]
             .map(([mode, label]) =>
               control(label, 'g1mode:' + mode, 'gym-mode', {

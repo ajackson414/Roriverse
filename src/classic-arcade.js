@@ -6,52 +6,109 @@ function shuffle(a) {
   return a;
 }
 
-const memoryDeck = ['🌈', '🐾', '🦋', '⭐', '🍓', '💎', '⚡', '🌙', '👑', '🎧'];
-function memoryStart(expert = false) {
+const memoryThemes = {
+  quest: [
+    'Adventure',
+    '🧭 🗺️ 🏕️ 🏔️ 🏝️ 🏜️ 🏰 🏯 🗿 🧱 🗝️ 💎 👑 🏆 🎒 🥾 🧤 🕶️ 🔦 🕯️ 🔭 🧪 🛸 🚀 🛰️ ⚓ ⛵ 🚂 🚲 🚁 🎈 🎟️ 🎲 🧩 🔔 🪙 📷 🛶 🎣 🪂 🛼 🛹 ⛺ 🌋 🌌 🌙 ⚡ 🌈 ☀️ ⭐',
+  ],
+  animals: [
+    'Animals',
+    '🦊 🐶 🐱 🐭 🐹 🐰 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🦉 🦆 🦅 🦜 🦩 🦚 🐺 🦝 🦔 🦦 🐿️ 🦇 🦋 🐝 🐞 🐛 🐌 🐢 🐍 🦎 🐊 🐙 🦀 🦞 🪼 🐬 🐳 🦈 🐟 🦒 🦓 🐘 🦥',
+  ],
+  food: [
+    'Food',
+    '🍓 🍒 🍎 🍏 🍐 🍋 🍊 🍉 🍇 🍌 🫐 🍑 🥭 🍍 🥝 🥥 🥑 🍅 🥕 🌽 🥦 🥒 🫑 🧅 🥔 🍄 🫘 🥐 🍞 🥨 🥯 🧀 🍳 🥞 🧇 🍔 🍟 🍕 🌭 🍿 🌮 🍣 🍜 🥟 🍙 🧁 🍰 🍩 🍪 🍦',
+  ],
+  icons: [
+    'Icons',
+    '🎨 🎤 🎧 🎷 🎸 🎹 🎺 🥁 🎻 🎬 🎭 🎮 🕹️ 🎯 🎪 🪁 🛟 🏀 ⚽ 🏈 ⚾ 🎾 🏐 🎳 🏓 🏸 🏒 🥊 🏹 ⛸️ 🛷 🎿 🏅 🏵️ 🎖️ 🎁 🎀 🎉 🎊 🎆 🧸 🪀 🪄 🧿 🪩 🎠 🎡 🎢 🔮 🪭',
+  ],
+};
+const memoryBoards = {
+  '4x4': [4, 4, 12],
+  '4x5': [4, 5, 14],
+  '6x6': [6, 6, 26],
+  '8x8': [8, 8, 45],
+  '10x10': [10, 10, 70],
+};
+function memoryStart(size = '4x4', theme = 'quest', zoom = false) {
+  if (!Object.hasOwn(memoryBoards, size) || !Object.hasOwn(memoryThemes, theme)) return;
   clearGame();
-  const pairs = expert ? 10 : 8;
-  const cards = memoryDeck.slice(0, pairs);
-  game = {
+  const [rows, columns, par] = memoryBoards[size];
+  const pairs = (rows * columns) / 2;
+  const cards = shuffle(memoryThemes[theme][1].split(' ')).slice(0, pairs);
+  const g = {
     type: 'memory',
+    size,
+    theme,
+    zoom,
     cards: shuffle([...cards, ...cards]),
     pairs,
-    par: expert ? 14 : 12,
+    par,
     open: [],
-    matched: [],
+    matched: new Set(),
     moves: 0,
     locked: false,
     preview: false,
     peekUsed: false,
+    peekSeconds: pairs > 18 ? 5 : pairs > 10 ? 3 : 2,
   };
+  game = g;
+  $('#arcgame').innerHTML = `<section class="arcade-skill memory-stage" data-theme="${theme}">
+    <div class="minihead"><h2>Memory Match</h2><span id="memory-score" class="pill"></span></div>
+    <div class="memory-settings" role="group" aria-label="Board size">${Object.keys(memoryBoards)
+      .map(
+        (board) =>
+          `<button data-act="k10deck:${board}" aria-pressed="${board === size}">${board.replace('x', '×')}</button>`,
+      )
+      .join('')}</div>
+    <div class="memory-settings" role="group" aria-label="Picture theme">${Object.entries(memoryThemes)
+      .map(
+        ([id, [label, pictures]]) =>
+          `<button data-act="k10theme:${id}" aria-pressed="${id === theme}"><span aria-hidden="true">${pictures.split(' ')[0]}</span>${label}</button>`,
+      )
+      .join('')}</div>
+    <div class="memory-tools">
+      ${btn('Peek', 'k10peek', 'secondary')}
+      ${columns >= 6 ? `<button data-act="k10zoom" aria-pressed="${zoom}">Zoom</button>` : ''}
+      ${btn('New board', 'k10new', 'secondary')}
+    </div>
+    <div class="memory-scroll"><div class="memory" role="group" aria-label="${rows} by ${columns} memory board" style="--columns:${columns}">
+      ${g.cards.map((_, index) => `<button data-act="flip:${index}" aria-label="Hidden card ${index + 1}" class="memory-card"><span aria-hidden="true" class="memory-art">◇</span></button>`).join('')}
+    </div></div>
+    <p id="memory-status" role="status"></p>
+  </section>`;
+  g.tiles = [...document.querySelectorAll('#arcgame .memory-card')];
   memoryDraw();
 }
 function memoryDraw() {
   const g = game;
   if (g?.type !== 'memory') return;
-  const complete = g.matched.length === g.cards.length;
-  $('#arcgame').innerHTML = `<section class="arcade-skill">
-    <div class="minihead"><h2>Memory Match</h2><span class="pill">${g.matched.length / 2}/${g.pairs} pairs · ${g.moves} moves</span></div>
-    <div class="arcade-skill-controls">${btn('8 pairs', 'k10deck:8', g.pairs === 8 ? 'gold' : 'secondary')}${btn('10 pairs', 'k10deck:10', g.pairs === 10 ? 'gold' : 'secondary')}${btn('Peek', 'k10peek', 'secondary', g.peekUsed || g.locked || g.open.length || complete ? 'disabled' : '')}</div>
-    <div class="memory" style="--columns:${g.pairs === 10 ? 5 : 4}">${g.cards
-      .map((card, index) => {
-        const matched = g.matched.includes(index),
-          visible = matched || g.open.includes(index) || g.preview;
-        return `<button data-act="flip:${index}" class="${matched ? 'matched' : visible ? 'open' : ''}" aria-label="${visible ? card : 'Hidden card ' + (index + 1)}" ${visible || g.locked ? 'disabled' : ''}>${visible ? card : '◇'}</button>`;
-      })
-      .join('')}</div>
-    <p role="status">${complete ? (g.moves <= g.par && !g.peekUsed ? 'Board cleared under par without a peek.' : 'Board cleared.') : 'Par ' + g.par + ' moves. One peek reveals the board for two seconds.'}</p>
-    ${complete ? btn('Deal again', 'k10deck:' + g.pairs, 'secondary') : ''}
-  </section>`;
+  const done = g.matched.size === g.cards.length;
+  const peek = document.querySelector('[data-act="k10peek"]');
+  peek.disabled = g.peekUsed || g.locked || g.open.length > 0 || done;
+  $('#memory-score').textContent = `${g.matched.size / 2}/${g.pairs} pairs · ${g.moves} moves`;
+  $('#memory-status').textContent = done
+    ? g.moves <= g.par && !g.peekUsed
+      ? 'Board cleared within par.'
+      : 'Board cleared.'
+    : `Par ${g.par} moves · One ${g.peekSeconds}s peek${count('memoryMoves_' + g.pairs) ? ' · Best ' + count('memoryMoves_' + g.pairs) : ''}`;
+  const zoom = document.querySelector('[data-act="k10zoom"]');
+  zoom?.setAttribute('aria-pressed', String(g.zoom));
+  $('.memory-scroll').classList.toggle('zoomed', g.zoom && Boolean(zoom));
+  g.tiles.forEach((tile, index) => {
+    const matched = g.matched.has(index);
+    const visible = matched || g.open.includes(index) || g.preview;
+    tile.classList.toggle('matched', matched);
+    tile.classList.toggle('open', visible && !matched);
+    tile.setAttribute('aria-label', visible ? g.cards[index] : 'Hidden card ' + (index + 1));
+    tile.setAttribute('aria-disabled', String(visible || g.locked));
+    tile.firstElementChild.textContent = visible ? g.cards[index] : '◇';
+  });
 }
 function flip(index) {
   const g = game;
-  if (
-    g?.type !== 'memory' ||
-    g.locked ||
-    g.open.includes(index) ||
-    g.matched.includes(index) ||
-    !g.cards[index]
-  )
+  if (g?.type !== 'memory' || g.locked || g.open.includes(index) || g.matched.has(index) || !g.cards[index])
     return;
   g.open.push(index);
   if (g.open.length === 2) {
@@ -59,10 +116,10 @@ function flip(index) {
     g.locked = true;
     later(() => {
       if (game !== g) return;
-      if (g.cards[g.open[0]] === g.cards[g.open[1]]) g.matched.push(...g.open);
+      if (g.cards[g.open[0]] === g.cards[g.open[1]]) g.open.forEach((card) => g.matched.add(card));
       g.open = [];
       g.locked = false;
-      if (g.matched.length === g.cards.length) {
+      if (g.matched.size === g.cards.length) {
         const record = 'memoryMoves_' + g.pairs;
         state.counts[record] = Math.min(count(record) || g.moves, g.moves);
         if (g.pairs === 10 && !g.peekUsed) circuitRecord('memory', Math.max(0, 20 - g.moves));
@@ -76,18 +133,24 @@ function flip(index) {
 }
 registerActivityActions('k10', (action) => {
   const [command, value] = action.split(':');
-  if (game?.type !== 'memory') return;
-  if (command === 'k10deck') memoryStart(value === '10');
+  const g = game;
+  if (g?.type !== 'memory') return;
+  if (command === 'k10deck' && value !== g.size) memoryStart(value, g.theme, g.zoom);
+  if (command === 'k10theme' && value !== g.theme) memoryStart(g.size, value, g.zoom);
+  if (command === 'k10new') memoryStart(g.size, g.theme, g.zoom);
+  if (command === 'k10zoom') {
+    g.zoom = !g.zoom;
+    memoryDraw();
+  }
   if (command === 'k10peek') {
-    const g = game;
-    if (g.locked || g.peekUsed || g.open.length || g.matched.length === g.cards.length) return;
+    if (g.locked || g.peekUsed || g.open.length || g.matched.size === g.cards.length) return;
     g.locked = g.preview = g.peekUsed = true;
     memoryDraw();
     later(() => {
       if (game !== g) return;
       g.locked = g.preview = false;
       memoryDraw();
-    }, 2000);
+    }, g.peekSeconds * 1000);
   }
 });
 

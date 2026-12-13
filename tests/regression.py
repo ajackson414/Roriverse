@@ -147,8 +147,9 @@ class Game(unittest.TestCase):
         self.assertEqual(len(self.page.locator("[data-object4]").all()), before + 1)
         self.act("v4undo")
         self.assertEqual(len(self.page.locator("[data-object4]").all()), before)
-        self.page.locator("#playhouse-finishes summary").click()
+        self.act("h6open:floor")
         self.act("h6finish:floor:tile", fast=True)
+        self.act("h6apply:floor", fast=True)
         self.act("v4room:kitchen")
         self.act("v4room:garden")
         self.go("pets")
@@ -165,13 +166,28 @@ class Game(unittest.TestCase):
     def test_playhouse_floor_wallpaper_paint_and_pictures(self):
         self.go("house")
         self.act("v4room:bedroom")
-        self.page.locator("#playhouse-finishes summary").click()
+        scene = self.page.locator("#room4")
+        room_color = scene.locator('[data-finish-part="paint"]')
+        self.act("h6open:paint")
+        expect(self.page.get_by_role("dialog")).to_have_attribute("aria-label", "Room color")
+        self.assertGreaterEqual(self.page.locator(".finish-swatch").count(), 8)
+        self.act("h6finish:paint:sea", fast=True)
+        expect(room_color).to_have_attribute("fill", "url(#rv3wall)")
+        expect(self.page.locator('#finish-preview [data-finish-part="paint"]')).to_have_attribute("fill", "#87aecd")
+        self.act("closemodal", fast=True)
+        expect(room_color).to_have_attribute("fill", "url(#rv3wall)")
+        self.act("h6open:floor")
+        expect(self.page.get_by_role("dialog")).to_have_attribute("aria-label", "Floor")
+        self.assertGreaterEqual(self.page.locator(".finish-swatch").count(), 7)
+        self.act("h6finish:floor:oak", fast=True)
+        expect(scene.locator('[data-finish-part="floor"]')).to_have_attribute("fill", "url(#rv3floor)")
+        self.act("closemodal", fast=True)
         for tab, choice in [("floor", "oak"), ("floor", "tile"), ("floor", "carpet"),
                             ("paint", "sage"), ("paper", "fern"), ("left", "orbit"), ("right", "coast")]:
-            self.act(f"h6tab:{tab}", fast=True)
+            self.act(f"h6open:{tab}", fast=True)
             self.act(f"h6finish:{tab}:{choice}", fast=True)
             expect(self.control(f"h6finish:{tab}:{choice}")).to_have_attribute("aria-pressed", "true")
-        scene = self.page.locator("#room4")
+            self.act(f"h6apply:{tab}", fast=True)
         expect(scene.locator('[data-finish-part="floor"]')).to_have_attribute("fill", "url(#room-material)")
         expect(scene.locator('[data-finish-part="paper"]')).to_have_attribute("fill", "url(#room-paper)")
         expect(scene.locator('[data-finish-part="paint"]')).to_have_attribute("fill", "#a9c4ae")
@@ -179,8 +195,10 @@ class Game(unittest.TestCase):
         expect(scene.locator('[data-finish-part="right"]')).to_have_count(1)
         self.act("v4undo", fast=True)
         expect(scene.locator('[data-finish-part="right"]')).to_have_count(0)
-        self.act("h6tab:paint", fast=True)
+        self.act("h6open:paint", fast=True)
         self.page.locator("#finish-custom-paint").fill("#3f5c75")
+        expect(room_color).to_have_attribute("fill", "#a9c4ae")
+        self.act("h6apply:paint", fast=True)
         expect(scene.locator('[data-finish-part="paint"]')).to_have_attribute("fill", "#3f5c75")
         self.act("v4room:bathroom")
         expect(scene.locator('[data-finish-part="floor"]')).to_have_attribute("fill", "url(#rv3floor)")
@@ -210,14 +228,26 @@ class Game(unittest.TestCase):
         preview = form.locator("#doll-preview")
         preview_before = preview.inner_html()
         form.locator("[name=name]").fill("Pip <3")
-        attributes = form.locator("select").evaluate_all(
-            "(controls) => Object.fromEntries(controls.map(el => [el.name, el.options.length - 1]))"
-        )
+        self.assertEqual(form.locator("select").count(), 0)
+        self.assertEqual(form.locator(".doll-color").count(), 6)
+        attributes = {}
+        groups = {
+            "face": ["skin", "face", "eyes", "eyeColor", "expression", "freckles"],
+            "hair": ["hair", "hairColor", "accessory"],
+            "body": ["build", "height"],
+            "style": ["outfit", "top", "bottom", "shoes", "shoeColor"],
+        }
+        for tab, fields in groups.items():
+            self.act(f"h5tab:{tab}", fast=True)
+            for field in fields:
+                self.act(f"h5field:{field}", fast=True)
+                value = form.locator(".doll-tile").count() - 1
+                attributes[field] = value
+                self.act(f"h5pick:{field}:{value}", fast=True)
+                expect(self.control(f"h5pick:{field}:{value}")).to_have_attribute("aria-pressed", "true")
         self.assertEqual(len(attributes), 16)
-        for name, value in attributes.items():
-            form.locator(f"select[name={name}]").select_option(str(value))
         self.assertNotEqual(preview.inner_html(), preview_before)
-        form.get_by_role("button", name="Save & add to room").click()
+        form.get_by_role("button", name="Add to room").click()
         saved = self.saved()["studio3"]
         doll_id, doll = next(iter(saved["dolls"].items()))
         self.assertEqual(doll, {"name": "Pip <3", **attributes})
@@ -229,7 +259,8 @@ class Game(unittest.TestCase):
 
         self.act(f"h5edit:{doll_id}")
         form.locator("[name=name]").fill("Piper")
-        form.locator("[name=outfit]").select_option("2")
+        self.act("h5tab:style", fast=True)
+        self.act("h5pick:outfit:2", fast=True)
         form.get_by_role("button", name="Save changes").click()
         expect(actor).to_have_attribute("aria-label", "Piper, drag to move")
         self.act("v4room:artroom", fast=True)
@@ -297,8 +328,29 @@ class Game(unittest.TestCase):
         self.assertEqual(self.saved()["pets"]["Thor"]["water"], 100)
         self.assertLess(self.saved()["pets"]["Lily"]["water"], 100)
         self.act("c7tab:groom")
-        for _ in range(16):
-            self.act("c7work", fast=True)
+        pad = self.page.locator("[data-salon-pad]")
+        expect(pad.get_by_role("group", name="Thor, full body")).to_be_visible()
+        first = pad.locator("[data-salon-zone]").first
+        first.click()
+        expect(first).to_have_attribute("aria-valuenow", "0")
+        for station in ["brush", "wash", "rinse", "dry"]:
+            expect(pad).to_have_attribute("data-station", station)
+            if station == "rinse":
+                expect(pad.locator("[data-salon-suds]").first).to_have_attribute("opacity", "1")
+            for section in range(3):
+                region = pad.locator(f'[data-salon-zone="{section}"]')
+                region.scroll_into_view_if_needed()
+                rect = region.bounding_box()
+                start = rect["x"] + rect["width"] * .14
+                end = rect["x"] + rect["width"] * .86
+                y = rect["y"] + rect["height"] / 2
+                self.page.mouse.move(start, y)
+                self.page.mouse.down()
+                for stroke in range(10):
+                    self.page.mouse.move(end if stroke % 2 == 0 else start, y)
+                self.page.mouse.up()
+                if section < 2:
+                    expect(region).to_have_attribute("aria-valuenow", "100")
         expect(self.page.get_by_role("heading", name="Coat finished")).to_be_visible()
         self.assertEqual(self.saved()["pets"]["Thor"]["clean"], 100)
         self.act("c7tab:treats")
@@ -484,10 +536,8 @@ class Game(unittest.TestCase):
 
     def test_rhythm_tracks_timing_touch_and_keyboard(self):
         self.go("arcade")
-        self.act("a9launch:rhythm", fast=True)
-        self.act("v3start:rhythm", fast=True)
         self.page.clock.pause_at(self.page.evaluate("Date.now()") + 150)
-        self.act("r10play:pulse", fast=True)
+        self.act("a9launch:rhythm", fast=True)
         self.page.clock.run_for(700)
         expect(self.page.locator(".rhythm-note:visible").first).to_have_text("★")
         expect(self.page.locator("#rhcount")).to_have_text("0 / 12")
@@ -542,6 +592,15 @@ class Game(unittest.TestCase):
         self.go("arcade")
         self.act("a9launch:darts", fast=True)
         expect(self.page.locator("#a9dart text")).to_have_count(20)
+        numbers = self.page.locator("#a9dart text").all_text_contents()
+        self.assertEqual(set(map(int, numbers)), set(range(1, 21)))
+        aim = self.page.locator("#a9cross")
+        positions = []
+        for _ in range(9):
+            self.page.clock.run_for(650)
+            positions.append(tuple(map(float, re.findall(r"[-+]?\d+(?:\.\d+)?", aim.get_attribute("transform")))))
+        self.assertGreater(max(x for x, y in positions) - min(x for x, y in positions), 170)
+        self.assertGreater(max(y for x, y in positions) - min(y for x, y in positions), 170)
         featured = self.page.get_by_text(re.compile(r"^Featured sector \d+$"))
         original = featured.inner_text()
         self.act("a9throw", fast=True)
@@ -550,8 +609,7 @@ class Game(unittest.TestCase):
 
         self.go("arcade")
         self.act("a9launch:memory", fast=True)
-        self.act("v3start:memory", fast=True)
-        self.act("k10deck:10", fast=True)
+        self.act("k10deck:4x5", fast=True)
         expect(self.page.locator(".memory button")).to_have_count(20)
         self.act("k10peek", fast=True)
         expect(self.page.locator(".memory .open")).to_have_count(20)
@@ -560,10 +618,8 @@ class Game(unittest.TestCase):
         expect(self.control("k10peek")).to_be_disabled()
 
         self.go("arcade")
-        self.act("a9launch:dash", fast=True)
-        self.act("v3start:dash", fast=True)
         self.page.clock.pause_at(self.page.evaluate("Date.now()") + 120)
-        self.act("v2dash:750", fast=True)
+        self.act("a9launch:dash", fast=True)
         board = self.page.locator("#dashboard")
         shield = board.locator('[data-sky="shield"]').last
         lightning = board.locator('[data-sky="lightning"]').last
@@ -581,20 +637,45 @@ class Game(unittest.TestCase):
                 expect(self.page.locator("#dashstatus")).to_contain_text("Shield active")
         expect(shield).to_be_visible()
 
+    def test_memory_board_sizes_and_themes(self):
+        self.go("arcade")
+        self.act("a9launch:memory", fast=True)
+        board = self.page.locator(".memory")
+        for size, cards in [("4x4", 16), ("4x5", 20), ("6x6", 36), ("8x8", 64), ("10x10", 100)]:
+            self.act(f"k10deck:{size}", fast=True)
+            expect(board.locator("button")).to_have_count(cards)
+        for theme in ["quest", "animals", "food", "icons"]:
+            self.act(f"k10theme:{theme}", fast=True)
+            expect(self.page.locator(".memory-stage")).to_have_attribute("data-theme", theme)
+            expect(board.locator("button")).to_have_count(100)
+        self.page.set_viewport_size({"width": 320, "height": 568})
+        tile = board.locator("button").first
+        self.assertGreaterEqual(tile.bounding_box()["width"], 20)
+        self.act("k10zoom", fast=True)
+        self.assertGreaterEqual(tile.bounding_box()["width"], 40)
+        self.assertEqual(self.page.evaluate("document.documentElement.scrollWidth"), 320)
+        self.act("k10peek", fast=True)
+        expect(board.locator(".open")).to_have_count(100)
+        pictures = board.locator(".memory-art").all_text_contents()
+        self.assertEqual(len(set(pictures)), 50)
+        self.assertTrue(all(pictures.count(picture) == 2 for picture in set(pictures)))
+        self.page.clock.run_for(5300)
+        expect(board.locator(".open")).to_have_count(0)
+        self.act("flip:0")
+        expect(board.locator(".open")).to_have_count(1)
+
     def test_arcade_games(self):
         for game in ["claw", "darts", "pool", "gem", "dash", "trail", "memory", "bubble", "rhythm"]:
             with self.subTest(game=game):
                 self.go("arcade")
                 self.act("a9buddy:1")
-                self.act(f"a9walk:{game}")
-                self.act(f"a9play:{game}")
-                start = f"v3start:{game}"
-                if self.control(start).count():
-                    self.act(start)
+                machine = self.page.locator(f'.a9station[data-act="a9launch:{game}"]')
+                machine.click()
+                self.assertEqual(self.page.locator(".a9-game-list").count(), 0)
                 action = {
                     "claw": None, "darts": "a9throw", "pool": "a9shoot", "gem": "v2gemhint",
-                    "dash": "v2dash:1200", "trail": None, "memory": "flip:0", "bubble": None,
-                    "rhythm": "r10play:pulse",
+                    "dash": "v2lane:0", "trail": None, "memory": "flip:0", "bubble": None,
+                    "rhythm": "r10tap:0",
                 }[game]
                 if action:
                     self.act(action)
@@ -763,7 +844,7 @@ class Game(unittest.TestCase):
         self.act("c8go:loft")
         self.act("h5create")
         self.page.locator("#playhouse-doll-form input[name=name]").fill("Stage Manager")
-        self.page.get_by_role("button", name="Save & add to room").click()
+        self.page.get_by_role("button", name="Add to room").click()
         keyboard = next(item for item in self.saved()["studio3"]["rooms"]["musicroom"]["items"] if item["id"] == "keyboard")
         self.act(f'v4select:f_{keyboard["uid"]}', fast=True)
         self.page.locator("#room4").evaluate("""scene => {
@@ -876,9 +957,7 @@ class Game(unittest.TestCase):
     def test_arcade_completion_and_wardrobe_prize(self):
         def launch(game):
             self.go("arcade")
-            self.act(f"a9launch:{game}", fast=True)
-            if self.control(f"v3start:{game}").count():
-                self.act(f"v3start:{game}", fast=True)
+            self.page.locator(f'.a9-game-link[data-act="a9launch:{game}"]').evaluate("(entry) => entry.click()")
 
         launch("claw")
         self.aim_claw("")
@@ -931,7 +1010,6 @@ class Game(unittest.TestCase):
         self.assertEqual(self.saved()["counts"]["circuit_best_bubble"], 4)
 
         launch("dash")
-        self.act("v2dash:750", fast=True)
         self.act("v2lane:0", fast=True)
         self.page.clock.run_for(28000)
         self.assertGreaterEqual(self.saved()["counts"]["skydash"], 1)

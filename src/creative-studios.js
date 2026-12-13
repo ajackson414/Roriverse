@@ -1081,7 +1081,7 @@ const teach3 = {
     steps: [
       ['👆', 'Tap one card to turn it over.'],
       ['👆', 'Tap another card. Find two pictures that match.'],
-      ['🏆', 'Remember the pictures and try to clear the 8- or 10-pair board within par.'],
+      ['🏆', 'Pick a theme and board size. Clear every pair within par.'],
     ],
     brief: 'Turn over two cards at a time. Match the board within par.',
   },

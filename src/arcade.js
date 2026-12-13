@@ -24,7 +24,6 @@
     ['rhythm', '🎵', 'Rhythm Stars', 85, 47],
   ];
   let mode = '',
-    near = '',
     pos = { x: 50, y: 94 },
     round = null,
     token = 0,
@@ -59,19 +58,12 @@
   function doll(n, id, x, y) {
     return `<div class="a9person" id="${id}" style="left:${x}%;top:${y}%">${img(n)}<svg viewBox="0 0 70 60"><path d="M22 2H48L63 22L55 29L47 18V37H23V18L15 29L7 22Z" fill="${n === 'Rori' ? '#f38bbd' : '#a5a5eb'}" stroke="#fff" stroke-width="2"/><path d="M24 36H46L49 53H38L35 45L32 53H21Z" fill="#7766ac"/><rect x="17" y="51" width="16" height="8" rx="4" fill="#fff8e9"/><rect x="37" y="51" width="16" height="8" rx="4" fill="#fff8e9"/></svg><b>${n}</b></div>`;
   }
-  function stationStatus(machine) {
-    if (!machine) return '<strong>Tap a machine to walk over.</strong>';
-    const [id, , title] = machine;
-    return `<strong>Ready at ${title}!</strong>${btn('Play ' + title, 'a9play:' + id, 'gold')}`;
-  }
-
   function room() {
-    const selected = machines.find(([id]) => id === near);
     const stations = machines
       .map(
         ([id, icon, title, x, y]) => `
-      <button class="a9station ${near === id ? 'on' : ''}" data-station="${id}" data-act="a9walk:${id}"
-        style="left:${x}%;top:${y}%" aria-label="Walk to ${title}">
+      <button class="a9station" data-station="${id}" data-act="a9launch:${id}"
+        style="left:${x}%;top:${y}%" aria-label="Play ${title}">
         ${machine(id, icon)}<b>${title}</b>
       </button>`,
       )
@@ -85,7 +77,7 @@
       )
       .join('');
     return `<section class="a9">
-      ${heading('🎮 Starlight Arcade', 'Walk around or choose a game from the list.')}
+      ${heading('🎮 Starlight Arcade', 'Pick a game.')}
       <div class="a9box"><strong>Choose your friend</strong>${selection()}</div>
       <div class="a9room" id="a9room">
         <div class="a9sign" aria-hidden="true">★ STARLIGHT ARCADE ★</div>
@@ -94,16 +86,14 @@
         ${doll(opponent(), 'a9friend', clamp9(pos.x + 11, 8, 94), pos.y)}
         ${doll('Rori', 'a9rori', pos.x, pos.y)}
       </div>
-      <div class="a9status" id="a9status">${stationStatus(selected)}</div>
       <div class="a9box"><h2>All arcade games</h2><div class="a9-game-list">${games}</div></div>
       <div class="a9box">
         <h2>🏆 Arcade prize collection</h2>${collection()}${btn('👗 Fashion Studio', 'go:fashion', 'secondary')}
       </div>
     </section>`;
   }
-  function walk(x, y, id = '') {
+  function walk(x, y) {
     pos = { x: clamp9(x, 7, 91), y: clamp9(y, 43, 96) };
-    near = id;
     for (let [k, xx] of [
       ['a9rori', pos.x],
       ['a9friend', clamp9(pos.x + 11, 8, 94)],
@@ -114,12 +104,6 @@
         e.style.top = pos.y + '%';
       }
     }
-    document
-      .querySelectorAll('.a9station')
-      .forEach((b) => b.classList.toggle('on', b.dataset.station === id));
-    let m = machines.find((v) => v[0] === id),
-      status = $('#a9status');
-    if (status) status.innerHTML = stationStatus(m);
   }
   function scores(g) {
     return `<div class="a9score"><div class="${!g.end && !g.turn ? 'on' : ''}">${img('Rori')}Rori<strong>${g.score[0]}</strong></div><div class="${!g.end && g.turn ? 'on' : ''}">${img(opponent())}${opponent()}<strong>${g.score[1]}</strong></div></div>`;
@@ -162,7 +146,6 @@
     stop();
     if (p === 'arcade') {
       pos = { x: 50, y: 94 };
-      near = '';
     }
   });
   inventory = function () {
@@ -439,7 +422,8 @@
       end: false,
       targets: shuffle([20, 18, 13, 16, 14, 8]),
       phase: performance.now(),
-      msg: 'Tap a sector to aim, then time your throw.',
+      aimed: false,
+      msg: 'Time the sweep or tap any sector to aim.',
     };
   }
   function dartView() {
@@ -448,7 +432,7 @@
     return `<section class="a9">${heading('Darts Challenge', 'Six rounds. Aim for the featured sector or risk a multiplier.', 'a9back')}<div class="a9box">${scores(g)}${g.end ? '' : `<p class="a9status"><strong>Featured sector ${target}</strong><span>+15 points on a hit</span></p>`}<svg id="a9dart" class="a9dart" viewBox="0 0 400 400" aria-label="Numbered dartboard with a highlighted bonus sector"><circle cx="200" cy="200" r="194" fill="#352d42" stroke="#cba46a" stroke-width="5"/>${dartNumbers
       .map((number, index) => {
         const [tx, ty] = dartPosition(181, dartAngle(index));
-        return `<path d="${dartWedge(index)}" fill="${number === target ? '#c39955' : index % 2 ? '#efe5c9' : '#564e5f'}" stroke="#372f42" stroke-width="1"/><text x="${tx}" y="${ty}" fill="${number === target ? '#ffdd8d' : '#fff5e4'}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="15">${number}</text>`;
+        return `<path d="${dartWedge(index)}" fill="${number === target ? '#c39955' : index % 2 ? '#efe5c9' : '#564e5f'}" stroke="#372f42" stroke-width="1"/><text x="${tx}" y="${ty}" fill="${number === target ? '#ffdd8d' : '#fff5e4'}" text-anchor="middle" dominant-baseline="central" font-weight="800" font-size="16">${number}</text>`;
       })
       .join(
         '',
@@ -461,8 +445,13 @@
     if (!g || g.kind !== 'darts' || g.turn || g.end) return;
     const tick = (now) => {
       if (t !== token || round !== g || g.turn || g.end || mode !== 'darts') return;
-      g.cx = clamp9(g.x + Math.sin((now - g.phase) / 230) * 27, 10, 390);
-      g.cy = clamp9(g.y + Math.sin((now - g.phase) / 294) * 22, 10, 390);
+      const time = now - g.phase;
+      const radius = 84 + Math.sin(time / 395) * 84;
+      const [x, y] = g.aimed
+        ? [g.x + Math.sin(time / 148) * 17, g.y + Math.sin(time / 197) * 15]
+        : dartPosition(radius, time / 610 - Math.PI / 2);
+      g.cx = clamp9(x, 10, 390);
+      g.cy = clamp9(y, 10, 390);
       $('#a9cross')?.setAttribute('transform', `translate(${g.cx} ${g.cy})`);
       raf = requestAnimationFrame(tick);
     };
@@ -502,6 +491,8 @@
       g.score[1] += s;
       g.n++;
       g.turn = 0;
+      g.aimed = false;
+      g.phase = performance.now();
       g.msg = opponent() + ' scored ' + s + '! Your turn.';
       if (g.n === 12) {
         g.end = true;
@@ -560,6 +551,8 @@
         let p = svgPoint(e, s);
         round.x = clamp9(p.x, 10, 390);
         round.y = clamp9(p.y, 10, 390);
+        round.aimed = true;
+        round.phase = performance.now();
       }
     }
   });
@@ -591,18 +584,13 @@
       );
     }
   });
-  registerActivityActions('a9', (action, el) => {
+  registerActivityActions('a9', (action) => {
     const [c, x] = action.split(':');
     if (page !== 'arcade') return;
     if (c === 'a9buddy' && friends[Number(x)]) {
       state.counts.arc9op = Number(x);
       save();
       refresh();
-      return;
-    }
-    if (c === 'a9walk') {
-      let m = machines.find((v) => v[0] === x);
-      if (m) walk(m[3], m[4] + 19, x);
       return;
     }
     if (c === 'a9back') {
@@ -613,9 +601,11 @@
     }
     if (c === 'a9play' || c === 'a9launch') {
       if (['claw', 'pool', 'darts'].includes(x)) enter(x);
-      else if (games2[x]) {
+      else if (Object.hasOwn(games2, x)) {
         stop();
-        dispatchAction('v2arc:' + x, el);
+        openArc(x);
+        if (x === 'rhythm') rhythmPlay('pulse');
+        if (x === 'dash') dashStart(750);
       }
       return;
     }

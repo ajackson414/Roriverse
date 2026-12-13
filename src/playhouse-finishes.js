@@ -1,5 +1,3 @@
-let finishTab = 'floor';
-
 function cleanPlayhouseFinishes(raw) {
   const finishes = {};
   for (const [part, [, choices]] of Object.entries(playhouseFinishOptions)) {
@@ -50,64 +48,99 @@ function playhouseFinishSwatch(part, id, choice) {
     : '';
 }
 
-function finishChoices(finish) {
-  const [label, choices, fallback] = playhouseFinishOptions[finishTab];
-  const selected = finish[finishTab] || fallback;
+function finishChoices(part, selected) {
+  const [label, choices] = playhouseFinishOptions[part];
   return `<div class="finish-options" role="group" aria-label="${label}">
     ${Object.entries(choices)
       .map(
         ([id, option]) =>
-          `<button class="finish-swatch" data-act="h6finish:${finishTab}:${id}" aria-pressed="${selected === id}">${playhouseFinishSwatch(finishTab, id, option)}<span>${option[0]}</span></button>`,
+          `<button class="finish-swatch" data-act="h6finish:${part}:${id}" aria-pressed="${selected === id}">${playhouseFinishSwatch(part, id, option)}<span>${option[0]}</span></button>`,
       )
       .join('')}
-    ${finishTab === 'paint' ? `<label class="finish-custom">Custom paint <input id="finish-custom-paint" type="color" value="${playhousePaints[selected]?.[1] || selected}"></label>` : ''}
+    ${part === 'paint' ? `<label class="finish-custom">Custom <input id="finish-custom-paint" aria-label="Custom room color" type="color" value="${playhousePaints[selected]?.[1] || selected}"></label>` : ''}
   </div>`;
 }
 
-function playhouseFinishes(room) {
-  return `<details class="playhouse-finishes" id="playhouse-finishes"><summary>Floor, walls & pictures</summary>
-    <div class="finish-tabs" role="group" aria-label="Room finishes">${Object.entries(playhouseFinishOptions)
-      .map(
-        ([id, [label]]) =>
-          `<button data-act="h6tab:${id}" aria-pressed="${finishTab === id}">${label}</button>`,
-      )
-      .join('')}</div>
-    <div id="finish-choices">${finishChoices(room.finishes || {})}</div>
-  </details>`;
+const finishTools = {
+  paint: ['Room color', 'M5 4h14v8H5z M19 8h3v6h-9v7'],
+  floor: ['Floor', 'M3 6h18v12H3z M3 12h18 M9 6v6 M15 12v6'],
+  paper: ['Wallpaper', 'M5 3h11a3 3 0 0 1 0 6H5a3 3 0 0 1 0-6z M19 6v12a3 3 0 0 1-3 3H5V9 M9 11v7 M13 11v7'],
+  left: ['Left picture', 'M3 5h18v14H3z M5 16l5-5 3 3 3-4 3 6 M7 8h2'],
+  right: ['Right picture', 'M3 5h18v14H3z M5 16l5-5 3 3 3-4 3 6 M7 8h2'],
+};
+
+function playhouseFinishes() {
+  return `<div class="playhouse-finishes" aria-label="Decorate room">${Object.entries(finishTools)
+    .map(
+      ([part, [label, icon]]) =>
+        `<button data-act="h6open:${part}"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg><span>${label}</span></button>`,
+    )
+    .join('')}</div>`;
 }
 
-function applyPlayhouseFinish(part, value) {
+function renderFinishPreview(roomId, room, part, value) {
+  return roomBackdrop3(roomId, room.theme, { ...room.finishes, [part]: value }).replace(
+    /\b(rv3wall|rv3floor|room-material|room-paper)\b/g,
+    'preview-$1',
+  );
+}
+
+function openFinishPicker(part) {
+  const roomId = studio3().room;
   const room = room4();
-  const next = cleanPlayhouseFinishes({ [part]: value });
-  if (!Object.hasOwn(next, part) || room.finishes?.[part] === value) return;
-  snapshot4();
-  room.finishes = { ...room.finishes, ...next };
-  persist4();
-  sceneRefresh4();
-  document.querySelectorAll('.finish-swatch').forEach((element) => {
-    element.setAttribute('aria-pressed', String(element.dataset.act === `h6finish:${part}:${value}`));
+  const selected = room.finishes?.[part] || playhouseFinishOptions[part][2];
+  openModal(
+    finishTools[part][0],
+    `<div class="finish-picker" data-part="${part}" data-room="${roomId}" data-value="${selected}">
+      <div id="finish-preview" role="img" aria-label="Room preview">${renderFinishPreview(roomId, room, part, selected)}</div>
+      ${finishChoices(part, selected)}
+      <div class="finish-picker-actions">${btn('Cancel', 'closemodal', 'secondary')}${btn('Apply', 'h6apply:' + part, 'gold', 'disabled')}</div>
+    </div>`,
+    '.finish-swatch[aria-pressed="true"]',
+  );
+}
+
+function previewFinish(picker, part, value) {
+  if (!Object.hasOwn(cleanPlayhouseFinishes({ [part]: value }), part)) return;
+  const room = room4();
+  const current = room.finishes?.[part] || playhouseFinishOptions[part][2];
+  picker.dataset.value = value;
+  $('#finish-preview').innerHTML = renderFinishPreview(picker.dataset.room, room, part, value);
+  picker.querySelector('[data-act^="h6apply:"]').disabled = current === value;
+  picker.querySelectorAll('.finish-swatch').forEach((tile) => {
+    tile.setAttribute('aria-pressed', String(tile.dataset.act === `h6finish:${part}:${value}`));
   });
-  tip4(playhouseFinishOptions[part][0] + ' updated.');
 }
 
 registerActivityActions('h6', (action) => {
   const [command, part, value] = action.split(':');
-  if (page !== 'house' || studio3().room === 'garden' || !Object.hasOwn(playhouseFinishOptions, part)) return;
-  if (command === 'h6finish' && part === finishTab && Object.hasOwn(playhouseFinishOptions[part][1], value)) {
-    applyPlayhouseFinish(part, value);
+  if (page !== 'house' || studio3().room === 'garden' || !Object.hasOwn(finishTools, part)) return;
+  if (command === 'h6open') {
+    openFinishPicker(part);
+    return;
+  }
+  const picker = modal.querySelector('.finish-picker');
+  if (!picker || modal.hidden || picker.dataset.part !== part || picker.dataset.room !== studio3().room)
+    return;
+  if (command === 'h6finish' && Object.hasOwn(playhouseFinishOptions[part][1], value)) {
+    previewFinish(picker, part, value);
     if (part === 'paint') $('#finish-custom-paint').value = playhousePaints[value][1];
   }
-  if (command === 'h6tab') {
-    finishTab = part;
-    document.querySelectorAll('.finish-tabs button').forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.act === action));
-    });
-    $('#finish-choices').innerHTML = finishChoices(room4().finishes || {});
+  if (command === 'h6apply') {
+    const next = cleanPlayhouseFinishes({ [part]: picker.dataset.value });
+    if (!Object.hasOwn(next, part)) return;
+    const room = room4();
+    snapshot4();
+    room.finishes = { ...room.finishes, ...next };
+    persist4();
+    sceneRefresh4();
+    closeModal();
+    tip4(finishTools[part][0] + ' updated.');
   }
 });
 
-document.addEventListener('change', (event) => {
-  if (event.target.id === 'finish-custom-paint' && page === 'house' && studio3().room !== 'garden') {
-    applyPlayhouseFinish('paint', event.target.value);
-  }
+document.addEventListener('input', (event) => {
+  if (event.target.id !== 'finish-custom-paint' || modal.hidden || page !== 'house') return;
+  const picker = event.target.closest('.finish-picker');
+  if (picker?.dataset.room === studio3().room) previewFinish(picker, 'paint', event.target.value);
 });
