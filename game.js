@@ -316,6 +316,190 @@ const playhouseFinishOptions = {
   right: ['Right picture', playhousePictures, 'none'],
 };
 
+// src/drawing-document.js
+const artWidth = 720;
+const artHeight = 480;
+const artStrokeLimit = 160;
+const artPointLimit = 100;
+const artGalleryLimit = 12;
+const artLayers = ['Sketch', 'Color', 'Details'];
+const artShapes = ['line', 'rectangle', 'ellipse'];
+const artStamps = ['star', 'heart', 'flower', 'spark', 'moon', 'leaf'];
+
+const cleanArtColor = (value, fallback) =>
+  typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback;
+const artIdValid = (id) => typeof id === 'string' && /^art_[a-z0-9]{1,36}$/.test(id);
+
+function cleanArtBoard(raw, strokes) {
+  return {
+    title: typeof raw?.title === 'string' ? raw.title.trim().slice(0, 32) : '',
+    paper: cleanArtColor(raw?.paper, '#ffffff'),
+    visible: artLayers.map((_, index) => raw?.visible?.[index] !== false),
+    strokes: arr(strokes)
+      .slice(0, artStrokeLimit)
+      .flatMap((stroke) => {
+        const points = arr(stroke?.points)
+          .slice(0, artPointLimit)
+          .filter((point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite))
+          .map(([x, y]) => [num(x, 0, artWidth), num(y, 0, artHeight)]);
+        if (!points.length) return [];
+        const kind = [...artShapes, ...artStamps, 'pencil'].includes(stroke.kind) ? stroke.kind : 'brush';
+        return [
+          {
+            points,
+            kind,
+            layer: num(stroke.layer, 0, artLayers.length - 1),
+            color: cleanArtColor(stroke.color, '#26304e'),
+            width: Math.max(1, num(stroke.width, 10, 96)),
+            opacity: Math.max(5, num(stroke.opacity, stroke.marker === true ? 42 : 100, 100)),
+            erase: stroke.erase === true,
+            marker: stroke.marker === true,
+            mirror: stroke.mirror === true,
+            filled: stroke.filled === true,
+          },
+        ];
+      }),
+  };
+}
+
+function cleanFreeArt(raw) {
+  const { strokes: draft, ...board } = cleanArtBoard(raw, raw?.draft);
+  const items = arr(raw?.gallery).slice(0, artGalleryLimit);
+  const reserved = new Set(items.map((item) => item?.id).filter(artIdValid));
+  const used = new Set();
+  let legacy = 1;
+  const gallery = items.flatMap((item) => {
+    const art = cleanArtBoard(item, item?.strokes);
+    if (!art.strokes.length) return [];
+    let id = item.id;
+    if (!artIdValid(id) || used.has(id)) {
+      do id = 'art_legacy' + legacy++;
+      while (reserved.has(id));
+    }
+    used.add(id);
+    return [{ id, ...art }];
+  });
+  return {
+    ...board,
+    draft,
+    gallery,
+    active: gallery.some((entry) => entry.id === raw?.active) ? raw.active : '',
+  };
+}
+
+const artStampPaths = {
+  star: 'M0-12 3.4-4.6 11.5-3.7 5.5 2 7.1 10-0 6-7.1 10-5.5 2-11.5-3.7-3.4-4.6Z',
+  heart: 'M0 11C-4 7-12 2-12-4-12-12-3-12 0-5 3-12 12-12 12-4 12 2 4 7 0 11Z',
+  flower: 'M0-4C-11-15-17-1-5 1-15 10-1 17 1 5 8 16 19 4 5 1 16-6 4-16 0-4Z',
+  spark: 'M0-13Q2-2 12 0 2 2 0 13-2 2-12 0-2-2 0-13Z',
+  moon: 'M6-11A12 12 0 1 0 9 10 13 13 0 0 1 6-11Z',
+  leaf: 'M-10 10Q-16-10 11-12 14 8-10 10ZM-8 9 6-6-3 4Z',
+};
+let artStampCache;
+const artImageCache = new WeakMap();
+const artLayerBuffers = new WeakMap();
+
+function renderArtStroke(ctx, stroke) {
+  const { points, kind, width, filled } = stroke;
+  const [x, y] = points[0];
+  const [endX, endY] = points.at(-1);
+  ctx.globalCompositeOperation = stroke.erase ? 'destination-out' : 'source-over';
+  ctx.globalAlpha = (stroke.opacity / 100) * (kind === 'pencil' ? 0.64 : 1);
+  ctx.lineWidth = kind === 'pencil' ? Math.max(1, width * 0.38) : width;
+  ctx.fillStyle = ctx.strokeStyle = stroke.color;
+  function paint() {
+    if (artStamps.includes(kind)) {
+      artStampCache ||= Object.fromEntries(
+        Object.entries(artStampPaths).map(([key, path]) => [key, new Path2D(path)]),
+      );
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(width / 12, width / 12);
+      ctx.fill(artStampCache[kind], 'evenodd');
+      ctx.restore();
+      return;
+    }
+    ctx.beginPath();
+    if (kind === 'rectangle' && (endX !== x || endY !== y)) {
+      ctx.rect(x, y, endX - x, endY - y);
+    } else if (kind === 'ellipse' && (endX !== x || endY !== y)) {
+      ctx.ellipse(
+        (x + endX) / 2,
+        (y + endY) / 2,
+        Math.max(0.5, Math.abs(endX - x) / 2),
+        Math.max(0.5, Math.abs(endY - y) / 2),
+        0,
+        0,
+        Math.PI * 2,
+      );
+    } else {
+      ctx.moveTo(x, y);
+      if (points.length === 1) ctx.lineTo(x + 0.1, y);
+      else {
+        for (let i = 1; i < points.length - 1; i++) {
+          const point = points[i];
+          const next = points[i + 1];
+          ctx.quadraticCurveTo(point[0], point[1], (point[0] + next[0]) / 2, (point[1] + next[1]) / 2);
+        }
+        ctx.lineTo(endX, endY);
+      }
+    }
+    if (filled && (kind === 'rectangle' || kind === 'ellipse') && endX !== x && endY !== y) ctx.fill();
+    else ctx.stroke();
+  }
+  paint();
+  if (stroke.mirror) {
+    ctx.save();
+    ctx.translate(artWidth, 0);
+    ctx.scale(-1, 1);
+    paint();
+    ctx.restore();
+  }
+}
+
+function paintFreeArt(canvas, board, workingStroke) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = board.paper;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  let buffer = artLayerBuffers.get(canvas);
+  if (!buffer || buffer.width !== canvas.width || buffer.height !== canvas.height) {
+    buffer = document.createElement('canvas');
+    buffer.width = canvas.width;
+    buffer.height = canvas.height;
+    artLayerBuffers.set(canvas, buffer);
+  }
+  const layerCtx = buffer.getContext('2d');
+  layerCtx.lineCap = layerCtx.lineJoin = 'round';
+  const strokes = workingStroke ? [...board.strokes, workingStroke] : board.strokes;
+  for (const [index, visible] of board.visible.entries()) {
+    if (!visible || !strokes.some((stroke) => stroke.layer === index)) continue;
+    layerCtx.setTransform(1, 0, 0, 1, 0, 0);
+    layerCtx.clearRect(0, 0, buffer.width, buffer.height);
+    layerCtx.scale(canvas.width / artWidth, canvas.height / artHeight);
+    for (const stroke of strokes) {
+      if (stroke.layer === index) renderArtStroke(layerCtx, stroke);
+    }
+    ctx.drawImage(buffer, 0, 0);
+  }
+}
+
+function galleryArt(id) {
+  return state.freeArt?.gallery.find((item) => item.id === id);
+}
+
+function galleryArtImage(item) {
+  if (!artImageCache.has(item)) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 270;
+    canvas.height = 180;
+    paintFreeArt(canvas, item);
+    artImageCache.set(item, canvas.toDataURL('image/png'));
+  }
+  return artImageCache.get(item);
+}
+
 // src/save.js
 const KEY = 'roriverse-v1';
 const fresh = () => ({
@@ -2664,7 +2848,7 @@ club = function () {
     ) +
     (clubMode
       ? `<div class="v2-panel" id="playzone"></div>`
-      : `<div class="play-grid">${card('trail', ['🗝️', 'Treasure Trail', 'Explore a hidden maze and track down three caches', 'green', 'PLAY'], 'v2club:trail')}${card('draw', ['✎', 'Drawing Studio', 'Sketch with pens, markers and an eraser', 'purple', ''], 'c9open')}${card('art', ['▦', 'Pixel Art', 'Build a design one square at a time', 'pink', ''], 'v2club:art')}</div>`)
+      : `<div class="play-grid">${card('trail', ['🗝️', 'Treasure Trail', 'Explore a hidden maze and track down three caches', 'green', 'PLAY'], 'v2club:trail')}${card('draw', ['✎', 'Drawing Studio', 'Draw in layers and hang your art in the Playhouse', 'purple', ''], 'c9open')}${card('art', ['▦', 'Pixel Art', 'Build a design one square at a time', 'pink', ''], 'v2club:art')}</div>`)
   );
 };
 function openClub(mode) {
@@ -5896,12 +6080,20 @@ registerActivityActions('h5', (action) => {
 });
 
 // src/playhouse-finishes.js
+function isPictureSide(part) {
+  return part === 'left' || part === 'right';
+}
+
 function cleanPlayhouseFinishes(raw) {
   const finishes = {};
   for (const [part, [, choices]] of Object.entries(playhouseFinishOptions)) {
     const value = raw?.[part];
     if (typeof value !== 'string') continue;
-    if (Object.hasOwn(choices, value) || (part === 'paint' && /^#[a-f0-9]{6}$/i.test(value)))
+    if (
+      Object.hasOwn(choices, value) ||
+      (part === 'paint' && /^#[a-f0-9]{6}$/i.test(value)) ||
+      (isPictureSide(part) && artIdValid(value))
+    )
       finishes[part] = value;
   }
   return finishes;
@@ -5928,9 +6120,13 @@ function playhouseFinishLayers(finish, room) {
     <path d="M0 318H800" stroke="#fff9" stroke-width="9"/>
     ${['left', 'right']
       .map((side, index) => {
+        const item = galleryArt(finish[side]);
         const picture = playhousePictures[finish[side]];
-        return picture?.[1]
-          ? `<g data-finish-part="${side}" transform="translate(${index ? 552 : 95} 119)"><rect x="-8" y="-8" width="116" height="86" rx="3" fill="#533d43" stroke="#dab99b" stroke-width="2"/><rect x="-3" y="-3" width="106" height="76" fill="#fff7e5"/>${picture[1]}</g>`
+        const visual = item
+          ? `<title>${safeText(item.title || 'Untitled')}</title><image x="0" y="2" width="100" height="66" href="${galleryArtImage(item)}" preserveAspectRatio="xMidYMid meet"/>`
+          : picture?.[1];
+        return visual
+          ? `<g data-finish-part="${side}" ${item ? `data-framed-art="${item.id}"` : ''} transform="translate(${index ? 552 : 95} 119)"><rect x="-8" y="-8" width="116" height="86" rx="3" fill="#533d43" stroke="#dab99b" stroke-width="2"/><rect x="-3" y="-3" width="106" height="76" fill="#fff7e5"/>${visual}</g>`
           : '';
       })
       .join('')}`;
@@ -5938,12 +6134,23 @@ function playhouseFinishLayers(finish, room) {
 
 function playhouseFinishSwatch(part, id, choice) {
   const preview = 'finish-' + part + '-' + id;
-  if (part === 'left' || part === 'right')
+  if (isPictureSide(part))
     return choice[1] ? `<svg viewBox="0 0 100 70" aria-hidden="true">${choice[1]}</svg>` : '';
   if (part === 'paint') return `<span class="finish-solid" style="background:${choice[1]}"></span>`;
   return choice[3]
     ? `<svg viewBox="0 0 100 44" aria-hidden="true"><defs>${finishPattern(preview, choice)}</defs><rect width="100" height="44" fill="#d5dcd7"/><rect width="100" height="44" fill="url(#${preview})"/></svg>`
     : '';
+}
+
+function galleryFinishChoices(part, selected) {
+  const gallery = state.freeArt?.gallery;
+  if (!isPictureSide(part) || !gallery?.length) return '';
+  return `<section class="finish-gallery"><h3>My gallery</h3><div class="finish-options" role="group" aria-label="Saved artwork">${gallery
+    .map(
+      (item) =>
+        `<button class="finish-swatch" data-act="h6finish:${part}:${item.id}" aria-pressed="${selected === item.id}"><img src="${galleryArtImage(item)}" alt=""><span>${safeText(item.title || 'Untitled')}</span></button>`,
+    )
+    .join('')}</div></section>`;
 }
 
 function finishChoices(part, selected) {
@@ -5983,16 +6190,24 @@ function renderFinishPreview(roomId, room, part, value) {
   );
 }
 
-function openFinishPicker(part) {
+function openFinishPicker(part, gallerySelection = '') {
   const roomId = studio3().room;
   const room = room4();
-  const selected = room.finishes?.[part] || playhouseFinishOptions[part][2];
+  const current = room.finishes?.[part] || playhouseFinishOptions[part][2];
+  const selected = gallerySelection || current;
   openModal(
     finishTools[part][0],
     `<div class="finish-picker" data-part="${part}" data-room="${roomId}" data-value="${selected}">
       <div id="finish-preview" role="img" aria-label="Room preview">${renderFinishPreview(roomId, room, part, selected)}</div>
+      ${
+        gallerySelection
+          ? `<div class="finish-picker-actions" role="group" aria-label="Frame position">
+        ${btn('Left frame', 'h6side:left', part === 'left' ? 'gold' : 'secondary')}${btn('Right frame', 'h6side:right', part === 'right' ? 'gold' : 'secondary')}</div>`
+          : ''
+      }
+      ${galleryFinishChoices(part, selected)}
       ${finishChoices(part, selected)}
-      <div class="finish-picker-actions">${btn('Cancel', 'closemodal', 'secondary')}${btn('Apply', 'h6apply:' + part, 'gold', 'disabled')}</div>
+      <div class="finish-picker-actions">${btn('Cancel', 'closemodal', 'secondary')}${btn('Apply', 'h6apply:' + part, 'gold', selected === current ? 'disabled' : '')}</div>
     </div>`,
     '.finish-swatch[aria-pressed="true"]',
   );
@@ -6018,9 +6233,16 @@ registerActivityActions('h6', (action) => {
     return;
   }
   const picker = modal.querySelector('.finish-picker');
-  if (!picker || modal.hidden || picker.dataset.part !== part || picker.dataset.room !== studio3().room)
+  if (!picker || modal.hidden || picker.dataset.room !== studio3().room) return;
+  if (command === 'h6side' && isPictureSide(part) && galleryArt(picker.dataset.value)) {
+    openFinishPicker(part, picker.dataset.value);
     return;
-  if (command === 'h6finish' && Object.hasOwn(playhouseFinishOptions[part][1], value)) {
+  }
+  if (picker.dataset.part !== part) return;
+  if (
+    command === 'h6finish' &&
+    (Object.hasOwn(playhouseFinishOptions[part][1], value) || (isPictureSide(part) && galleryArt(value)))
+  ) {
     previewFinish(picker, part, value);
     if (part === 'paint') $('#finish-custom-paint').value = playhousePaints[value][1];
   }
@@ -11331,182 +11553,242 @@ function runCircuitGame(command, id) {
 
 // src/free-draw.js
 const drawColors = [
-  '#26304e',
-  '#633caf',
-  '#217bd0',
-  '#148361',
-  '#d4a116',
-  '#db6940',
-  '#aa325d',
-  '#f0aac6',
-  '#ffffff',
+  ['Ink', '#26304e'],
+  ['Violet', '#633caf'],
+  ['Blue', '#217bd0'],
+  ['Teal', '#2cb3b4'],
+  ['Green', '#148361'],
+  ['Lime', '#8aaf3c'],
+  ['Gold', '#edb62d'],
+  ['Orange', '#db6940'],
+  ['Red', '#d7415e'],
+  ['Berry', '#aa325d'],
+  ['Pink', '#f0aac6'],
+  ['White', '#ffffff'],
 ];
-const drawWidths = [4, 10, 22];
-const drawLimit = 100;
+const drawPapers = [
+  ['White', '#ffffff'],
+  ['Cream', '#fff1d5'],
+  ['Rose', '#f9dce4'],
+  ['Sky', '#dcecff'],
+  ['Mint', '#d6f3e1'],
+  ['Midnight', '#1b2750'],
+];
+const drawTools = {
+  pen: ['Pen', '✎'],
+  pencil: ['Pencil', '▱'],
+  marker: ['Marker', '▰'],
+  erase: ['Eraser', '▧'],
+  line: ['Line', '╱'],
+  rectangle: ['Rectangle', '□'],
+  ellipse: ['Ellipse', '○'],
+  star: ['Star', '★'],
+  heart: ['Heart', '♥'],
+  flower: ['Flower', '✿'],
+  spark: ['Spark', '✦'],
+  moon: ['Moon', '☾'],
+  leaf: ['Leaf', '❧'],
+};
+const drawTabs = { tools: 'Tools', color: 'Color', layers: 'Layers' };
+const drawHistoryLimit = 30;
 let drawPointer = null;
 let drawFrame = 0;
-
-function cleanFreeArt(raw) {
-  const cleanDraft = (value) =>
-    arr(value)
-      .slice(0, 100)
-      .flatMap((stroke) => {
-        const points = arr(stroke?.points)
-          .slice(0, 100)
-          .filter((point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite))
-          .map(([x, y]) => [num(x, 0, 720), num(y, 0, 480)]);
-        if (!points.length) return [];
-        return [
-          {
-            points,
-            color: /^#[0-9a-f]{6}$/i.test(stroke.color) ? stroke.color : '#26304e',
-            width: Math.max(2, num(stroke.width, 10, 42)),
-            erase: stroke.erase === true,
-            marker: stroke.marker === true,
-          },
-        ];
-      });
-  const title = (value) => (typeof value === 'string' ? value.trim().slice(0, 32) : '');
-  return {
-    title: title(raw?.title),
-    draft: cleanDraft(raw?.draft),
-    gallery: arr(raw?.gallery)
-      .slice(0, 5)
-      .flatMap((item) => {
-        const strokes = cleanDraft(item?.strokes);
-        return strokes.length ? [{ title: title(item.title), strokes }] : [];
-      }),
-  };
-}
 
 function freeDrawState() {
   if (!state.freeArt) state.freeArt = cleanFreeArt();
   return state.freeArt;
 }
 
+function drawArtBoard(a) {
+  return { title: a.title, strokes: a.draft, paper: a.paper, visible: a.visible };
+}
+
+function drawToggle(text, action, selected, icon = '') {
+  return `<button class="btn secondary" data-act="${action}" aria-pressed="${selected}">${icon ? `<b aria-hidden="true">${icon}</b>` : ''}${text}</button>`;
+}
+
+function drawSwatches(palette, command, selected) {
+  return `<div class="draw-colors">${palette
+    .map(
+      ([label, color], index) =>
+        `<button style="--swatch:${color}" data-act="${command}:${index}" aria-label="${label}" title="${label}" aria-pressed="${selected === color}"></button>`,
+    )
+    .join('')}</div>`;
+}
+
+function drawPanel(g, a) {
+  if (g.tab === 'color') {
+    return `<div class="draw-palettes">
+      <div><strong>Ink</strong>${drawSwatches(drawColors, 'c9color', g.color)}<label class="draw-custom">Custom ink <input id="draw-custom-ink" type="color" value="${g.color}"></label></div>
+      <div><strong>Paper</strong>${drawSwatches(drawPapers, 'c9paper', a.paper)}<label class="draw-custom">Custom paper <input id="draw-custom-paper" type="color" value="${a.paper}"></label></div>
+    </div>`;
+  }
+  if (g.tab === 'layers') {
+    return `<div class="draw-layer-list">${artLayers
+      .map(
+        (name, index) =>
+          `<div>${drawToggle(name, 'c9layer:' + index, g.layer === index)}${drawToggle(a.visible[index] ? 'Visible' : 'Hidden', 'c9visible:' + index, a.visible[index])}</div>`,
+      )
+      .reverse()
+      .join('')}</div>`;
+  }
+  const groups = [
+    ['Brushes', ['pen', 'pencil', 'marker', 'erase']],
+    ['Shapes', artShapes],
+    ['Stamps', artStamps],
+  ];
+  return `<div class="draw-toolsets">${groups.map(([name, tools]) => `<div role="group" aria-label="${name}" class="draw-toolgroup">${tools.map((id) => drawToggle(drawTools[id][0], 'c9tool:' + id, g.tool === id, drawTools[id][1])).join('')}</div>`).join('')}</div>
+    <div class="draw-sliders"><label>Size <input id="draw-size" type="range" min="1" max="48" value="${g.size}"><output id="draw-size-value">${g.size}</output></label>
+    <label>Opacity <input id="draw-opacity" type="range" min="5" max="100" value="${g.opacity}"><output id="draw-opacity-value">${g.opacity}%</output></label></div>
+    <div class="draw-toolgroup">${drawToggle('Mirror', 'c9mirror', g.mirror, '↔')}${drawToggle('Fill shapes', 'c9fill', g.filled, '■')}</div>`;
+}
+
 function freeDrawView() {
   const a = freeDrawState();
+  const g = game;
   return `<section class="draw-studio">
-    <header class="circuit-title">${go('‹ Club', 'club')}<div><h1>Drawing Studio</h1><p>Sketch, layer colors, and save your work.</p></div></header>
+    <header class="circuit-title">${go('‹ Club', 'club')}<div><h1>Drawing Studio</h1></div></header>
     <div class="draw-main">
-      <canvas width="720" height="480" id="freeart-canvas" aria-label="Drawing canvas. Use a pointer or touch to sketch."></canvas>
+      <div class="draw-workspace">
+        <div class="draw-board"><canvas width="${artWidth}" height="${artHeight}" id="freeart-canvas" aria-label="Drawing canvas. Use a pointer or touch to draw."></canvas>
+          <i class="draw-mirror-line" ${g.mirror ? '' : 'hidden'} aria-hidden="true"></i></div>
+        <div class="draw-toolgroup draw-commands">
+          ${btn('↶ Undo', 'c9undo', 'secondary', g.undo.length ? '' : 'disabled')}
+          ${btn('↷ Redo', 'c9redo', 'secondary', g.redo.length ? '' : 'disabled')}
+          ${btn('New canvas', 'c9new', 'secondary', a.draft.length || a.title ? '' : 'disabled')}
+        </div>
+      </div>
       <div class="draw-controls">
-        <div class="draw-toolgroup" role="group" aria-label="Drawing tools">
-          ${[
-            ['pen', 'Pen'],
-            ['marker', 'Marker'],
-            ['erase', 'Eraser'],
-          ]
-            .map(
-              ([id, label]) =>
-                `<button class="btn secondary" data-act="c9tool:${id}" aria-pressed="${game.tool === id}">${label}</button>`,
-            )
-            .join('')}
-        </div>
-        <div class="draw-toolgroup" role="group" aria-label="Brush size">
-          ${['Fine', 'Medium', 'Broad']
-            .map(
-              (label, i) =>
-                `<button class="btn secondary" data-act="c9size:${i}" aria-pressed="${game.size === i}">${label}</button>`,
-            )
-            .join('')}
-        </div>
-        <div class="draw-colors" role="group" aria-label="Ink colors">${drawColors
-          .map(
-            (color, i) =>
-              `<button style="--swatch:${color}" data-act="c9color:${i}" aria-label="${['Ink', 'Violet', 'Blue', 'Green', 'Gold', 'Orange', 'Berry', 'Pink', 'White'][i]}" aria-pressed="${game.color === i}"></button>`,
-          )
+        <div class="draw-toolgroup draw-tabs" role="group" aria-label="Studio controls">${Object.entries(
+          drawTabs,
+        )
+          .map(([id, label]) => drawToggle(label, 'c9tab:' + id, g.tab === id))
           .join('')}</div>
-        <div class="draw-toolgroup">${btn('Undo', 'c9undo', 'secondary', a.draft.length || game.cleared ? '' : 'disabled')}${btn('Clear', 'c9clear', 'secondary', a.draft.length ? '' : 'disabled')}</div>
+        ${drawPanel(g, a)}
+        <p class="draw-current"><span style="--swatch:${g.color}"></span>${drawTools[g.tool][0]} · ${artLayers[g.layer]}${a.visible[g.layer] ? '' : ' hidden'}</p>
       </div>
     </div>
     <div class="draw-save"><label>Artwork title <input id="freeart-title" value="${safeText(a.title)}" maxlength="32" placeholder="Untitled"></label>
-    ${btn('Save to gallery', 'c9save', 'gold')}${btn('Export PNG', 'c9export', 'secondary')}</div>
-    <p id="freeart-status" class="draw-status" role="status">Your draft saves on this device as you draw.</p>
-    <section><h2>Gallery</h2>${
+    ${btn(a.active ? 'Save changes' : 'Save to gallery', 'c9save', 'gold')}${a.active ? btn('Save a copy', 'c9copy', 'secondary') : ''}${btn('Export PNG', 'c9export', 'secondary')}</div>
+    <p id="freeart-status" class="draw-status" role="status">Drafts save on this device.</p>
+    <section class="draw-collection"><div class="draw-collection-head"><h2>My gallery</h2><small>${a.gallery.length}/${artGalleryLimit}</small></div>${
       a.gallery.length
         ? `<div class="draw-gallery">${a.gallery
             .map(
-              (item, i) =>
-                `<button class="btn secondary" data-act="c9load:${i}"><canvas width="720" height="480" data-art-preview="${i}" aria-hidden="true"></canvas>${safeText(item.title || 'Untitled')}</button>`,
+              (item, index) => `<article>
+          <button class="btn secondary" data-act="c9load:${index}"><img src="${galleryArtImage(item)}" alt=""><span>${safeText(item.title || 'Untitled')}</span></button>
+          <div class="draw-gallery-actions">${btn('Hang in Playhouse', 'c9hang:' + item.id, 'secondary')}
+          <button class="btn secondary" data-act="c9delete:${item.id}" aria-label="Remove ${safeText(item.title || 'Untitled')}">×</button></div>
+        </article>`,
             )
             .join('')}</div>`
-        : '<p>Save a drawing to start your gallery.</p>'
+        : '<p>Save a drawing to hang it in the Playhouse.</p>'
     }</section>
   </section>`;
 }
 
-function paintFreeArt(canvas, strokes) {
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  for (const stroke of strokes) {
-    ctx.globalCompositeOperation = stroke.erase ? 'destination-out' : 'source-over';
-    ctx.globalAlpha = stroke.marker ? 0.42 : 1;
-    ctx.lineWidth = stroke.width;
-    ctx.strokeStyle = stroke.color;
-    ctx.beginPath();
-    ctx.moveTo(...stroke.points[0]);
-    if (stroke.points.length === 1) ctx.lineTo(stroke.points[0][0] + 0.1, stroke.points[0][1]);
-    else {
-      for (let i = 1; i < stroke.points.length - 1; i++) {
-        const point = stroke.points[i];
-        const next = stroke.points[i + 1];
-        ctx.quadraticCurveTo(point[0], point[1], (point[0] + next[0]) / 2, (point[1] + next[1]) / 2);
-      }
-      ctx.lineTo(...stroke.points.at(-1));
-    }
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
-}
-
 function updateFreeDraw() {
   const a = freeDrawState();
-  paintFreeArt($('#freeart-canvas'), drawPointer ? [...a.draft, drawPointer.stroke] : a.draft);
+  paintFreeArt($('#freeart-canvas'), drawArtBoard(a), drawPointer?.stroke);
 }
 
-function drawPoint(event, canvas) {
-  const rect = canvas.getBoundingClientRect();
+function artIsFramed(id) {
+  return Object.values(studio3().rooms).some(
+    ({ finishes }) => finishes?.left === id || finishes?.right === id,
+  );
+}
+
+function drawSnapshot(a, documentChange) {
+  const board = { draft: a.draft, paper: a.paper, visible: a.visible };
+  if (documentChange) Object.assign(board, { active: a.active, title: a.title });
+  return board;
+}
+
+function drawRemember(g, a, documentChange = false) {
+  g.undo.push(drawSnapshot(a, documentChange));
+  if (g.undo.length > drawHistoryLimit) g.undo.shift();
+  g.redo = [];
+}
+
+function drawPoint(event, rect) {
   return [
-    num((720 * (event.clientX - rect.left)) / rect.width, 0, 720),
-    num((480 * (event.clientY - rect.top)) / rect.height, 0, 480),
+    num((artWidth * (event.clientX - rect.left)) / rect.width, 0, artWidth),
+    num((artHeight * (event.clientY - rect.top)) / rect.height, 0, artHeight),
   ];
+}
+
+function addDrawPoint(event, pointer) {
+  const { points, kind } = pointer.stroke;
+  const point = drawPoint(event, pointer.rect);
+  if (artStamps.includes(kind)) return;
+  if (artShapes.includes(kind)) {
+    points[1] = point;
+    return;
+  }
+  const previous = points.at(-1);
+  if (Math.hypot(point[0] - previous[0], point[1] - previous[1]) < 2) return;
+  if (points.length >= artPointLimit) {
+    // Thin older samples so the current gesture can keep its full length.
+    pointer.stroke.points = points.filter((_, i) => i % 2 === 0 || i === points.length - 1);
+  }
+  pointer.stroke.points.push(point);
 }
 
 function finishFreeDraw(event) {
   if (!drawPointer || drawPointer.id !== event.pointerId) return;
-  const stroke = drawPointer.stroke;
+  if (event.type === 'pointerup') addDrawPoint(event, drawPointer);
+  commitFreeDraw();
+  updateFreeDraw();
+  const undo = $('[data-act="c9undo"]');
+  if (undo) {
+    undo.disabled = false;
+    $('[data-act="c9redo"]').disabled = true;
+    $('[data-act="c9new"]').disabled = false;
+  }
+}
+
+function commitFreeDraw() {
+  if (drawPointer && game?.type === 'freeArt') {
+    const a = freeDrawState();
+    drawRemember(game, a);
+    a.draft = [...a.draft, drawPointer.stroke];
+    save();
+  }
   drawPointer = null;
   cancelAnimationFrame(drawFrame);
   drawFrame = 0;
-  freeDrawState().draft.push(stroke);
-  save();
-  updateFreeDraw();
-  $('[data-act="c9undo"]').disabled = false;
-  $('[data-act="c9clear"]').disabled = false;
 }
 
 document.addEventListener('pointerdown', (event) => {
   const canvas = event.target;
-  if (canvas.id !== 'freeart-canvas' || event.button !== 0 || drawPointer) return;
-  if (freeDrawState().draft.length >= drawLimit) {
-    toast('Canvas is full. Save a copy and start a new draft.');
+  if (canvas.id !== 'freeart-canvas' || event.button !== 0 || drawPointer || game?.type !== 'freeArt') return;
+  const a = freeDrawState();
+  if (a.draft.length >= artStrokeLimit) {
+    toast('Canvas is full. Save it, then start a new canvas.');
+    return;
+  }
+  if (!a.visible[game.layer]) {
+    toast('Show this layer to draw on it.');
     return;
   }
   event.preventDefault();
   canvas.setPointerCapture(event.pointerId);
+  const rect = canvas.getBoundingClientRect();
   drawPointer = {
     id: event.pointerId,
+    rect,
     stroke: {
+      kind: game.tool === 'pen' || game.tool === 'marker' || game.tool === 'erase' ? 'brush' : game.tool,
+      layer: game.layer,
       erase: game.tool === 'erase',
       marker: game.tool === 'marker',
-      color: drawColors[game.color],
-      width: drawWidths[game.size] * (game.tool === 'erase' ? 1.8 : 1),
-      points: [drawPoint(event, canvas)],
+      color: game.color,
+      width: game.size * (game.tool === 'erase' ? 2 : artStamps.includes(game.tool) ? 1.5 : 1),
+      opacity:
+        game.tool === 'erase' ? 100 : game.tool === 'marker' ? Math.round(game.opacity * 0.42) : game.opacity,
+      mirror: game.mirror,
+      filled: game.filled,
+      points: [drawPoint(event, rect)],
     },
   };
   updateFreeDraw();
@@ -11514,19 +11796,8 @@ document.addEventListener('pointerdown', (event) => {
 
 document.addEventListener('pointermove', (event) => {
   if (!drawPointer || event.pointerId !== drawPointer.id || event.target.id !== 'freeart-canvas') return;
-  const points = drawPointer.stroke.points;
   const samples = event.getCoalescedEvents?.();
-  for (const sample of samples?.length ? samples : [event]) {
-    const [x, y] = drawPoint(sample, event.target);
-    const [lastX, lastY] = points.at(-1);
-    if (Math.hypot(x - lastX, y - lastY) < 2) continue;
-    if (points.length === 100) {
-      // Reduce sampling density for long gestures while keeping the endpoints.
-      const reduced = points.filter((_, index) => index % 2 === 0);
-      points.splice(0, points.length, ...reduced);
-    }
-    points.push([x, y]);
-  }
+  for (const sample of samples?.length ? samples : [event]) addDrawPoint(sample, drawPointer);
   if (!drawFrame)
     drawFrame = requestAnimationFrame(() => {
       drawFrame = 0;
@@ -11536,28 +11807,51 @@ document.addEventListener('pointermove', (event) => {
 
 document.addEventListener('pointerup', finishFreeDraw);
 document.addEventListener('pointercancel', finishFreeDraw);
-document.addEventListener('input', (event) => {
-  if (event.target.id !== 'freeart-title') return;
-  freeDrawState().title = event.target.value.slice(0, 32);
-  save();
-});
-navigationHooks.push(() => {
-  if (drawPointer) {
-    freeDrawState().draft.push(drawPointer.stroke);
-    save();
-    drawPointer = null;
-  }
-  cancelAnimationFrame(drawFrame);
-  drawFrame = 0;
-});
-afterRenderHooks.push(() => {
+document.addEventListener('lostpointercapture', finishFreeDraw);
+document.addEventListener('input', ({ target }) => {
   if (page !== 'club' || game?.type !== 'freeArt') return;
-  updateFreeDraw();
-  document
-    .querySelectorAll('[data-art-preview]')
-    .forEach((canvas) =>
-      paintFreeArt(canvas, freeDrawState().gallery[Number(canvas.dataset.artPreview)].strokes),
-    );
+  if (target.id === 'freeart-title') {
+    freeDrawState().title = target.value.slice(0, 32);
+    $('[data-act="c9new"]').disabled = !target.value && !freeDrawState().draft.length;
+    save();
+  } else if (target.id === 'draw-size') {
+    game.size = Number(target.value);
+    $('#draw-size-value').value = target.value;
+  } else if (target.id === 'draw-opacity') {
+    game.opacity = Number(target.value);
+    $('#draw-opacity-value').value = target.value + '%';
+  }
+});
+document.addEventListener('change', ({ target }) => {
+  if (page !== 'club' || game?.type !== 'freeArt' || drawPointer) return;
+  if (target.id === 'draw-custom-ink') game.color = cleanArtColor(target.value, game.color);
+  else if (target.id === 'draw-custom-paper') {
+    const a = freeDrawState();
+    const paper = cleanArtColor(target.value, a.paper);
+    if (paper === a.paper) return;
+    drawRemember(game, a);
+    a.paper = paper;
+    save();
+  } else return;
+  rerender();
+});
+document.addEventListener('keydown', (event) => {
+  if (
+    page !== 'club' ||
+    game?.type !== 'freeArt' ||
+    !modal.hidden ||
+    event.target.matches?.('input, textarea')
+  )
+    return;
+  const key = event.key.toLowerCase();
+  if ((event.metaKey || event.ctrlKey) && ['z', 'y'].includes(key)) {
+    event.preventDefault();
+    dispatchAction(key === 'y' || event.shiftKey ? 'c9redo' : 'c9undo', event.target);
+  }
+});
+navigationHooks.push(commitFreeDraw);
+afterRenderHooks.push(() => {
+  if (page === 'club' && game?.type === 'freeArt') updateFreeDraw();
 });
 
 registerActivityActions('c9', (action) => {
@@ -11565,68 +11859,154 @@ registerActivityActions('c9', (action) => {
   const [command, value] = action.split(':');
   if (command === 'c9open') {
     clearGame();
-    game = { type: 'freeArt', tool: 'pen', size: 1, color: 0, cleared: null };
+    game = {
+      type: 'freeArt',
+      tool: 'pen',
+      tab: 'tools',
+      color: drawColors[0][1],
+      size: 10,
+      opacity: 100,
+      layer: 0,
+      mirror: false,
+      filled: false,
+      undo: [],
+      redo: [],
+    };
     rerender();
     return;
   }
   if (game?.type !== 'freeArt' || drawPointer) return;
   const i = Number(value);
   const a = freeDrawState();
+  const g = game;
   let message;
   switch (command) {
-    case 'c9tool':
-      if (!['pen', 'marker', 'erase'].includes(value)) return;
-      game.tool = value;
+    case 'c9tab':
+      if (!Object.hasOwn(drawTabs, value)) return;
+      g.tab = value;
       break;
-    case 'c9size':
-      if (!drawWidths[i]) return;
-      game.size = i;
+    case 'c9tool':
+      if (!Object.hasOwn(drawTools, value)) return;
+      g.tool = value;
       break;
     case 'c9color':
       if (!drawColors[i]) return;
-      game.color = i;
-      if (game.tool === 'erase') game.tool = 'pen';
+      g.color = drawColors[i][1];
+      break;
+    case 'c9paper':
+      if (!drawPapers[i] || a.paper === drawPapers[i][1]) return;
+      drawRemember(g, a);
+      a.paper = drawPapers[i][1];
+      break;
+    case 'c9layer':
+      if (!artLayers[i]) return;
+      g.layer = i;
+      break;
+    case 'c9visible':
+      if (!artLayers[i]) return;
+      drawRemember(g, a);
+      a.visible = a.visible.map((visible, index) => (index === i ? !visible : visible));
+      break;
+    case 'c9mirror':
+      g.mirror = !g.mirror;
+      break;
+    case 'c9fill':
+      g.filled = !g.filled;
       break;
     case 'c9undo':
-      if (a.draft.length) a.draft.pop();
-      else if (game.cleared) {
-        a.draft = game.cleared;
-        game.cleared = null;
-      }
+    case 'c9redo': {
+      const [source, target] = command === 'c9undo' ? [g.undo, g.redo] : [g.redo, g.undo];
+      if (!source.length) return;
+      const snapshot = source.pop();
+      target.push(drawSnapshot(a, Object.hasOwn(snapshot, 'active')));
+      Object.assign(a, snapshot);
       break;
-    case 'c9clear':
-      game.cleared = a.draft;
-      a.draft = [];
-      message = 'Canvas cleared. Undo restores it.';
+    }
+    case 'c9new':
+      drawRemember(g, a, true);
+      Object.assign(a, {
+        draft: [],
+        paper: '#ffffff',
+        visible: artLayers.map(() => true),
+        title: '',
+        active: '',
+      });
+      message = 'New canvas. Undo restores your previous draft.';
       break;
+    case 'c9load': {
+      const item = a.gallery[i];
+      if (!item) return;
+      drawRemember(g, a, true);
+      Object.assign(a, {
+        draft: item.strokes,
+        title: item.title,
+        paper: item.paper,
+        visible: item.visible,
+        active: item.id,
+      });
+      message = 'Drawing opened for editing.';
+      break;
+    }
     case 'c9save':
-      if (!a.draft.length) {
-        toast('Add a stroke before saving.');
+    case 'c9copy': {
+      if (!a.draft.some((stroke) => !stroke.erase && a.visible[stroke.layer])) {
+        toast('Add something to a visible layer first.');
         return;
       }
-      a.gallery.unshift({ title: a.title.trim(), strokes: clone3(a.draft) });
-      a.gallery = a.gallery.slice(0, 5);
-      message = 'Saved to the gallery.';
+      const position = command === 'c9copy' ? -1 : a.gallery.findIndex((item) => item.id === a.active);
+      if (position < 0 && a.gallery.length >= artGalleryLimit) {
+        toast('Gallery is full. Open a saved piece to update it or export your draft.');
+        return;
+      }
+      const id = position >= 0 ? a.gallery[position].id : 'art_' + uid().replace(/-/g, '');
+      const item = { id, ...drawArtBoard(a), title: a.title.trim() };
+      const previousGallery = a.gallery;
+      const previousActive = a.active;
+      a.gallery =
+        position >= 0
+          ? a.gallery.map((entry, index) => (index === position ? item : entry))
+          : [item, ...a.gallery];
+      a.active = id;
+      save();
+      if (!storageOK) {
+        a.gallery = previousGallery;
+        a.active = previousActive;
+        toast('Storage is full. Export your draft to keep a copy.');
+        rerender();
+        return;
+      }
+      message = 'Saved. Find it under Left picture or Right picture in the Playhouse.';
       break;
-    case 'c9load':
-      if (!a.gallery[i]) return;
-      game.cleared = null;
-      a.draft = clone3(a.gallery[i].strokes);
-      a.title = a.gallery[i].title;
-      message = 'Gallery drawing opened as a draft.';
+    }
+    case 'c9delete': {
+      const item = galleryArt(value);
+      if (!item) return;
+      if (artIsFramed(value)) {
+        toast('Take this picture down in the Playhouse before removing it.');
+        return;
+      }
+      openModal(
+        'Remove artwork?',
+        `<p>${safeText(item.title || 'Untitled')}</p><div class="row">${btn('Keep it', 'closemodal', 'secondary')}${btn('Remove artwork', 'c9confirm:' + value, 'danger')}</div>`,
+        '[data-act="closemodal"]',
+      );
+      return;
+    }
+    case 'c9confirm':
+      if (modal.hidden || !galleryArt(value) || artIsFramed(value)) return;
+      a.gallery = a.gallery.filter((item) => item.id !== value);
+      if (a.active === value) a.active = '';
+      closeModal();
+      message = 'Artwork removed. Your current canvas is still here.';
       break;
+    case 'c9hang':
+      if (!galleryArt(value)) return;
+      navigate('house');
+      if (studio3().room === 'garden') dispatchAction('v4room:bedroom', null);
+      openFinishPicker('left', value);
+      return;
     case 'c9export': {
-      if (!a.draft.length) {
-        toast('Add a stroke before exporting.');
-        return;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = 720;
-      canvas.height = 480;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, 720, 480);
-      ctx.drawImage($('#freeart-canvas'), 0, 0);
+      const canvas = $('#freeart-canvas');
       const link = document.createElement('a');
       link.href = canvas.toDataURL('image/png');
       link.download = (a.title.trim().replace(/[^\p{L}\p{N}_ -]/gu, '') || 'RoriVerse drawing') + '.png';

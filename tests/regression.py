@@ -928,6 +928,113 @@ class Game(unittest.TestCase):
         expect(self.control("c9load:0")).to_contain_text("Comet sketch")
         self.assertEqual(len(self.saved()["freeArt"]["draft"]), 1)
 
+    def test_drawing_layers_and_framed_gallery_art(self):
+        backup = self.saved()
+        backup["freeArt"] = {"title": "Old study", "draft": [], "gallery": [
+            {"title": "Old study", "strokes": [
+                {"color": "#3a4660", "points": [[60, 60], [120, 120]], "width": 10}
+            ]}
+        ]}
+        self.page.evaluate("([key, value]) => localStorage.setItem(key, JSON.stringify(value))",
+                           [SAVE_KEY, backup])
+        self.page.reload()
+        self.go("club")
+        self.act("c9open")
+        legacy_id = self.saved()["freeArt"]["gallery"][0]["id"]
+        self.assertTrue(legacy_id.startswith("art_legacy"))
+        expect(self.control("c9load:0")).to_contain_text("Old study")
+        canvas = self.page.locator("#freeart-canvas")
+
+        def stroke(x, y, end=None):
+            canvas.evaluate("(element) => element.scrollIntoView({block: 'center', behavior: 'instant'})")
+            bounds = canvas.bounding_box()
+            def screen(a, b):
+                return (bounds["x"] + bounds["width"] * a / 720,
+                        bounds["y"] + bounds["height"] * b / 480)
+            self.page.mouse.move(*screen(x, y))
+            self.page.mouse.down()
+            if end:
+                self.page.mouse.move(*screen(*end), steps=5)
+            self.page.mouse.up()
+
+        def pixel(x, y):
+            return canvas.evaluate("(node, [x,y]) => [...node.getContext('2d').getImageData(x,y,1,1).data]", [x, y])
+
+        self.act("c9tab:color")
+        self.act("c9paper:3")
+        self.assertEqual(pixel(20, 20), [220, 236, 255, 255])
+        self.act("c9tab:tools")
+        self.act("c9tool:rectangle")
+        self.act("c9fill")
+        stroke(100, 100, (370, 270))
+        self.assertEqual(pixel(150, 150), [38, 48, 78, 255], self.saved()["freeArt"]["draft"])
+        self.act("c9tab:layers")
+        self.act("c9layer:2")
+        self.act("c9tab:color")
+        self.act("c9color:11")
+        self.act("c9tab:tools")
+        self.act("c9tool:star")
+        self.act("c9mirror")
+        stroke(160, 160)
+        self.assertEqual(pixel(160, 160), [255, 255, 255, 255])
+        self.assertEqual(pixel(560, 160), [255, 255, 255, 255])
+        self.act("c9undo")
+        self.assertEqual(pixel(160, 160), [38, 48, 78, 255])
+        self.act("c9redo")
+        self.assertEqual(pixel(160, 160), [255, 255, 255, 255])
+        self.act("c9mirror")
+        self.act("c9tool:erase")
+        stroke(160, 160)
+        self.assertEqual(pixel(160, 160), [38, 48, 78, 255])
+        self.assertEqual(pixel(560, 160), [255, 255, 255, 255])
+        self.act("c9tab:layers")
+        self.act("c9visible:2")
+        self.assertEqual(pixel(560, 160), [220, 236, 255, 255])
+        self.act("c9visible:2")
+        self.page.locator("#freeart-title").fill("Moon Garden")
+        self.act("c9save")
+        item = self.saved()["freeArt"]["gallery"][0]
+        self.assertEqual(item["paper"], "#dcecff")
+        self.assertEqual([mark["layer"] for mark in item["strokes"]], [0, 2, 2])
+
+        self.act(f"c9hang:{item['id']}")
+        self.act("h6side:right")
+        preview = self.page.locator(f"#finish-preview [data-framed-art={item['id']}]")
+        expect(preview.locator("image")).to_have_attribute("href", re.compile(r"^data:image/png;base64,"))
+        self.act("h6apply:right")
+        frame = self.page.locator(f"#room4 [data-framed-art={item['id']}]")
+        expect(frame).to_have_attribute("data-finish-part", "right")
+        expect(frame.locator("title")).to_have_text("Moon Garden")
+        self.act("h6open:left")
+        self.act(f"h6finish:left:{legacy_id}")
+        self.act("h6apply:left")
+        self.page.reload()
+        self.go("house")
+        expect(frame.locator("title")).to_have_text("Moon Garden")
+        expect(self.page.locator(f"#room4 [data-framed-art={legacy_id}] title")).to_have_text("Old study")
+
+        self.go("club")
+        self.act("c9open")
+        self.act("c9load:0")
+        self.act("c9tab:tools")
+        self.act("c9tool:pen")
+        stroke(125, 320, (206, 370))
+        self.act("c9undo")
+        self.assertEqual(self.saved()["freeArt"]["active"], item["id"])
+        self.page.locator("#freeart-title").fill("Night Garden")
+        self.act("c9save")
+        self.assertEqual(self.saved()["freeArt"]["gallery"][0]["id"], item["id"])
+        self.assertEqual(len(self.saved()["freeArt"]["gallery"]), 2)
+        self.go("house")
+        expect(frame.locator("title")).to_have_text("Night Garden")
+        self.page.evaluate("navigator.serviceWorker.ready")
+        self.page.wait_for_function("navigator.serviceWorker.controller !== null")
+        self.addCleanup(setattr, self.server, "offline", False)
+        self.server.offline = True
+        self.page.reload()
+        self.go("house")
+        expect(frame.locator("image")).to_have_attribute("href", re.compile(r"^data:image/png;base64,"))
+
     def test_circuit_relay_and_move_limit(self):
         self.go("pets")
         self.act("r6relay")

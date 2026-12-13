@@ -6,6 +6,7 @@ const read = (path) => readFileSync(new URL(path, root));
 const sourceFiles = [
   'art',
   'playhouse-data',
+  'drawing-document',
   'save',
   'core',
   'classic-arcade',

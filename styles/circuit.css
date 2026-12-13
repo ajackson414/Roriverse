@@ -540,18 +540,6 @@ body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.draw-gallery canvas {
-  width: 100%;
-  height: auto;
-  background: #fff;
-  border-radius: 5px;
-}
-@media (min-width: 780px) {
-  .draw-main {
-    grid-template-columns: minmax(0, 2.8fr) minmax(160px, 1fr);
-  }
-}
-
 .salon-cast {
   display: grid;
   gap: 8px;
@@ -1360,5 +1348,193 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .memory-card .memory-art {
     animation: none;
+  }
+}
+
+.draw-main {
+  gap: 12px;
+}
+.draw-workspace {
+  min-width: 0;
+  align-self: start;
+  display: grid;
+  gap: 6px;
+}
+.draw-board {
+  position: relative;
+  padding: clamp(4px, 1vw, 12px);
+  border: 1px solid #637da3;
+  border-radius: 13px;
+  background: #0d192c;
+}
+.draw-mirror-line {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  bottom: 5%;
+  width: 0;
+  border-left: 1px dashed #62748e;
+  pointer-events: none;
+}
+.draw-controls {
+  border: 1px solid #4d6b94;
+  background: #172944;
+  border-radius: 11px;
+  padding: 8px;
+  gap: 8px;
+}
+.draw-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.draw-tabs button {
+  min-width: 0;
+}
+.draw-toolsets {
+  display: grid;
+  gap: 5px;
+}
+.draw-toolsets .draw-toolgroup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.draw-toolsets .draw-toolgroup:first-child {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.draw-toolsets button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  gap: 0;
+  line-height: 1.1;
+}
+.draw-toolsets button b {
+  font-size: 1.23rem;
+  line-height: 1;
+}
+.draw-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.draw-sliders label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'label value' 'input input';
+  align-items: center;
+  padding: 3px 5px;
+  border-radius: 8px;
+  background: #243d5e;
+  color: #e3efff;
+  font-size: 0.78rem;
+}
+.draw-sliders label input {
+  grid-area: input;
+  width: 100%;
+  min-height: 26px;
+  accent-color: #94e2ce;
+}
+.draw-sliders output {
+  grid-area: value;
+  padding-inline-start: 4px;
+}
+.draw-palettes,
+.draw-layer-list {
+  display: grid;
+  gap: 8px;
+}
+.draw-palettes > div {
+  display: grid;
+  gap: 4px;
+}
+.draw-palettes strong {
+  font-size: 0.84rem;
+}
+.draw-custom,
+.draw-current {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #dceaff;
+  font-size: 0.79rem;
+}
+.draw-studio .draw-custom input {
+  min-height: 32px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 42px;
+}
+.draw-layer-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+}
+.draw-current span {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #b3c7d9;
+  border-radius: 50%;
+  background: var(--swatch);
+}
+.draw-collection {
+  border-top: 1px solid #496486;
+  padding-top: 8px;
+}
+.draw-collection-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.draw-collection-head h2 {
+  margin: 0 0 6px;
+}
+.draw-gallery {
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+}
+.draw-gallery article {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.draw-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3/2;
+  object-fit: contain;
+  border: 1px solid #9ab0ca;
+  border-radius: 5px;
+}
+.draw-gallery-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px;
+}
+.draw-gallery-actions button {
+  padding-inline: 6px;
+  font-size: 0.78rem;
+}
+.finish-gallery h3 {
+  margin: 0 0 4px;
+}
+.finish-gallery img {
+  width: 100%;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+@media (min-width: 780px) {
+  .draw-main {
+    grid-template-columns: minmax(0, 2.35fr) minmax(253px, 1fr);
+  }
+}
+@media (max-width: 390px) {
+  .draw-toolsets .draw-toolgroup:first-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .draw-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

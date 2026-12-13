@@ -640,7 +640,7 @@ club = function () {
     ) +
     (clubMode
       ? `<div class="v2-panel" id="playzone"></div>`
-      : `<div class="play-grid">${card('trail', ['🗝️', 'Treasure Trail', 'Explore a hidden maze and track down three caches', 'green', 'PLAY'], 'v2club:trail')}${card('draw', ['✎', 'Drawing Studio', 'Sketch with pens, markers and an eraser', 'purple', ''], 'c9open')}${card('art', ['▦', 'Pixel Art', 'Build a design one square at a time', 'pink', ''], 'v2club:art')}</div>`)
+      : `<div class="play-grid">${card('trail', ['🗝️', 'Treasure Trail', 'Explore a hidden maze and track down three caches', 'green', 'PLAY'], 'v2club:trail')}${card('draw', ['✎', 'Drawing Studio', 'Draw in layers and hang your art in the Playhouse', 'purple', ''], 'c9open')}${card('art', ['▦', 'Pixel Art', 'Build a design one square at a time', 'pink', ''], 'v2club:art')}</div>`)
   );
 };
 function openClub(mode) {

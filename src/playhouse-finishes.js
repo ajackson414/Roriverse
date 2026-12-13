@@ -1,9 +1,17 @@
+function isPictureSide(part) {
+  return part === 'left' || part === 'right';
+}
+
 function cleanPlayhouseFinishes(raw) {
   const finishes = {};
   for (const [part, [, choices]] of Object.entries(playhouseFinishOptions)) {
     const value = raw?.[part];
     if (typeof value !== 'string') continue;
-    if (Object.hasOwn(choices, value) || (part === 'paint' && /^#[a-f0-9]{6}$/i.test(value)))
+    if (
+      Object.hasOwn(choices, value) ||
+      (part === 'paint' && /^#[a-f0-9]{6}$/i.test(value)) ||
+      (isPictureSide(part) && artIdValid(value))
+    )
       finishes[part] = value;
   }
   return finishes;
@@ -30,9 +38,13 @@ function playhouseFinishLayers(finish, room) {
     <path d="M0 318H800" stroke="#fff9" stroke-width="9"/>
     ${['left', 'right']
       .map((side, index) => {
+        const item = galleryArt(finish[side]);
         const picture = playhousePictures[finish[side]];
-        return picture?.[1]
-          ? `<g data-finish-part="${side}" transform="translate(${index ? 552 : 95} 119)"><rect x="-8" y="-8" width="116" height="86" rx="3" fill="#533d43" stroke="#dab99b" stroke-width="2"/><rect x="-3" y="-3" width="106" height="76" fill="#fff7e5"/>${picture[1]}</g>`
+        const visual = item
+          ? `<title>${safeText(item.title || 'Untitled')}</title><image x="0" y="2" width="100" height="66" href="${galleryArtImage(item)}" preserveAspectRatio="xMidYMid meet"/>`
+          : picture?.[1];
+        return visual
+          ? `<g data-finish-part="${side}" ${item ? `data-framed-art="${item.id}"` : ''} transform="translate(${index ? 552 : 95} 119)"><rect x="-8" y="-8" width="116" height="86" rx="3" fill="#533d43" stroke="#dab99b" stroke-width="2"/><rect x="-3" y="-3" width="106" height="76" fill="#fff7e5"/>${visual}</g>`
           : '';
       })
       .join('')}`;
@@ -40,12 +52,23 @@ function playhouseFinishLayers(finish, room) {
 
 function playhouseFinishSwatch(part, id, choice) {
   const preview = 'finish-' + part + '-' + id;
-  if (part === 'left' || part === 'right')
+  if (isPictureSide(part))
     return choice[1] ? `<svg viewBox="0 0 100 70" aria-hidden="true">${choice[1]}</svg>` : '';
   if (part === 'paint') return `<span class="finish-solid" style="background:${choice[1]}"></span>`;
   return choice[3]
     ? `<svg viewBox="0 0 100 44" aria-hidden="true"><defs>${finishPattern(preview, choice)}</defs><rect width="100" height="44" fill="#d5dcd7"/><rect width="100" height="44" fill="url(#${preview})"/></svg>`
     : '';
+}
+
+function galleryFinishChoices(part, selected) {
+  const gallery = state.freeArt?.gallery;
+  if (!isPictureSide(part) || !gallery?.length) return '';
+  return `<section class="finish-gallery"><h3>My gallery</h3><div class="finish-options" role="group" aria-label="Saved artwork">${gallery
+    .map(
+      (item) =>
+        `<button class="finish-swatch" data-act="h6finish:${part}:${item.id}" aria-pressed="${selected === item.id}"><img src="${galleryArtImage(item)}" alt=""><span>${safeText(item.title || 'Untitled')}</span></button>`,
+    )
+    .join('')}</div></section>`;
 }
 
 function finishChoices(part, selected) {
@@ -85,16 +108,24 @@ function renderFinishPreview(roomId, room, part, value) {
   );
 }
 
-function openFinishPicker(part) {
+function openFinishPicker(part, gallerySelection = '') {
   const roomId = studio3().room;
   const room = room4();
-  const selected = room.finishes?.[part] || playhouseFinishOptions[part][2];
+  const current = room.finishes?.[part] || playhouseFinishOptions[part][2];
+  const selected = gallerySelection || current;
   openModal(
     finishTools[part][0],
     `<div class="finish-picker" data-part="${part}" data-room="${roomId}" data-value="${selected}">
       <div id="finish-preview" role="img" aria-label="Room preview">${renderFinishPreview(roomId, room, part, selected)}</div>
+      ${
+        gallerySelection
+          ? `<div class="finish-picker-actions" role="group" aria-label="Frame position">
+        ${btn('Left frame', 'h6side:left', part === 'left' ? 'gold' : 'secondary')}${btn('Right frame', 'h6side:right', part === 'right' ? 'gold' : 'secondary')}</div>`
+          : ''
+      }
+      ${galleryFinishChoices(part, selected)}
       ${finishChoices(part, selected)}
-      <div class="finish-picker-actions">${btn('Cancel', 'closemodal', 'secondary')}${btn('Apply', 'h6apply:' + part, 'gold', 'disabled')}</div>
+      <div class="finish-picker-actions">${btn('Cancel', 'closemodal', 'secondary')}${btn('Apply', 'h6apply:' + part, 'gold', selected === current ? 'disabled' : '')}</div>
     </div>`,
     '.finish-swatch[aria-pressed="true"]',
   );
@@ -120,9 +151,16 @@ registerActivityActions('h6', (action) => {
     return;
   }
   const picker = modal.querySelector('.finish-picker');
-  if (!picker || modal.hidden || picker.dataset.part !== part || picker.dataset.room !== studio3().room)
+  if (!picker || modal.hidden || picker.dataset.room !== studio3().room) return;
+  if (command === 'h6side' && isPictureSide(part) && galleryArt(picker.dataset.value)) {
+    openFinishPicker(part, picker.dataset.value);
     return;
-  if (command === 'h6finish' && Object.hasOwn(playhouseFinishOptions[part][1], value)) {
+  }
+  if (picker.dataset.part !== part) return;
+  if (
+    command === 'h6finish' &&
+    (Object.hasOwn(playhouseFinishOptions[part][1], value) || (isPictureSide(part) && galleryArt(value)))
+  ) {
     previewFinish(picker, part, value);
     if (part === 'paint') $('#finish-custom-paint').value = playhousePaints[value][1];
   }
