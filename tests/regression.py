@@ -896,7 +896,7 @@ class Game(unittest.TestCase):
         self.go("club")
         self.act("c9open")
         canvas = self.page.locator("#freeart-canvas")
-        canvas.scroll_into_view_if_needed()
+        canvas.evaluate("(element) => element.scrollIntoView({block: 'center', behavior: 'instant'})")
         bounds = canvas.bounding_box()
         mouse = self.page.mouse
         x, y = bounds["x"], bounds["y"]
@@ -907,7 +907,7 @@ class Game(unittest.TestCase):
         self.assertEqual(len(self.saved()["freeArt"]["draft"]), 1)
         self.assertGreater(len(self.saved()["freeArt"]["draft"][0]["points"]), 3)
         self.act("c9tool:erase")
-        canvas.scroll_into_view_if_needed()
+        canvas.evaluate("(element) => element.scrollIntoView({block: 'center', behavior: 'instant'})")
         bounds = canvas.bounding_box()
         mouse.move(bounds["x"] + 70, bounds["y"] + 35)
         mouse.down()
