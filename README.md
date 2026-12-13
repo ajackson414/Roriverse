@@ -4,6 +4,12 @@ A touch-friendly game made for Rori by Mom, Ashley. Play for records in the Chal
 
 Progress lives in the browser. Use **Settings → Export backup** before moving to another device. A backup includes local messages and the parent PIN, so keep it private.
 
+## Make music
+
+Open Playhouse → Music room → Open Rori’s Music Studio. Try **Hear it** for a short example, then follow the lesson on the grid. Each part has four beats with a halfway point marked &. Play the keyboard with A S D F G H J K or tap the keys. **Play keys into loop** records to the nearest grid position. Mix controls pitch, volume, mute and echo. Song arranges up to 16 bars and exports a mono WAV.
+
+The three projects save notes, arrangement and mixer settings in the game backup. Microphone recording requires HTTPS or localhost and browser permission. Use headphones for the four-beat count-in and backing track. A whole-song vocal overrides individual takes for song playback and export. Voice takes stay in memory only and clear on leaving the studio. Download a WAV before leaving to keep a mix with vocals.
+
 ## Work on the game
 
 ```bash

@@ -16,6 +16,7 @@ const sourceFiles = [
   'free-play',
   'playhouse-people',
   'playhouse-finishes',
+  'music-studio',
   'bakery',
   'expedition-cases',
   'expedition-island',

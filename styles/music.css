@@ -1,0 +1,103 @@
+.music-open { margin-bottom: 9px; }
+body:has(.music[open]) { overflow: hidden; }
+.music::backdrop { background: #28113caa; backdrop-filter: blur(6px); }
+.music {
+  width: min(960px, 100%);
+  max-width: 100%;
+  max-height: 97dvh;
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  background: #fff8fc;
+  color: #39224f;
+  box-shadow: 0 16px 70px #1d073e66;
+  overscroll-behavior: contain;
+  font-size: 15px;
+}
+.music header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: linear-gradient(115deg,#40246c,#762e8c);
+  color: white;
+  padding: 7px 16px;
+}
+.music h2 { font-size: 1.22rem; color: white; margin: 0; }
+.music h3 { margin: 15px 0 6px; }
+.music b { overflow-wrap: anywhere; }
+.music fieldset { border: 0; padding: 10px 16px 16px; min-width: 0; margin: 0; }
+.music button {
+  min-width: 0;
+  min-height: 39px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: .86rem;
+  font-weight: 800;
+  background: #eee4fa;
+  color: #422658;
+  overflow-wrap: anywhere;
+}
+.music button.chosen { background: var(--tone,#7740ae); color: white; }
+.music header .chosen { background: #92f1dc; color: #232342; }
+.music-line { display: flex; align-items: center; gap: 5px; justify-content: space-between; margin: 6px 0; }
+.music-line > button { flex: 1; }
+.music-line > b { flex: 1 1 auto; }
+.music header h2 + button, .music aside button, .music-controls button { flex: 0 0 39px; }
+.music header .music-line:first-child { margin-top: 0; }
+#music-clock { color: #9bf9db; font-weight: 800; white-space: nowrap; }
+#music-message { font-size: .87rem; color: #ffe79c; }
+.music label { display: block; min-width: 0; flex: 1; font-weight: 700; }
+.music input { width: 100%; accent-color: #833bb6; margin: 0; display: block; }
+.music input[type=range] { height: 27px; }
+#music-name { border: 2px solid #dbcaed; padding: 9px; border-radius: 10px; }
+.music-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0,1fr); gap: 14px; margin-top: 12px; }
+.music-body section { min-width: 0; }
+.music aside { align-self: start; }
+.music p { font-size: .91rem; line-height: 1.45; margin: 9px 0; }
+#music-coach { background: #fff1c7; border-radius: 18px; padding: 10px; }
+#music-coach button { background: white; font-size: 1.3rem; }
+#music-coach strong { color: #22664e; }
+.music-grid {
+  display: grid;
+  grid-template-columns: 1.9fr repeat(8,minmax(0,1fr));
+  gap: 4px;
+  background: #2e2146;
+  padding: 9px;
+  border-radius: 16px;
+  margin-bottom: 10px;
+}
+.music-grid b { color: #ebdfff; text-align: center; font-size: .78rem; }
+.music-grid button { border-radius: 8px; background: #57466f; color: var(--tone); padding: 1px; font-size: .76rem; }
+.music-grid button:nth-child(2n+1):not(.chosen)[data-step] { background: #493860; }
+.music-grid button.chosen { color: #251736; }
+.music-grid .now { box-shadow: inset 0 0 0 2px white; }
+.music-grid b.now { color: #ffdb65; box-shadow: none; }
+.music-keys { display: flex; gap: 3px; padding: 6px; background: #372651; border-radius: 13px; }
+.music-keys button { flex: 1; height: 76px; background: white; box-shadow: inset 0 -6px #d7c9ef; padding: 35px 0 8px; border-radius: 4px 4px 9px 9px; }
+.music-keys button.chosen { background: #abe9ff; color: #292552; box-shadow: inset 0 -6px #79b1f3; }
+.music-strip { border-left: 7px solid var(--tone); background: white; padding: 5px 12px; border-radius: 13px; margin: 7px 0; }
+.music-strip button.chosen { color: #302347; }
+.music-order { display: grid; grid-template-columns: repeat(8,1fr); gap: 4px; margin: 12px 0; }
+@media(max-width: 715px) {
+  .music { border-radius: 0; height: 100dvh; max-height: 100dvh; }
+  .music-body { grid-template-columns: minmax(0,1fr); gap: 6px; }
+  .music header { padding: max(4px,env(safe-area-inset-top)) 9px 4px; }
+  .music fieldset { padding: 4px 8px max(12px,var(--safe)); }
+  .music button { padding-inline: 3px; font-size: .79rem; }
+  .music-grid { gap: 3px; padding: 6px; }
+  .music-grid button { padding: 0; font-size: .71rem; }
+  .music-controls button { flex-basis: 34px; }
+  .music aside { grid-row: 1; }
+  .music aside > p { display: none; }
+  #music-coach { padding: 6px 10px; }
+  #music-coach p { margin: 3px 0; font-size: .83rem; }
+  #music-coach .music-line { margin: 0; }
+}
+@media(max-height: 520px) { .music header { position: static; } }
+.music header h2 + button[data-act="m12close"] { flex-basis: auto; min-width: 40px; padding-inline: 9px; }
+#music-coach button[data-act="m12example"] {
+  flex: 0 0 auto;
+  padding-inline: 12px;
+  font-size: .86rem;
+  min-height: 32px;
+}

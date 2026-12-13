@@ -137,6 +137,89 @@ class Game(unittest.TestCase):
             expect(self.page.locator(".f7show")).to_have_count(1)
             self.act("f7cast")
 
+    def test_music_studio(self):
+        self.go("house")
+        self.act("v4room:musicroom")
+        self.act("m12open")
+        def tap(action):
+            self.act("m12" + action, fast=True)
+
+        self.assertTrue(self.page.locator(".music").evaluate("el => el.scrollWidth <= el.clientWidth"))
+        tap("sound")
+        tap("example")
+        tap("stop")
+        tap("cell:0:0")
+        tap("cell:0:4")
+        expect(self.page.locator("#music-coach")).to_contain_text("You did it")
+        for _ in range(5):
+            tap("next")
+        for key in [0, 2, 4]:
+            tap("key:" + str(key))
+            tap("cell:4:0")
+        expect(self.page.locator("#music-coach")).to_contain_text("You did it")
+        tap("live")
+        self.page.keyboard.press("k")
+        tap("stop")
+        self.assertTrue(any(mask & 128 for mask in self.saved()["music"][0]["parts"][0][4]))
+        tap("tab:1")
+        self.page.locator('[data-mix="pitch:4"]').press("End")
+        tap("echo:4")
+        tap("tab:3")
+        self.page.locator("#music-name").fill("Sparkles")
+        tap("copy:1")
+        tap("append:1")
+        tap("append:0")
+        tap("tab:0")
+        tap("cell:1:2")
+        tap("next")
+        tap("next")
+        expect(self.page.locator("#music-coach")).to_contain_text("You did it")
+        tap("tab:3")
+        with self.page.expect_download() as download:
+            tap("export")
+        data = download.value.path().read_bytes()
+        self.assertEqual(data[:4], b"RIFF")
+        self.assertGreater(len(data), 7 * 44100 * 2)
+        self.assertTrue(any(data[44:]))
+        tap("close")
+        self.page.reload()
+        self.go("house")
+        self.act("v4room:musicroom", fast=True)
+        tap("open")
+        song = self.saved()["music"][0]
+        self.assertEqual(song["name"], "Sparkles")
+        self.assertEqual(song["order"], [0, 1, 0])
+        self.assertEqual(song["mix"][4]["pitch"], 12)
+        self.assertTrue(song["mix"][4]["echo"])
+        self.assertEqual(song["parts"][0][1][2], 0)
+        self.assertEqual(song["parts"][1][1][2], 1)
+
+    def test_music_microphone_cleanup(self):
+        self.page.evaluate("""() => {
+            window.mics = [];
+            Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {value: async () => {
+                const audio = new AudioContext();
+                const stream = audio.createMediaStreamDestination().stream;
+                window.mics.push(stream);
+                return stream;
+            }});
+        }""")
+        self.go("house")
+        self.act("v4room:musicroom")
+        self.act("m12open")
+        self.act("m12sound", fast=True)
+        self.act("m12tab:2", fast=True)
+        self.act("m12scope:1", fast=True)
+        self.assertEqual(self.page.evaluate("mics.length"), 0)
+        self.act("m12record", fast=True)
+        expect(self.page.locator("#music-message")).to_contain_text("Get ready")
+        self.act("m12cancel", fast=True)
+        self.assertFalse(self.page.evaluate("mics[0].active"))
+        self.act("m12record", fast=True)
+        self.page.keyboard.press("Escape")
+        self.assertFalse(self.page.evaluate("mics[1].active"))
+        self.assertNotIn("voice", self.saved()["music"][0])
+
     def test_house_daily_stars_and_gift(self):
         self.go("house")
         self.act("star:house")

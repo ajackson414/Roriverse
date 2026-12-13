@@ -84,6 +84,7 @@ function normalize(v) {
     .map((x) => ({ id: String(x.id).slice(0, 80), text: x.text.slice(0, 400) }));
   d.studio3 = cleanStudio3(s.studio3);
   d.cooking51 = cleanCook51(s.cooking51);
+  d.music = readMusicProjects(s.music);
   d.freeArt = cleanFreeArt(s.freeArt);
   return d;
 }
