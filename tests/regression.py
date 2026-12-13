@@ -793,6 +793,20 @@ class Game(unittest.TestCase):
         self.act("flip:0")
         expect(board.locator(".open")).to_have_count(1)
 
+    def test_arcade_music_studio(self):
+        self.go("arcade")
+        self.act("a9buddy:1")
+        for selector in [".a9station", ".a9-game-link"]:
+            self.page.locator(f'{selector}[data-act="a9launch:studio"]').click()
+            expect(self.page.locator("dialog.music")).to_be_visible()
+            self.act("m12cell:0:0")
+            self.act("m12close")
+            expect(self.control("a9buddy:1")).to_have_attribute("aria-pressed", "true")
+        self.go("house")
+        self.act("v4room:musicroom")
+        self.act("m12open")
+        expect(self.control("m12cell:0:0")).to_have_attribute("aria-pressed", "false")
+
     def test_arcade_games(self):
         for game in ["claw", "darts", "pool", "gem", "dash", "trail", "memory", "bubble", "rhythm"]:
             with self.subTest(game=game):

@@ -481,7 +481,8 @@ function readMusicProjects(raw) {
   registerActivityActions('m12', action => {
     const [cmd,x,y] = action.slice(3).split(':');
     const i = Number(x), j = Number(y);
-    if (cmd === 'open' && !dialog.open && page === 'house' && studio3().room === 'musicroom') {
+    if (cmd === 'open' && !dialog.open) {
+      if (page !== 'arcade' && !(page === 'house' && studio3().room === 'musicroom')) return;
       state.music ||= readMusicProjects();
       vocals = [[],[],[]];
       history = [];

@@ -6752,7 +6752,8 @@ function readMusicProjects(raw) {
   registerActivityActions('m12', action => {
     const [cmd,x,y] = action.slice(3).split(':');
     const i = Number(x), j = Number(y);
-    if (cmd === 'open' && !dialog.open && page === 'house' && studio3().room === 'musicroom') {
+    if (cmd === 'open' && !dialog.open) {
+      if (page !== 'arcade' && !(page === 'house' && studio3().room === 'musicroom')) return;
       state.music ||= readMusicProjects();
       vocals = [[],[],[]];
       history = [];
@@ -11132,10 +11133,11 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
     ['dash', '🚀', 'Sky Dash', 38, 23],
     ['gem', '💎', 'Gem Garden', 63, 23],
     ['darts', '🎯', 'Darts', 86, 23],
-    ['pool', '🎱', 'Pool', 51, 50],
+    ['pool', '🎱', 'Pool', 38, 50],
+    ['studio', '🎧', 'Music Studio', 62, 48],
     ['trail', '🗝️', 'Treasure Trail', 16, 72],
     ['memory', '🃏', 'Memory', 84, 72],
-    ['bubble', '🫧', 'Bubble Pop', 15, 47],
+    ['bubble', '🫧', 'Bubble Pop', 12, 47],
     ['rhythm', '🎵', 'Rhythm Stars', 85, 47],
   ];
   let mode = '',
@@ -11700,6 +11702,7 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
       page === 'arcade' &&
       !mode &&
       !arcadeChoice &&
+      !e.target.closest('dialog') &&
       ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) &&
       !e.target.matches('input,button,textarea')
     ) {
@@ -11726,6 +11729,7 @@ function clawDrop(g, stillPlaying, unlock, refresh) {
       return;
     }
     if (c === 'a9play' || c === 'a9launch') {
+      if (x === 'studio') return dispatchAction('m12open');
       if (['claw', 'pool', 'darts'].includes(x)) enter(x);
       else if (Object.hasOwn(games2, x)) {
         stop();

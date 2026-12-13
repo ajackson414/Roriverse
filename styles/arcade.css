@@ -314,3 +314,8 @@
     transition: none;
   }
 }
+@media (max-width: 360px) {
+  .a9station b {
+    padding-inline: 3px;
+  }
+}

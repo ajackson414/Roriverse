@@ -17,10 +17,11 @@
     ['dash', '🚀', 'Sky Dash', 38, 23],
     ['gem', '💎', 'Gem Garden', 63, 23],
     ['darts', '🎯', 'Darts', 86, 23],
-    ['pool', '🎱', 'Pool', 51, 50],
+    ['pool', '🎱', 'Pool', 38, 50],
+    ['studio', '🎧', 'Music Studio', 62, 48],
     ['trail', '🗝️', 'Treasure Trail', 16, 72],
     ['memory', '🃏', 'Memory', 84, 72],
-    ['bubble', '🫧', 'Bubble Pop', 15, 47],
+    ['bubble', '🫧', 'Bubble Pop', 12, 47],
     ['rhythm', '🎵', 'Rhythm Stars', 85, 47],
   ];
   let mode = '',
@@ -585,6 +586,7 @@
       page === 'arcade' &&
       !mode &&
       !arcadeChoice &&
+      !e.target.closest('dialog') &&
       ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) &&
       !e.target.matches('input,button,textarea')
     ) {
@@ -611,6 +613,7 @@
       return;
     }
     if (c === 'a9play' || c === 'a9launch') {
+      if (x === 'studio') return dispatchAction('m12open');
       if (['claw', 'pool', 'darts'].includes(x)) enter(x);
       else if (Object.hasOwn(games2, x)) {
         stop();
